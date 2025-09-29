@@ -29,7 +29,7 @@ namespace PantheonOfPharloom
             {
                 if (!_initialized)
                 {
-                   StartCoroutine(InitializeMenu());
+                    StartCoroutine(InitializeMenu());
                     _initialized = true;
                 }
             };
@@ -41,7 +41,7 @@ namespace PantheonOfPharloom
         private GameObject _screen_plane;
 
 
-        private HashSet<string> _valid_journal_records = new ()
+        private HashSet<string> _valid_journal_records = new()
         {
             ""
         };
@@ -66,50 +66,51 @@ namespace PantheonOfPharloom
             //ExplorerCore.Log("waited 5 secods...");
             var inv = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory");
             var journal = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Journal");
-            _screen_plane = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border/Inventory ScreenPlane");
+            var border = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border");
+
             var journal_clone = GameObject.Instantiate(journal, inv.transform);
-
-/*            foreach (Transform journal_child in journal_clone.transform.Find("Enemy List Parent/Enemy List"))
-            {
-                var go = journal_child.gameObject;
-                var journal_item = go.GetComponent<JournalEntryItem>();
-
-                ExplorerCore.Log(journal_item.DisplayName);
-            }
-*/            
             yield return new WaitForSeconds(1);
-            var control = inv.AddComponent<Activator>();
-            control.Target = journal_clone;
-            ExplorerCore.Log($"{inv}, {journal}, {journal_clone}");
             journal_clone.SetActive(false);
             journal_clone.name = "Bosses";
 
-            control.OnActivate = (target) =>
+            var border_clone = border;
+/*            var border_clone = GameObject.Instantiate(border, inv.transform);
+            border_clone.SetActive(true);
+*/
+            /*            foreach (Transform journal_child in journal_clone.transform.Find("Enemy Parent List/Enemy List"))
+                        {
+                            var go = journal_child.gameObject;
+                            var journal_item = go.GetComponent<JournalEntryItem>();
+
+                            ExplorerCore.Log(journal_item.DisplayName);
+                        }
+            */
+            var controller = inv.AddComponent<InventoryUIController>();
+            controller.Journal = journal_clone;
+            controller.Border = border_clone;
+            var control = inv.AddComponent<Activator>();
+            controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
+            ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}");
+
+            control.OnActivate = (_) =>
             {
-                _screen_plane.GetComponent<DisplayFrozenCamera>().Freeze();
-                GameManager.instance.SetIsInventoryOpen(true);
-                PlayerData.instance.disablePause = true;
-                target.SetActive(true);
+/*                journal_clone.SetActive(true);
                 journal_clone.LocateMyFSM("UI Journal").SendEvent("ACTIVATE");
                 journal_clone.LocateMyFSM("Inventory Proxy").SendEvent("ACTIVATE");
+*/                inv.GetComponent<InventoryUIController>().EnableUI();
             };
 
-            control.OnDeactivate = (target) =>
+            control.OnDeactivate = (_) =>
             {
-                journal_clone.LocateMyFSM("UI Journal").SendEvent("PANE RESET");
-                journal_clone.LocateMyFSM("Inventory Proxy").SendEvent("PANE RESET");
-                target.SetActive(false);
-                GameManager.instance.SetIsInventoryOpen(false);
-                PlayerData.instance.disablePause = false;
-                _screen_plane.GetComponent<DisplayFrozenCamera>().Unfreeze();
+/*             journal_clone.LocateMyFSM("UI Journal").SendEvent("PANE RESET");
+            journal_clone.LocateMyFSM("Inventory Proxy").SendEvent("PANE RESET");
+            journal_clone.SetActive(false);
+*/
+                inv.GetComponent<InventoryUIController>().DisableUI();
             };
 
         }
 
-        void Update()
-        {
-        }
-        
         [HarmonyPatch(typeof(GameManager), "ReadyForRespawn", new Type[] { typeof(bool) })]
         internal static class Patch_ReadyForRespawn
         {
@@ -120,15 +121,5 @@ namespace PantheonOfPharloom
             }
         }
 
-
-/*        [HarmonyPatch(typeof(GameObject), "SetActive")]
-        internal static class Patch_SetActive
-        {
-            [HarmonyPrefix]
-            private static void SetActive(ref bool value)
-            {
-                
-            }
-        }
-*/    }
+    }
 }
