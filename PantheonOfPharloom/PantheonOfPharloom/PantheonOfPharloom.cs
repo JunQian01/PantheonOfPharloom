@@ -5,9 +5,15 @@ using InControl;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityExplorer;
 //using UnityExplorer;
+
+namespace System.Runtime.CompilerServices
+{
+    internal static class IsExternalInit { }
+}
 
 namespace PantheonOfPharloom
 {
@@ -18,11 +24,10 @@ namespace PantheonOfPharloom
 
         public event Action GameLoaded;
 
-        private GameObject _picker;
         public static PantheonOfPharloom Instance { get; private set; }
         private void Awake()
         {
-            Harmony harmony = new Harmony("patcher");
+            Harmony harmony = new("patcher");
             harmony.PatchAll();
             PantheonOfPharloom.Instance = this;
             GameLoaded += () =>
@@ -37,15 +42,8 @@ namespace PantheonOfPharloom
 
         private static bool _initialized = false;
 
-        // inventory objects
-        private GameObject _screen_plane;
 
-
-        private HashSet<string> _valid_journal_records = new()
-        {
-            ""
-        };
-
+        
         IEnumerator InitializeMenu()
         {
             /*            _picker = new GameObject("BossPicker");
@@ -64,6 +62,8 @@ namespace PantheonOfPharloom
             //yield return new WaitForSeconds(5);
 
             //ExplorerCore.Log("waited 5 secods...");
+
+
             var inv = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory");
             var journal = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Journal");
             var border = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border");
@@ -106,6 +106,21 @@ namespace PantheonOfPharloom
                 inv.GetComponent<InventoryUIController>().DisableUI();
             };
 
+        }
+
+        [HarmonyPatch(typeof(JournalItemManager), "GetItems")]
+        internal static class Patch_GetItems
+        {
+            [HarmonyPrefix]
+            private static bool Prefix(JournalItemManager __instance, ref List<EnemyJournalRecord> __result)
+            {
+                if (__instance.gameObject.name == "Bosses")
+                {
+                    __result = EnemyJournalManager.GetRequiredEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)).ToList();
+                    return false;
+                }
+                return true;
+            }
         }
 
         [HarmonyPatch(typeof(GameManager), "ReadyForRespawn", new Type[] { typeof(bool) })]

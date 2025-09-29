@@ -179,7 +179,7 @@ namespace PantheonOfPharloom
             [PublicAPI]
             public static FsmInt GetOrCreateInt(this PlayMakerFSM fsm, string intName)
             {
-                FsmInt? prev = fsm.FsmVariables.IntVariables.FirstOrDefault(x => x.Name == intName);
+                FsmInt prev = fsm.FsmVariables.IntVariables.FirstOrDefault(x => x.Name == intName);
 
                 if (prev != null)
                     return prev;
@@ -209,7 +209,7 @@ namespace PantheonOfPharloom
                 float weight,
                 int eventMaxAmount,
                 int missedMaxAmount,
-                string? eventName = null,
+                string eventName = null,
                 bool createInt = true
             )
             {
