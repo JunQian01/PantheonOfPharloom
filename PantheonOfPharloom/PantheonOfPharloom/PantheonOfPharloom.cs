@@ -69,14 +69,10 @@ namespace PantheonOfPharloom
             var border = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border");
 
             var journal_clone = GameObject.Instantiate(journal, inv.transform);
+            var border_clone = GameObject.Instantiate(border, inv.transform);
             yield return new WaitForSeconds(1);
             journal_clone.SetActive(false);
             journal_clone.name = "Bosses";
-
-            var border_clone = border;
-/*            var border_clone = GameObject.Instantiate(border, inv.transform);
-            border_clone.SetActive(true);
-*/
             /*            foreach (Transform journal_child in journal_clone.transform.Find("Enemy Parent List/Enemy List"))
                         {
                             var go = journal_child.gameObject;
@@ -86,10 +82,11 @@ namespace PantheonOfPharloom
                         }
             */
             var controller = inv.AddComponent<InventoryUIController>();
-            controller.Journal = journal_clone;
+            controller.BossesInventory = journal_clone;
             controller.Border = border_clone;
             var control = inv.AddComponent<Activator>();
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
+            controller.RegisterEntry(InventoryType.Bosses, controller.BossesInventory, true);
             ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}");
 
             control.OnActivate = (_) =>
