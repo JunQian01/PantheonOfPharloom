@@ -6,7 +6,10 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using TeamCherry.Localization;
+using TMProOld;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityExplorer;
 //using UnityExplorer;
 
@@ -43,66 +46,70 @@ namespace PantheonOfPharloom
         private static bool _initialized = false;
 
 
-        
+
+        GameObject CreateVerticalButtonGroup(string name)
+        {
+            var group = new GameObject(name);
+            var layout = group.AddComponent<VerticalChildArranger>();
+            layout.spacing = 2.5f;
+            return group;
+        }
+
         IEnumerator InitializeMenu()
         {
-            /*            _picker = new GameObject("BossPicker");
-                        UnityEngine.Object.DontDestroyOnLoad( _picker );
-                        var records = EnemyJournalManager.GetAllEnemies();
-
-                        Logger.Log(LogLevel.Info, $"Total enemies found: {records.Count}");
-                        foreach ( var record in records )
-                        {
-                            Logger.Log(LogLevel.Info, $"Boss Name: {record.name}");
-                        }
-
-            */
-
-            //ExplorerCore.Log("waiting 5 secods...");
-            //yield return new WaitForSeconds(5);
-
-            //ExplorerCore.Log("waited 5 secods...");
-
+            yield return new WaitForEndOfFrame();
+            yield return new WaitForEndOfFrame();
 
             var inv = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory");
             var journal = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Journal");
             var border = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border");
+            var quest_item_template = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Quests/Quest List/Main Quests Layout/Template Main Quest Item");
+
+            var border_clone = GameObject.Instantiate(border, inv.transform);
 
             var journal_clone = GameObject.Instantiate(journal, inv.transform);
-            var border_clone = GameObject.Instantiate(border, inv.transform);
-            yield return new WaitForSeconds(1);
+            var notes_desc =  journal_clone.transform.Find("Notes Desc");
+            
+            var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.position, Quaternion.identity, journal_clone.transform);
+            var button1 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
+            button1.name = "Challenge Button 1";
+            var quest = button1.GetComponent<InventoryItemMainQuest>();
+
+            var button2 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
+            Destroy(button2.GetComponent<InventoryItemMainQuest>());
+            Destroy(button2.GetComponent<InventoryItemExtraDescription>());
+            button2.name = "Challenge Button 2";
+            //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
+            button2.SetActive(false);
+
+            challege_buttons.GetComponent<VerticalChildArranger>().ArrangeChildren();
+            ExplorerCore.Log("GOT EHRE>....");
+
+            //journal_clone.AddComponent<BossesUIController>();
+
+            GameObject.Destroy(notes_desc.gameObject);
+            //GameObject.Destroy(journal_clone.transform.Find("Text Completion").gameObject);
+            GameObject.Destroy(border_clone.transform.Find("PaneListDisplay").gameObject);
+
             journal_clone.SetActive(false);
             journal_clone.name = "Bosses";
-            /*            foreach (Transform journal_child in journal_clone.transform.Find("Enemy Parent List/Enemy List"))
-                        {
-                            var go = journal_child.gameObject;
-                            var journal_item = go.GetComponent<JournalEntryItem>();
 
-                            ExplorerCore.Log(journal_item.DisplayName);
-                        }
-            */
+
             var controller = inv.AddComponent<InventoryUIController>();
             controller.BossesInventory = journal_clone;
             controller.Border = border_clone;
             var control = inv.AddComponent<Activator>();
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
             controller.RegisterEntry(InventoryType.Bosses, controller.BossesInventory, true);
-            ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}");
+            ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
 
             control.OnActivate = (_) =>
             {
-/*                journal_clone.SetActive(true);
-                journal_clone.LocateMyFSM("UI Journal").SendEvent("ACTIVATE");
-                journal_clone.LocateMyFSM("Inventory Proxy").SendEvent("ACTIVATE");
-*/                inv.GetComponent<InventoryUIController>().EnableUI();
+                inv.GetComponent<InventoryUIController>().EnableUI();
             };
 
             control.OnDeactivate = (_) =>
             {
-/*             journal_clone.LocateMyFSM("UI Journal").SendEvent("PANE RESET");
-            journal_clone.LocateMyFSM("Inventory Proxy").SendEvent("PANE RESET");
-            journal_clone.SetActive(false);
-*/
                 inv.GetComponent<InventoryUIController>().DisableUI();
             };
 
@@ -118,6 +125,24 @@ namespace PantheonOfPharloom
                 {
                     __result = EnemyJournalManager.GetRequiredEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)).ToList();
                     return false;
+                }
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(JournalItemManager), "SetDisplay", new [] { typeof(InventoryItemSelectable) })] 
+        internal static class Patch_SetDisplay
+        {
+            [HarmonyPrefix]
+            private static bool Prefix(JournalItemManager __instance, InventoryItemSelectable selectable)
+            {
+                if (__instance == null || selectable == null) return true;
+                if (__instance.gameObject == null) return true;
+                if (__instance.gameObject.name == "Bosses")
+                {
+                    ExplorerCore.Log(selectable);
+                    //__instance.gameObject.GetComponent<BossesUIController>().BossItemSelected?.Invoke(selectable);
+                    //ExplorerCore.Log("SetDisplay called");
                 }
                 return true;
             }

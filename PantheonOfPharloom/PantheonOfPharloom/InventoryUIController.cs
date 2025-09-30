@@ -2,6 +2,9 @@
 using UnityEngine;
 using TeamCherry.NestedFadeGroup;
 using UnityExplorer;
+using TMProOld;
+using System;
+using System.Diagnostics;
 
 namespace PantheonOfPharloom
 {
@@ -80,6 +83,7 @@ namespace PantheonOfPharloom
             ActiveInventory?.Disable();
             if (_entries.TryGetValue(newType, out var entry))
             {
+                Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(newType);
                 ActiveInventory = entry;
                 ActiveInventory.Enable();
                 ExplorerCore.Log($"Switched inventory to {newType}");
@@ -87,6 +91,25 @@ namespace PantheonOfPharloom
             else
             {
                 ExplorerCore.LogError($"No inventory entry registered for {newType}");
+            }
+        }
+
+        private string GetActivePaneName(InventoryType newType)
+        {
+            return
+                newType switch
+                {
+                    InventoryType.Bosses => "Bosses",
+                    InventoryType.BossRush => "Boss Rush",
+                    _ => "Unknown"
+                };
+        }
+
+        void UpdatePaneInfo()
+        {
+            if (ActiveInventory != null)
+            {
+                Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(ActiveInventory.Type);
             }
         }
 
@@ -103,9 +126,11 @@ namespace PantheonOfPharloom
 
             if (ActiveInventory == null)
             {
-                ActiveInventory = _entries[InventoryType.Bosses];
+                SwitchInventory(InventoryType.Bosses);
             }
+            UpdatePaneInfo();
             ActiveInventory?.Enable();
+            ExplorerCore.Log("Enabled UI done");
         }
 
         public void DisableUI()

@@ -59,5 +59,16 @@ namespace  PantheonOfPharloom
             new BossInfo { Name = "Lost Lace", JournalRecordName = "Lost Lace", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } }
         };
         public static HashSet<string> ValidRecords => BossInfos.Select(x => x.JournalRecordName).ToHashSet();
+
+        internal static bool HasSecondEncounter(string name)
+        {
+            return name switch
+            {
+                "Mossbone Mother" => true,
+                "Lace" => true,
+                "Coral Conch Driller Giant" => true,
+                _ => false
+            };
+        }
     }
 }
