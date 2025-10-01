@@ -9,180 +9,73 @@ namespace PantheonOfPharloom
 {
     public class BossesUIController : MonoBehaviour
     {
+        enum UIState
+        {
+            BossSelection,
+            Challenge
+        }
         public Action<InventoryItemSelectable> BossItemSelected;
 
-        public GameObject ChallengeButton1 { get; set; }
-        public GameObject ChallengeButton2 { get; set; }
-
+        public SelectableButtonList ChallengeButtonList;
         private const string TEXT_PATH = "Main Quest/Group/Text Name";
 
         private Transform _old_target;
         
-        private bool _selecting_challenge = false;
+        private UIState _state = UIState.BossSelection;
 
+        private InventoryCursor Cursor;
 
-        public static void DumpAllFsms(PlayMakerFSM fsm)
-        {
-            ExplorerCore.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
-            foreach (var state in fsm.FsmStates)
-            {
-                ExplorerCore.Log($"State: {state.Name}");
+        private PlayMakerFSM InventoryProxyFSM;
 
-                // Dump actions
-                if (state.Actions != null && state.Actions.Length > 0)
-                {
-                    for (int i = 0; i < state.Actions.Length; i++)
-                    {
-                        var action = state.Actions[i];
-                        if (action == null) continue;
-
-                        ExplorerCore.Log($"  Action {i}: {action.GetType().Name}");
-
-                        // Dump fields
-                        var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        foreach (var f in fields)
-                        {
-                            object value;
-                            try { value = f.GetValue(action); } catch { value = "<error>"; }
-                            ExplorerCore.Log($"    Field: {f.Name} = {value}");
-                        }
-
-                        // Dump properties
-                        var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        foreach (var p in props)
-                        {
-                            if (!p.CanRead) continue;
-                            object value;
-                            try { value = p.GetValue(action); } catch { value = "<error>"; }
-                            ExplorerCore.Log($"    Property: {p.Name} = {value}");
-                        }
-                    }
-                }
-
-                // Dump transitions
-                if (state.Transitions != null)
-                {
-                    foreach (var t in state.Transitions)
-                    {
-                        ExplorerCore.Log($"  Transition -> {t.ToState} on event {t.EventName}");
-                    }
-                }
-            }
-        }
         void ActivateChallengeButtons()
         {
-            var cursor = transform.Find("Cursor")?.gameObject;
-            if (cursor == null)
-            {
-                ExplorerCore.Log("No cursor found");
-                return;
-            }
+            _old_target = Cursor.currentTarget;
+            ChallengeButtonList.enabled = true;
+            ChallengeButtonList.Select(0);
+            InventoryProxyFSM.enabled = false;
+        }
 
-            var proxy = gameObject.LocateMyFSM("Inventory Proxy");
-            proxy.enabled = false;
-
-            var comp = cursor.GetComponent<InventoryCursor>();
-            comp.ResetClampedPos();
-            _old_target = comp.currentTarget;
-            comp.Activate(false);
-            ExplorerCore.Log($"Old donezo: {comp.skipNextLerp}");
-            comp.skipNextLerp = false;
-            comp.SetTarget(ChallengeButton1.transform);
-
-            //DumpAllFsms(proxy);
+        private void DeactivateChallengeButtons()
+        {
+            Cursor.SetTarget(_old_target);
+            InventoryProxyFSM.enabled = true;
+            ChallengeButtonList.enabled = false;
+            InventoryProxyFSM.SendEvent("ACTIVATE");
         }
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.S))
             {
-                if (_selecting_challenge) return;
-                ActivateChallengeButtons();
-                _selecting_challenge = true;
-            }
-            else if (Input.GetKeyDown(KeyCode.DownArrow))
-            {
-                if (!_selecting_challenge) return;
-                var cursor = transform.Find("Cursor")?.gameObject;
-                if (cursor == null)
+                switch (_state)
                 {
-                    ExplorerCore.Log("No cursor found");
-                    return;
+                    case UIState.BossSelection:
+                        ActivateChallengeButtons();
+                        _state = UIState.Challenge;
+                        break;
+                    case UIState.Challenge:
+                        DeactivateChallengeButtons();
+                        _state = UIState.BossSelection;
+                        break;
                 }
-
-                var comp = cursor.GetComponent<InventoryCursor>();
-                if (comp.currentTarget == ChallengeButton1.transform)
-                {
-                    comp.SetTarget(ChallengeButton2.transform);
-                }
-                else
-                {
-                    comp.SetTarget(ChallengeButton1.transform);
-                }
-            }
-            else if (Input.GetKeyDown(KeyCode.UpArrow))
-            {
-                if (!_selecting_challenge) return;
-                var cursor = transform.Find("Cursor")?.gameObject;
-                if (cursor == null)
-                {
-                    ExplorerCore.Log("No cursor found");
-                    return;
-                }
-
-                var comp = cursor.GetComponent<InventoryCursor>();
-                if (comp.currentTarget == ChallengeButton1.transform)
-                {
-                    comp.SetTarget(ChallengeButton2.transform);
-                }
-                else
-                {
-                    comp.SetTarget(ChallengeButton1.transform);
-                }
-            }
-            else if (InputManager.ActiveDevice.Action1.WasPressed)
-            {
-                if (!_selecting_challenge) return;
-                var cursor = transform.Find("Cursor")?.gameObject;
-                if (cursor == null)
-                {
-                    ExplorerCore.Log("No cursor found");
-                    return;
-                }
-
-                var comp = cursor.GetComponent<InventoryCursor>();
-                var selectable = comp.currentTarget.GetComponent<InventoryItemSelectable>();
-                BossItemSelected?.Invoke(selectable);
-                DeactivateChallengeButtons();
-                _selecting_challenge = false;
             }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (!_selecting_challenge) return;
-                DeactivateChallengeButtons();
-                _selecting_challenge = false;
+                switch (_state)
+                {
+                    case UIState.BossSelection:
+                        break;
+                    case UIState.Challenge:
+                        DeactivateChallengeButtons();
+                        _state = UIState.BossSelection;
+                        break;
+                }
             }
         }
 
-        private void DeactivateChallengeButtons()
-        {
-            var cursor = transform.Find("Cursor")?.gameObject;
-            if (cursor == null)
-            {
-                ExplorerCore.Log("No cursor found");
-                return;
-            }
-
-            var comp = cursor.GetComponent<InventoryCursor>();
-            comp.SetTarget(_old_target);
-
-            var proxy = gameObject.LocateMyFSM("Inventory Proxy");
-            proxy.enabled = true;
-            proxy.SendEvent("ACTIVATE");
-        }
 
         void OnDisable()
         {
-            _selecting_challenge = false;
+            _state = UIState.BossSelection;
         }
         void Destroy()
         {
@@ -191,6 +84,19 @@ namespace PantheonOfPharloom
 
         void Awake()
         {
+            if (Cursor == null)
+            {
+                Cursor = transform.Find("Cursor").gameObject.GetComponent<InventoryCursor>();
+            }
+            if (ChallengeButtonList == null)
+            {
+                ChallengeButtonList = GameObject.Find("Challenge Buttons(Clone)").gameObject.GetComponent<SelectableButtonList>();
+                ChallengeButtonList.InventoryCursor = Cursor;
+            }
+            if (InventoryProxyFSM == null)
+            {
+                InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
+            }
             BossItemSelected += OnBossItemSelected;
              //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
             //_challenge_button2 = gameObject.transform.Find("Challenge Buttons/Challenge Button 2").gameObject;
@@ -202,17 +108,19 @@ namespace PantheonOfPharloom
             JournalEntryItem selected_entry = selectable as JournalEntryItem;
             ExplorerCore.Log($"Selected boss: {selected_entry.name}");
 
+            var challenge_button1 = ChallengeButtonList.Buttons[0];
+            var challenge_button2 = ChallengeButtonList.Buttons[1];
 
             if (BossRegistry.HasSecondEncounter(selected_entry.Record.name))
             {
-                ChallengeButton1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 1");
-                ChallengeButton2.SetActive(true);
-                ChallengeButton2.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 2");
+                challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 1");
+                challenge_button2.SetActive(true);
+                challenge_button2.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 2");
             }
             else
             {
-                ChallengeButton1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName}");
-                ChallengeButton2.SetActive(false);
+                challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName}");
+                challenge_button2.SetActive(false);
             }
         }
     }

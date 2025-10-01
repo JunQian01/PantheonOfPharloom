@@ -82,19 +82,22 @@ namespace PantheonOfPharloom
             var quest2 = button2.GetComponent<InventoryItemMainQuest>();
             quest2.Quest.QuestType.displayName = new LocalisedString("Hacky", "Challenge");
             //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
+            var selectable_list = challege_buttons.AddComponent<SelectableButtonList>();
+            selectable_list.Buttons = new List<GameObject> { button1, button2 };
+
+
 
             challege_buttons.GetComponent<VerticalChildArranger>().ArrangeChildren();
             ExplorerCore.Log("GOT EHRE>....");
 
-            var comp = journal_clone.AddComponent<BossesUIController>();
-            comp.ChallengeButton1 = button1;
-            comp.ChallengeButton2 = button2;
+
 
             GameObject.Destroy(notes_desc.gameObject);
             journal_clone.transform.Find("Text Completion").gameObject.SetActive(false);
             GameObject.Destroy(border_clone.transform.Find("PaneListDisplay").gameObject);
 
             journal_clone.SetActive(false);
+            var comp = journal_clone.AddComponent<BossesUIController>();
             journal_clone.name = "Bosses";
 
 
@@ -159,17 +162,5 @@ namespace PantheonOfPharloom
                 PantheonOfPharloom.Instance.GameLoaded();
             }
         }
-
-        [HarmonyPatch(typeof(InventoryCursor), "SetTarget", new[] { typeof(Transform) })]
-        internal static class Patch_InventoryCursor_SetTarget
-        {
-            [HarmonyPrefix]
-            private static bool Prefix(InventoryCursor __instance, Transform target)
-            {
-                ExplorerCore.Log(new StackTrace().ToString());
-                return true;
-            }
-        }
-
     }
 }
