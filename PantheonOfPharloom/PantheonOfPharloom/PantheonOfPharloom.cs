@@ -5,6 +5,7 @@ using InControl;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using TeamCherry.Localization;
 using TMProOld;
@@ -68,27 +69,29 @@ namespace PantheonOfPharloom
             var border_clone = GameObject.Instantiate(border, inv.transform);
 
             var journal_clone = GameObject.Instantiate(journal, inv.transform);
-            var notes_desc =  journal_clone.transform.Find("Notes Desc");
-            
-            var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.position, Quaternion.identity, journal_clone.transform);
+            var notes_desc = journal_clone.transform.Find("Notes Desc");
+
+            var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.transform.position, Quaternion.identity, journal_clone.transform);
             var button1 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
             button1.name = "Challenge Button 1";
             var quest = button1.GetComponent<InventoryItemMainQuest>();
+            quest.Quest.QuestType.displayName = new LocalisedString("Hacky", "Challenge");
 
             var button2 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
-            Destroy(button2.GetComponent<InventoryItemMainQuest>());
-            Destroy(button2.GetComponent<InventoryItemExtraDescription>());
             button2.name = "Challenge Button 2";
+            var quest2 = button2.GetComponent<InventoryItemMainQuest>();
+            quest2.Quest.QuestType.displayName = new LocalisedString("Hacky", "Challenge");
             //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
-            button2.SetActive(false);
 
             challege_buttons.GetComponent<VerticalChildArranger>().ArrangeChildren();
             ExplorerCore.Log("GOT EHRE>....");
 
-            //journal_clone.AddComponent<BossesUIController>();
+            var comp = journal_clone.AddComponent<BossesUIController>();
+            comp.ChallengeButton1 = button1;
+            comp.ChallengeButton2 = button2;
 
             GameObject.Destroy(notes_desc.gameObject);
-            //GameObject.Destroy(journal_clone.transform.Find("Text Completion").gameObject);
+            journal_clone.transform.Find("Text Completion").gameObject.SetActive(false);
             GameObject.Destroy(border_clone.transform.Find("PaneListDisplay").gameObject);
 
             journal_clone.SetActive(false);
@@ -130,7 +133,7 @@ namespace PantheonOfPharloom
             }
         }
 
-        [HarmonyPatch(typeof(JournalItemManager), "SetDisplay", new [] { typeof(InventoryItemSelectable) })] 
+        [HarmonyPatch(typeof(JournalItemManager), "SetDisplay", new[] { typeof(InventoryItemSelectable) })]
         internal static class Patch_SetDisplay
         {
             [HarmonyPrefix]
@@ -140,9 +143,8 @@ namespace PantheonOfPharloom
                 if (__instance.gameObject == null) return true;
                 if (__instance.gameObject.name == "Bosses")
                 {
-                    ExplorerCore.Log(selectable);
-                    //__instance.gameObject.GetComponent<BossesUIController>().BossItemSelected?.Invoke(selectable);
-                    //ExplorerCore.Log("SetDisplay called");
+                    //ExplorerCore.Log(selectable);
+                    __instance.gameObject.GetComponent<BossesUIController>().BossItemSelected?.Invoke(selectable);
                 }
                 return true;
             }
@@ -155,6 +157,17 @@ namespace PantheonOfPharloom
             private static void Postfix(bool isFirstLevelForPlayer)
             {
                 PantheonOfPharloom.Instance.GameLoaded();
+            }
+        }
+
+        [HarmonyPatch(typeof(InventoryCursor), "SetTarget", new[] { typeof(Transform) })]
+        internal static class Patch_InventoryCursor_SetTarget
+        {
+            [HarmonyPrefix]
+            private static bool Prefix(InventoryCursor __instance, Transform target)
+            {
+                ExplorerCore.Log(new StackTrace().ToString());
+                return true;
             }
         }
 
