@@ -2,11 +2,14 @@
 using BepInEx.Logging;
 using HarmonyLib;
 using InControl;
+using MonoMod.RuntimeDetour;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
+using System.Reflection;
 using TeamCherry.Localization;
 using TMProOld;
 using UnityEngine;
@@ -29,15 +32,42 @@ namespace PantheonOfPharloom
         public event Action GameLoaded;
 
         public static PantheonOfPharloom Instance { get; private set; }
+        
         private void Awake()
         {
             Harmony harmony = new("patcher");
             harmony.PatchAll();
+
+
             PantheonOfPharloom.Instance = this;
             GameLoaded += () =>
             {
                 if (!_initialized)
                 {
+                    var hook = new Hook(
+                        typeof(Language).GetMethod("Get", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string), typeof(string) }, null),
+                        (Func<Func<string, string, string>, string, string, string>)((orig, key, sheetTitle) =>
+                        {
+                            if (key == "Hacky")
+                            {
+                                return sheetTitle;
+                            }
+                            return orig(key, sheetTitle);
+                        })
+                    );
+                    hook.Apply();
+
+                    var hook2 = new Hook(typeof(Language).GetMethod("Has", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string), typeof(string) }, null),
+                        (Func<Func<string, string, bool>, string, string, bool>)((orig, key, sheetTitle) =>
+                        {
+                            if (key == "Hacky")
+                            {
+                                return true;
+                            }
+                            return orig(key, sheetTitle);
+                        })
+                    );
+                    hook2.Apply();
                     StartCoroutine(InitializeMenu());
                     _initialized = true;
                 }
@@ -75,15 +105,16 @@ namespace PantheonOfPharloom
             var button1 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
             button1.name = "Challenge Button 1";
             var quest = button1.GetComponent<InventoryItemMainQuest>();
-            quest.Quest.QuestType.displayName = new LocalisedString("Hacky", "Challenge");
+            quest.Quest.QuestType.displayName = new LocalisedString("Challenge", "Hacky");
 
             var button2 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
             button2.name = "Challenge Button 2";
             var quest2 = button2.GetComponent<InventoryItemMainQuest>();
-            quest2.Quest.QuestType.displayName = new LocalisedString("Hacky", "Challenge");
+            quest2.Quest.QuestType.displayName = new LocalisedString("Challenge", "Hacky");
             //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
             var selectable_list = challege_buttons.AddComponent<SelectableButtonList>();
             selectable_list.Buttons = new List<GameObject> { button1, button2 };
+            selectable_list.enabled = false;
 
 
 
@@ -121,6 +152,7 @@ namespace PantheonOfPharloom
 
         }
 
+        
         [HarmonyPatch(typeof(JournalItemManager), "GetItems")]
         internal static class Patch_GetItems
         {

@@ -4,60 +4,568 @@ using System.Linq;
 
 namespace  PantheonOfPharloom
 {
+    public struct Encounter
+    {
+        public GameManager.SceneLoadInfo SceneInfo { get; init; }
+        public Action OnEnter { get; init; }
+        public Action OnExit { get; init; }
+    }
+
     public struct BossInfo
     {
         public string Name { get; init; }
         public string JournalRecordName { get; init; }
-
-        public GameManager.SceneLoadInfo SceneInfo { get; init; }
-
-        public Action OnEnter { get; init; }
-        public Action OnExit { get; init; }
-    };
+        public List<Encounter> Encounters { get; init; }
+    }
 
     public static class BossRegistry
     {
-
         public static List<BossInfo> BossInfos = new()
         {
-            new BossInfo { Name = "Mossbone Mother", JournalRecordName = "Mossbone Mother", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Skull King", JournalRecordName = "Skull King", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Bone Flyer Giant", JournalRecordName = "Bone Flyer Giant", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Bone Beast", JournalRecordName = "Bone Beast", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Dock Guard Thrower", JournalRecordName = "Dock Guard Thrower", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Song Golem", JournalRecordName = "Song Golem", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Bone Hunter Throw", JournalRecordName = "Bone Hunter Throw", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Bone Hunter Trapper", JournalRecordName = "Bone Hunter Trapper", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Hunter Queen", JournalRecordName = "Hunter Queen", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Vampire Gnat", JournalRecordName = "Vampire Gnat", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Wisp Pyre Effigy", JournalRecordName = "Wisp Pyre Effigy", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Crawfather", JournalRecordName = "Crawfather", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Roachkeeper Chef", JournalRecordName = "Roachkeeper Chef", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Swamp Shaman", JournalRecordName = "Swamp Shaman", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Splinter Queen", JournalRecordName = "Splinter Queen", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Seth", JournalRecordName = "Seth", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Flower Queen", JournalRecordName = "Flower Queen", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Last Judge", JournalRecordName = "Last Judge", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Coral Conch Driller Giant", JournalRecordName = "Coral Conch Driller Giant", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Coral Warrior Grey", JournalRecordName = "Coral Warrior Grey", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Coral King", JournalRecordName = "Coral King", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Song Knight", JournalRecordName = "Song Knight", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Conductor Boss", JournalRecordName = "Conductor Boss", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Clockwork Dancer", JournalRecordName = "Clockwork Dancer", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Trobbio", JournalRecordName = "Trobbio", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Tormented Trobbio", JournalRecordName = "Tormented Trobbio", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Slab Fly Broodmother", JournalRecordName = "Slab Fly Broodmother", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Cloverstag White", JournalRecordName = "Cloverstag White", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Clover Dancer", JournalRecordName = "Clover Dancer", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Giant Centipede", JournalRecordName = "Giant Centipede", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Pinstress Boss", JournalRecordName = "Pinstress Boss", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Spinner Boss", JournalRecordName = "Spinner Boss", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "First Weaver", JournalRecordName = "First Weaver", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Phantom", JournalRecordName = "Phantom", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Lace", JournalRecordName = "Lace", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Silk Boss", JournalRecordName = "Silk Boss", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } },
-            new BossInfo { Name = "Lost Lace", JournalRecordName = "Lost Lace", SceneInfo = new GameManager.SceneLoadInfo { }, OnEnter = () => { }, OnExit = () => { } }
+            new BossInfo
+            {
+                Name = "Mossbone Mother",
+                JournalRecordName = "Mossbone Mother",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Skull King",
+                JournalRecordName = "Skull King",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Bone Flyer Giant",
+                JournalRecordName = "Bone Flyer Giant",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { 
+                            SceneName = "Ant_19",
+                            EntryGateName = "left1",
+                            Visualization = GameManager.SceneLoadVisualizations.Default,
+                            PreventCameraFadeOut = false
+                        },
+                        OnEnter = () => { 
+                            PlayerData.instance.defeatedBoneFlyerGiant = false;
+                        },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Bone Beast",
+                JournalRecordName = "Bone Beast",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Dock Guard Thrower",
+                JournalRecordName = "Dock Guard Thrower",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Song Golem",
+                JournalRecordName = "Song Golem",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Bone Hunter Throw",
+                JournalRecordName = "Bone Hunter Throw",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Bone Hunter Trapper",
+                JournalRecordName = "Bone Hunter Trapper",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Hunter Queen",
+                JournalRecordName = "Hunter Queen",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Memory_Ant_Queen",
+                            EntryGateName = "door_wakeInMemory",
+                            Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
+                            PreventCameraFadeOut = false
+                        },
+                        OnEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Vampire Gnat",
+                JournalRecordName = "Vampire Gnat",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Greymoor_08",
+                            EntryGateName = "top1",
+                            Visualization = GameManager.SceneLoadVisualizations.Default,
+                            PreventCameraFadeOut = true
+                        },
+                        OnEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
+                        OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Wisp Pyre Effigy",
+                JournalRecordName = "Wisp Pyre Effigy",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Crawfather",
+                JournalRecordName = "Crawfather",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Roachkeeper Chef",
+                JournalRecordName = "Roachkeeper Chef",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Swamp Shaman",
+                JournalRecordName = "Swamp Shaman",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Splinter Queen",
+                JournalRecordName = "Splinter Queen",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Seth",
+                JournalRecordName = "Seth",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Flower Queen",
+                JournalRecordName = "Flower Queen",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Last Judge",
+                JournalRecordName = "Last Judge",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Coral Conch Driller Giant",
+                JournalRecordName = "Coral Conch Driller Giant",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Coral Warrior Grey",
+                JournalRecordName = "Coral Warrior Grey",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Coral King",
+                JournalRecordName = "Coral King",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Song Knight",
+                JournalRecordName = "Song Knight",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Conductor Boss",
+                JournalRecordName = "Conductor Boss",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Clockwork Dancer",
+                JournalRecordName = "Clockwork Dancer",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Trobbio",
+                JournalRecordName = "Trobbio",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Tormented Trobbio",
+                JournalRecordName = "Tormented Trobbio",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Slab Fly Broodmother",
+                JournalRecordName = "Slab Fly Broodmother",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Cloverstag White",
+                JournalRecordName = "Cloverstag White",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Clover Dancer",
+                JournalRecordName = "Clover Dancer",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Giant Centipede",
+                JournalRecordName = "Giant Centipede",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Pinstress Boss",
+                JournalRecordName = "Pinstress Boss",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Spinner Boss",
+                JournalRecordName = "Spinner Boss",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "First Weaver",
+                JournalRecordName = "First Weaver",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Phantom",
+                JournalRecordName = "Phantom",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Lace",
+                JournalRecordName = "Lace",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Silk Boss",
+                JournalRecordName = "Silk Boss",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo
+            {
+                Name = "Lost Lace",
+                JournalRecordName = "Lost Lace",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Abyss_Cocoon",
+                            EntryGateName = "door_entry",
+                            Visualization = GameManager.SceneLoadVisualizations.Default,
+                            PreventCameraFadeOut = true
+                         },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    }
+                }
+            }
         };
+
+        public static Dictionary<string, BossInfo> BossInfoByName = BossInfos.ToDictionary(x => x.Name, x => x);
+
         public static HashSet<string> ValidRecords => BossInfos.Select(x => x.JournalRecordName).ToHashSet();
 
         internal static bool HasSecondEncounter(string name)

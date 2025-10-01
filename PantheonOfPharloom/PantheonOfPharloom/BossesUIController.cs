@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Reflection;
+using HutongGames.PlayMaker.Actions;
 using InControl;
 using TMProOld;
 using UnityEngine;
@@ -26,6 +28,8 @@ namespace PantheonOfPharloom
         private InventoryCursor Cursor;
 
         private PlayMakerFSM InventoryProxyFSM;
+
+        public JournalEntryItem SelectedBoss { get; private set; } = null;
 
         void ActivateChallengeButtons()
         {
@@ -70,6 +74,32 @@ namespace PantheonOfPharloom
                         break;
                 }
             }
+
+            if (Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Return))
+            {
+                if (_state == UIState.Challenge)
+                {
+                    var selected_button = ChallengeButtonList.SelectedButton;
+
+                    if (selected_button != null && SelectedBoss != null)
+                    {
+                        var boss_enounter_info = BossRegistry.BossInfoByName[SelectedBoss.Record.name];
+                        GameManager.instance.StartCoroutine(TransitionToChallenge(boss_enounter_info, ChallengeButtonList.SelectedIndex));
+                        DeactivateChallengeButtons();
+                        _state = UIState.BossSelection;
+                        gameObject.transform.parent.gameObject.GetComponent<InventoryUIController>().DisableUI();
+                    }
+                }
+            }
+        }
+
+        IEnumerator TransitionToChallenge(BossInfo info, int encounter)
+        {
+            yield return new WaitForEndOfFrame();
+
+            var scene_info = info.Encounters[encounter].SceneInfo;
+            info.Encounters[encounter].OnEnter?.Invoke();
+            GameManager.instance.BeginSceneTransition(scene_info);
         }
 
 
@@ -108,6 +138,7 @@ namespace PantheonOfPharloom
             JournalEntryItem selected_entry = selectable as JournalEntryItem;
             ExplorerCore.Log($"Selected boss: {selected_entry.name}");
 
+            SelectedBoss = selected_entry;
             var challenge_button1 = ChallengeButtonList.Buttons[0];
             var challenge_button2 = ChallengeButtonList.Buttons[1];
 
