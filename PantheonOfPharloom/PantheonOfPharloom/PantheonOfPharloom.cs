@@ -1,8 +1,10 @@
 ﻿using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using HutongGames.PlayMaker;
 using InControl;
 using MonoMod.RuntimeDetour;
+using PantheonOfPharloom.Actions;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -86,6 +88,21 @@ namespace PantheonOfPharloom
             return group;
         }
 
+        public static void PatchInventoryProxy(InventoryUIController controller, PlayMakerFSM fsm)
+        {
+            var lstate = fsm.GetState("Move Pane L");
+            ExplorerCore.Log(lstate.Actions.Length);
+            lstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Left));
+            ExplorerCore.Log(lstate.Actions.Length);
+
+
+            var rstate = fsm.GetState("Move Pane R");
+            ExplorerCore.Log(rstate.Actions.Length);
+            rstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Right));
+            ExplorerCore.Log(rstate.Actions.Length);
+            ExplorerCore.Log("Patched Inventory Proxy");
+        }
+
         IEnumerator InitializeMenu()
         {
             yield return new WaitForEndOfFrame();
@@ -93,12 +110,14 @@ namespace PantheonOfPharloom
 
             var inv = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory");
             var journal = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Journal");
+            var item_inv = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Inv");
             var border = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Border");
             var quest_item_template = GameObject.Find("_GameCameras/HudCamera/In-game/Inventory/Quests/Quest List/Main Quests Layout/Template Main Quest Item");
 
             var border_clone = GameObject.Instantiate(border, inv.transform);
 
             var journal_clone = GameObject.Instantiate(journal, inv.transform);
+            var item_clone = GameObject.Instantiate(item_inv, inv.transform);
             var notes_desc = journal_clone.transform.Find("Notes Desc");
 
             var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.transform.position, Quaternion.identity, journal_clone.transform);
@@ -127,18 +146,28 @@ namespace PantheonOfPharloom
             journal_clone.transform.Find("Text Completion").gameObject.SetActive(false);
             GameObject.Destroy(border_clone.transform.Find("PaneListDisplay").gameObject);
 
-            journal_clone.SetActive(false);
+            item_clone.AddComponent<BossRushUIController>();
             var comp = journal_clone.AddComponent<BossesUIController>();
             journal_clone.name = "Bosses";
 
 
             var controller = inv.AddComponent<InventoryUIController>();
-            controller.BossesInventory = journal_clone;
+
+
+
+            // TODO: figure out why patching here doesnt work
+            // PatchInventoryProxy(controller, journal_clone.LocateMyFSM("Inventory Proxy"));
+            // PatchInventoryProxy(controller, item_clone.LocateMyFSM("Inventory Proxy"));
+
+            journal_clone.SetActive(false);
+            item_clone.SetActive(false);
+
+
             controller.Border = border_clone;
             var control = inv.AddComponent<Activator>();
-            control.Target = journal_clone;
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
-            controller.RegisterEntry(InventoryType.Bosses, controller.BossesInventory, true);
+            controller.RegisterEntry(InventoryType.Bosses, journal_clone, true);
+            controller.RegisterEntry(InventoryType.BossRush, item_clone, false);
             ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
 
             control.OnActivate = (_) =>

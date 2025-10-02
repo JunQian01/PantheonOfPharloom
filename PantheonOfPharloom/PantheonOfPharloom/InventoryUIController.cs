@@ -39,6 +39,8 @@ namespace PantheonOfPharloom
                         Root.LocateMyFSM("Inventory Proxy").SendEvent("ACTIVATE");
                         break;
                     case InventoryType.BossRush:
+                        Root.LocateMyFSM("UI Inventory").SendEvent("ACTIVATE");
+                        Root.LocateMyFSM("Inventory Proxy").SendEvent("ACTIVATE");
                         break;
                 }
             }
@@ -52,6 +54,8 @@ namespace PantheonOfPharloom
                         Root.LocateMyFSM("Inventory Proxy").SendEvent("PANE RESET");
                         break;
                     case InventoryType.BossRush:
+                        Root.LocateMyFSM("UI Inventory").SendEvent("PANE RESET");
+                        Root.LocateMyFSM("Inventory Proxy").SendEvent("PANE RESET");
                         break;
                 }
 
@@ -61,9 +65,6 @@ namespace PantheonOfPharloom
 
         // Core UI references
         public GameObject Border { get; set; }
-        public GameObject BossesInventory { get; set; }
-
-        public GameObject BossRushInventory { get; set; }
         public GameObject ScreenPlane { get; set; }
 
         private readonly Dictionary<InventoryType, InventoryEntry> _entries = new();
@@ -75,6 +76,7 @@ namespace PantheonOfPharloom
             if (setActive)
             {
                 ActiveInventory = _entries[type];
+                gameObject.GetComponent<Activator>().Target = ActiveInventory.Root;
             }
         }
 
@@ -85,6 +87,7 @@ namespace PantheonOfPharloom
             {
                 Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(newType);
                 ActiveInventory = entry;
+                gameObject.GetComponent<Activator>().Target = entry.Root;
                 ActiveInventory.Enable();
                 ExplorerCore.Log($"Switched inventory to {newType}");
             }
@@ -92,6 +95,30 @@ namespace PantheonOfPharloom
             {
                 ExplorerCore.LogError($"No inventory entry registered for {newType}");
             }
+        }
+
+        public void Next()
+        {
+            if (ActiveInventory == null) return;
+
+            ExplorerCore.Log($"Next on Current inventory: {ActiveInventory.Type}");
+            var types = new List<InventoryType>(_entries.Keys);
+            var currentIndex = types.IndexOf(ActiveInventory.Type);
+            var nextIndex = (currentIndex + 1) % types.Count;
+            if (nextIndex == currentIndex) return; // Only one type available
+            SwitchInventory(types[nextIndex]);
+        }
+
+        public void Previous()
+        {
+            if (ActiveInventory == null) return;
+
+            ExplorerCore.Log($"Previous on Current inventory: {ActiveInventory.Type}");
+            var types = new List<InventoryType>(_entries.Keys);
+            var currentIndex = types.IndexOf(ActiveInventory.Type);
+            var nextIndex = (currentIndex - 1 + types.Count) % types.Count;
+            if (nextIndex == currentIndex) return; // Only one type available
+            SwitchInventory(types[nextIndex]);
         }
 
         private string GetActivePaneName(InventoryType newType)
@@ -107,10 +134,7 @@ namespace PantheonOfPharloom
 
         void UpdatePaneInfo()
         {
-            if (ActiveInventory != null)
-            {
-                Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(ActiveInventory.Type);
-            }
+            Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(ActiveInventory.Type);
         }
 
         public void EnableUI()
@@ -124,10 +148,6 @@ namespace PantheonOfPharloom
             GameManager.instance.SetIsInventoryOpen(true);
             PlayerData.instance.disablePause = true;
 
-            if (ActiveInventory == null)
-            {
-                SwitchInventory(InventoryType.Bosses);
-            }
             UpdatePaneInfo();
             ActiveInventory?.Enable();
             ExplorerCore.Log("Enabled UI done");
@@ -145,5 +165,6 @@ namespace PantheonOfPharloom
                   .FadeTo(0f, 0.2f, AnimationCurve.Linear(0, 0, 1, 1), true);
             ExplorerCore.Log("Disabled UI");
         }
+
     }
 }

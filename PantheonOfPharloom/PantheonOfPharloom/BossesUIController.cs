@@ -46,6 +46,55 @@ namespace PantheonOfPharloom
             ChallengeButtonList.enabled = false;
             InventoryProxyFSM.SendEvent("ACTIVATE");
         }
+
+         public static void DumpAllFsms(PlayMakerFSM fsm)
+    {
+            ExplorerCore.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
+            foreach (var state in fsm.FsmStates)
+            {
+                ExplorerCore.Log($"State: {state.Name}");
+
+                // Dump actions
+                if (state.Actions != null && state.Actions.Length > 0)
+                {
+                    for (int i = 0; i < state.Actions.Length; i++)
+                    {
+                        var action = state.Actions[i];
+                        if (action == null) continue;
+
+                        ExplorerCore.Log($"  Action {i}: {action.GetType().Name}");
+
+                        // Dump fields
+                        var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                        foreach (var f in fields)
+                        {
+                            object value;
+                            try { value = f.GetValue(action); } catch { value = "<error>"; }
+                            ExplorerCore.Log($"    Field: {f.Name} = {value}");
+                        }
+
+                        // Dump properties
+                        var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                        foreach (var p in props)
+                        {
+                            if (!p.CanRead) continue;
+                            object value;
+                            try { value = p.GetValue(action); } catch { value = "<error>"; }
+                            ExplorerCore.Log($"    Property: {p.Name} = {value}");
+                        }
+                    }
+                }
+
+                // Dump transitions
+                if (state.Transitions != null)
+                {
+                    foreach (var t in state.Transitions)
+                    {
+                        ExplorerCore.Log($"  Transition -> {t.ToState} on event {t.EventName}");
+                    }
+                }
+            }
+    }
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.S))
@@ -126,6 +175,7 @@ namespace PantheonOfPharloom
             if (InventoryProxyFSM == null)
             {
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
+                PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
             }
             BossItemSelected += OnBossItemSelected;
              //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
