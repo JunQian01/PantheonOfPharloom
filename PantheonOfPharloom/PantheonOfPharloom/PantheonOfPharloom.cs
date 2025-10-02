@@ -136,6 +136,7 @@ namespace PantheonOfPharloom
             controller.BossesInventory = journal_clone;
             controller.Border = border_clone;
             var control = inv.AddComponent<Activator>();
+            control.Target = journal_clone;
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
             controller.RegisterEntry(InventoryType.Bosses, controller.BossesInventory, true);
             ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");

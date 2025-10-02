@@ -11,14 +11,11 @@ namespace PantheonOfPharloom
         public Action<GameObject> OnActivate { get; set; }
         public Action<GameObject> OnDeactivate { get; set; }
 
-        private bool _active = false;
-
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.B))
             {
-                _active = !_active;
-                if (_active)
+                if (!Target.activeInHierarchy)
                 {
                     OnActivate(Target);
                 }
