@@ -81,7 +81,7 @@ namespace PantheonOfPharloom
         GameObject CreateVerticalButtonGroup(string name)
         {
             var group = new GameObject(name);
-            var layout = group.AddComponent<VerticalChildArranger>();
+            var layout = group.AddComponent<ChildArranger>();
             layout.spacing = 2.5f;
             return group;
         }
@@ -118,7 +118,7 @@ namespace PantheonOfPharloom
 
 
 
-            challege_buttons.GetComponent<VerticalChildArranger>().ArrangeChildren();
+            challege_buttons.GetComponent<ChildArranger>().ArrangeChildrenVertical();
             ExplorerCore.Log("GOT EHRE>....");
 
 

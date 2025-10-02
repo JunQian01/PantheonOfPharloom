@@ -3,12 +3,12 @@ using UnityEngine;
 namespace PantheonOfPharloom
 {
 
-public class VerticalChildArranger : MonoBehaviour
+public class ChildArranger : MonoBehaviour
 {
     [SerializeField] public float spacing = 1f;
     [SerializeField] private bool arrangeOnStart = true;
 
-    public void ArrangeChildren()
+    public void ArrangeChildrenVertical()
     {
         float yOffset = 0f;
         for (int i = 0; i < transform.childCount; i++)
@@ -19,11 +19,22 @@ public class VerticalChildArranger : MonoBehaviour
         }
     }
 
+    public void ArrangeChildrenHorizontal()
+    {
+        float xOffset = 0f;
+        for (int i = 0; i < transform.childCount; i++)
+        {
+            Transform child = transform.GetChild(i);
+            child.localPosition = new Vector3(xOffset, 0f, 0f);
+            xOffset += spacing;
+        }
+    }
+
     private void Start()
     {
         if (arrangeOnStart)
         {
-            ArrangeChildren();
+            ArrangeChildrenVertical();
         }
     }
 }
