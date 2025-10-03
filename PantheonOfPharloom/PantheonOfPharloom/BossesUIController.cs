@@ -152,6 +152,11 @@ namespace PantheonOfPharloom
         }
 
 
+        void OnEnable()
+        {
+            Cursor?.ResetClampedPos();
+        }
+
         void OnDisable()
         {
             _state = UIState.BossSelection;
@@ -165,7 +170,9 @@ namespace PantheonOfPharloom
         {
             if (Cursor == null)
             {
-                Cursor = transform.Find("Cursor").gameObject.GetComponent<InventoryCursor>();
+                var cursor_go = transform.Find("Cursor").gameObject;
+                cursor_go.SetActive(true);
+                Cursor = cursor_go.GetComponent<InventoryCursor>();
             }
             if (ChallengeButtonList == null)
             {
