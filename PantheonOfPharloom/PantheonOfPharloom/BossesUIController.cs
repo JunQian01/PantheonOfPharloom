@@ -184,6 +184,10 @@ namespace PantheonOfPharloom
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
             }
+
+            if (ChallengeButtonList != null)
+            {
+            }
             BossItemSelected += OnBossItemSelected;
              //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
             //_challenge_button2 = gameObject.transform.Find("Challenge Buttons/Challenge Button 2").gameObject;
@@ -199,6 +203,10 @@ namespace PantheonOfPharloom
             var challenge_button1 = ChallengeButtonList.Buttons[0];
             var challenge_button2 = ChallengeButtonList.Buttons[1];
 
+            foreach (var button in ChallengeButtonList.Buttons)
+            {
+                button.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
+            }
             if (BossRegistry.HasSecondEncounter(selected_entry.Record.name))
             {
                 challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 1");

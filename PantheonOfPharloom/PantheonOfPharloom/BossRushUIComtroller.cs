@@ -19,6 +19,7 @@ namespace PantheonOfPharloom
             {
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
+
             }
         }
 

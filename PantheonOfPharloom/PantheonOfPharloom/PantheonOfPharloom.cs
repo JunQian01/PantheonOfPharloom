@@ -8,6 +8,7 @@ using PantheonOfPharloom.Actions;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -103,6 +104,14 @@ namespace PantheonOfPharloom
             ExplorerCore.Log("Patched Inventory Proxy");
         }
 
+        GameObject CreateButtonFromQuest(GameObject quest_template, string name, string topText, string bottomText, Transform parent)
+        {
+            var button1 = GameObject.Instantiate(quest_template, parent);
+            button1.name = name;
+            var quest = button1.GetComponent<InventoryItemMainQuest>();
+            return button1;
+        }
+
         IEnumerator InitializeMenu()
         {
             yield return new WaitForEndOfFrame();
@@ -121,15 +130,9 @@ namespace PantheonOfPharloom
             var notes_desc = journal_clone.transform.Find("Notes Desc");
 
             var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.transform.position, Quaternion.identity, journal_clone.transform);
-            var button1 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
-            button1.name = "Challenge Button 1";
-            var quest = button1.GetComponent<InventoryItemMainQuest>();
-            quest.Quest.QuestType.displayName = new LocalisedString("Challenge", "Hacky");
 
-            var button2 = GameObject.Instantiate(quest_item_template, challege_buttons.transform);
-            button2.name = "Challenge Button 2";
-            var quest2 = button2.GetComponent<InventoryItemMainQuest>();
-            quest2.Quest.QuestType.displayName = new LocalisedString("Challenge", "Hacky");
+            var button1 = CreateButtonFromQuest(quest_item_template, "Challenge Button 1", "CHALLENGE", "", challege_buttons.transform);
+            var button2 = CreateButtonFromQuest(quest_item_template, "Challenge Button 2", "CHALLENGE", "", challege_buttons.transform);
             //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
             var selectable_list = challege_buttons.AddComponent<SelectableButtonList>();
             selectable_list.Buttons = new List<GameObject> { button1, button2 };
@@ -146,8 +149,61 @@ namespace PantheonOfPharloom
             journal_clone.transform.Find("Text Completion").gameObject.SetActive(false);
             GameObject.Destroy(border_clone.transform.Find("PaneListDisplay").gameObject);
 
+
+            var act_buttons = Instantiate(CreateVerticalButtonGroup("Act Buttons"), item_clone.transform.position + new Vector3(4f, -2.5f, 0f), Quaternion.identity, item_clone.transform);
+
+            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "ASCEND", "Act 1", act_buttons.transform); 
+            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "ASCEND", "Act 2", act_buttons.transform); 
+            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "ASCEND", "Act 3", act_buttons.transform);
+            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "ASCEND", "Act 3", act_buttons.transform);
+
+            var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
+            var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
+
+            // up, down, left, right
+            var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
+            comp1.displayName = "Act 1";
+            comp1.description = "Challenge all the bosses found during Act1.";
+
+            var comp2 = act2_button.AddComponent<InventorySeletableWithName>();
+            comp2.displayName = "Act 1";
+            comp2.description = "Challenge all the bosses found during Act1.";
+
+            var comp3 = act3_button.AddComponent<InventorySeletableWithName>();
+            comp3.displayName = "Act 3";
+            comp3.description = "Challenge all the bosses found during Act3.";
+
+            var comp4 = act4_button.AddComponent<InventorySeletableWithName>();
+            comp4.displayName = "Pharloom";
+            comp4.description = "Challenge all the bosses and become goated.";
+
+            // var rel_pos = act_buttons.AddComponent<PositionRelativeTo>();
+            // rel_pos.inSpace = spool_group_go.transform;
+            // rel_pos.offset = new Vector3(20f, 0f, 0f);
+
+            comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_group, null};
+            comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_group, null};
+            comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp4, spool_group, null};
+            comp4.Selectables = new InventoryItemSelectable[4] { comp3, null, spool_group, null};
+
+            var empty_list = new InventoryItemSelectableDirectional.SelectableList()
+            {
+                Selectables = new List<InventoryItemSelectable>()
+            };
+            comp1.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
+            comp2.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
+            comp3.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
+            comp4.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
+
+            spool_group.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;
+
+            var manager = item_clone.GetComponent<InventoryItemCollectableManager>();
+            //manager.rightMostSelectables = new InventoryItemSelectable[1] { comp1 };
+
             item_clone.AddComponent<BossRushUIController>();
-            var comp = journal_clone.AddComponent<BossesUIController>();
+            item_clone.name = "BossRush";
+
+            journal_clone.AddComponent<BossesUIController>();
             journal_clone.name = "Bosses";
 
 
@@ -198,6 +254,22 @@ namespace PantheonOfPharloom
             }
         }
 
+        [HarmonyPatch(typeof(InventoryItemCollectableManager), "GetItems")]
+        internal static class PatchInventory_GetItems
+        {
+            
+            [HarmonyPrefix]
+            private static bool Prefix(InventoryItemCollectableManager __instance, ref List<CollectableItem> __result)
+            {
+                if (__instance.gameObject.name == "BossRush")
+                {
+                    __result = new List<CollectableItem>();
+                    return false;
+                }
+                return true;
+            }
+        }
+
         [HarmonyPatch(typeof(JournalItemManager), "SetDisplay", new[] { typeof(InventoryItemSelectable) })]
         internal static class Patch_SetDisplay
         {
@@ -214,6 +286,11 @@ namespace PantheonOfPharloom
                 return true;
             }
         }
+
+
+
+        
+
 
         [HarmonyPatch(typeof(GameManager), "ReadyForRespawn", new Type[] { typeof(bool) })]
         internal static class Patch_ReadyForRespawn
