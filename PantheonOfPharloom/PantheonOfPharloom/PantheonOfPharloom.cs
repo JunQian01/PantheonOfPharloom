@@ -104,11 +104,26 @@ namespace PantheonOfPharloom
             ExplorerCore.Log("Patched Inventory Proxy");
         }
 
-        GameObject CreateButtonFromQuest(GameObject quest_template, string name, string topText, string bottomText, Transform parent)
+        GameObject CreateButtonFromQuest(GameObject quest_template, string name, string topText, string bottomText, Transform parent, Color? color = null, string overrideQuestName = null)
         {
             var button1 = GameObject.Instantiate(quest_template, parent);
             button1.name = name;
-            var quest = button1.GetComponent<InventoryItemMainQuest>();
+            Destroy(button1.GetComponent<InventoryItemMainQuest>());
+            Destroy(button1.GetComponent<InventoryItemExtraDescription>());
+            Destroy(button1.transform.Find("Sub Quests Layout").gameObject);
+            button1.transform.Find("Main Quest/Group/Amount Icons").gameObject.SetActive(false);
+            button1.transform.Find("Main Quest/Group/New Item Orb").gameObject.SetActive(false);
+            button1.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TMProOld.TextMeshPro>().text = topText;
+            if (color.HasValue)
+            {
+                button1.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TMProOld.TextMeshPro>().color = color.Value;
+            }
+            if (overrideQuestName != null)
+            {
+                var quest_icon = QuestManager.GetQuest(overrideQuestName).QuestType.Icon;
+                button1.transform.Find("Main Quest/Group/Icon").GetComponent<SpriteRenderer>().sprite = quest_icon;
+            }
+            button1.transform.Find("Main Quest/Group/Text Name").gameObject.GetComponent<TMProOld.TextMeshPro>().text = bottomText;
             return button1;
         }
 
@@ -152,30 +167,34 @@ namespace PantheonOfPharloom
 
             var act_buttons = Instantiate(CreateVerticalButtonGroup("Act Buttons"), item_clone.transform.position + new Vector3(4f, -2.5f, 0f), Quaternion.identity, item_clone.transform);
 
-            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "ASCEND", "Act 1", act_buttons.transform); 
-            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "ASCEND", "Act 2", act_buttons.transform); 
-            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "ASCEND", "Act 3", act_buttons.transform);
-            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "ASCEND", "Act 3", act_buttons.transform);
+            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "ACT I", "Pharloom", act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
+            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "ACT II", "Citadel", act_buttons.transform, Colors.Citadel, "Citadel Investigate");
+            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "ACT III", "Abyss", act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
+            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "FINAL ACT", "Silk & Song", act_buttons.transform, Colors.Final, "Save the Fleas");
 
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
             var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
 
             // up, down, left, right
             var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
-            comp1.displayName = "Act 1";
-            comp1.description = "Challenge all the bosses found during Act1.";
+            comp1.displayName = "Pharloom";
+            comp1.description = "Challenge all the bosses found during Act 1.";
+            comp1.cursorGlow = Colors.Pharloom;
 
             var comp2 = act2_button.AddComponent<InventorySeletableWithName>();
-            comp2.displayName = "Act 1";
-            comp2.description = "Challenge all the bosses found during Act1.";
+            comp2.displayName = "Citadel";
+            comp2.description = "Challenge all the bosses found during Act 2.";
+            comp2.cursorGlow = Colors.Citadel;
 
             var comp3 = act3_button.AddComponent<InventorySeletableWithName>();
-            comp3.displayName = "Act 3";
-            comp3.description = "Challenge all the bosses found during Act3.";
+            comp3.displayName = "Abyss";
+            comp3.description = "Challenge all the bosses found during Act 3.";
+            comp3.cursorGlow = Colors.Abyss;
 
             var comp4 = act4_button.AddComponent<InventorySeletableWithName>();
-            comp4.displayName = "Pharloom";
+            comp4.displayName = "Silk & Song";
             comp4.description = "Challenge all the bosses and become goated.";
+            comp4.cursorGlow = Colors.Final;
 
             // var rel_pos = act_buttons.AddComponent<PositionRelativeTo>();
             // rel_pos.inSpace = spool_group_go.transform;

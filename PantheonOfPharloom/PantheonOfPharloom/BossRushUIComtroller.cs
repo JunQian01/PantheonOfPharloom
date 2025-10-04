@@ -7,8 +7,17 @@ namespace PantheonOfPharloom
         public PlayMakerFSM InventoryProxyFSM;
 
         private InventoryCursor Cursor;
+
+        private GameObject Needle;
+
+        private GameObject NeedleShift;
         void Awake()
         {
+            if (Needle == null)
+            {
+                Needle = transform.Find("Inv_Items/Needle").gameObject;
+                NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
+            }
             if (Cursor == null)
             {
                 var cursor_go = transform.Find("Cursor").gameObject;
@@ -21,6 +30,7 @@ namespace PantheonOfPharloom
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
 
             }
+
         }
 
         void OnEnable()
