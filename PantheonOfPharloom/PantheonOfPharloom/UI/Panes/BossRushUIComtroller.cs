@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
+using HutongGames.PlayMaker;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityExplorer;
@@ -55,12 +57,12 @@ namespace PantheonOfPharloom
             }
         }
 
-        void AddOrReplacePromptButtons(GameObject target, GlobalEnums.HeroActionButton button, string responseText, string useText = null, InventoryItemButtonPromptDisplayList list = null)
+        void AddPromptButtons(GameObject target, InventoryItemButtonPromptDisplayList display, GlobalEnums.HeroActionButton button, string responseText, string useText = null, bool replace = false)
         {
-            InventoryItemButtonPrompt[] comps = new InventoryItemButtonPrompt[0];
-            if (list is null)
+            if (replace)
             {
-                comps = target.GetComponents<InventoryItemButtonPrompt>();
+                foreach (var comp in target.GetComponents<InventoryItemButtonPrompt>())
+                    Destroy(comp);
             }
 
             var new_prompt = target.AddComponent<InventoryItemButtonPrompt>();
@@ -74,30 +76,58 @@ namespace PantheonOfPharloom
             };
             if (useText is not null)
                 new_prompt.data.UseText = new TeamCherry.Localization.LocalisedString(useText, "Hacky");
-            new_prompt.display = list ?? comps[0].display;
-
-            foreach (var comp in comps)
-                Destroy(comp);
+            new_prompt.display = display;
         }
         void Awake()
         {
-            var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>;
+            var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>();
             if (Needle is null)
             {
                 Needle = transform.Find("Inv_Items/Needle").gameObject;
                 Needle.SetActive(false);
                 Needle.AddComponent<ChangeNeedleToggleAction>();
-                AddOrReplacePromptButtons(Needle, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
 
                 Needle.SetActive(true);
 
                 ExplorerCore.Log($"Patched needle {Needle}");
 
                 NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
+                NeedleShift.SetActive(false);
 
                 Destroy(NeedleShift.transform.Find("Shards").gameObject);
                 Destroy(NeedleShift.transform.Find("Geo").gameObject);
+
+                Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
+                {
+                    {"Sprint", "hasDash"},
+                    {"Harpoon Dash", "hasHarpoonDash"},
+                    {"Eva Heal", "HasBoundCrestUpgrader"},
+                    {"Super Jump", "hasSuperJump"},
+                    {"Wall Jump", "hasWalljump"},
+                    {"Needolin", "hasNeedolin"}
+                };
+
+                var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
+                if (spool_group is not null)
+                {
+                    ExplorerCore.Log("Found spool_group");
+                    foreach (var (ob_name, player_data_bool) in display_to_playerBool)
+                    {
+                        var spool_item = spool_group.transform.Find(ob_name)?.gameObject;
+                        if (spool_item is null)
+                        {
+                            continue;
+                        }
+                        ExplorerCore.Log($"Found {spool_item}");
+                        var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
+                        ability_toggle_comp.abilityBoolName = player_data_bool;
+                        AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                    }
+                }
+
                 ExplorerCore.Log($"Patched needle shift {NeedleShift}");
+                NeedleShift.SetActive(true);
 
                 // var spine_coil = PantheonOfPharloom.PreloadedObjects["black_thread"];
                 // if (spine_coil != null)

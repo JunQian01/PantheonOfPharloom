@@ -8,7 +8,5 @@ namespace PantheonOfPharloom
     abstract class ToggleAction : MonoBehaviour
     {
         public abstract IEnumerator Toggle();
-
-        public abstract void UpdateParent(InventoryItemManager parent);
     }
 } 

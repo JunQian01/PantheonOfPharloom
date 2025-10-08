@@ -26,11 +26,6 @@ namespace PantheonOfPharloom
             inventoryItemNail.UpdateState();
         }
 
-        public override void UpdateParent(InventoryItemManager parent)
-        {
-            //parent.
-        }
-
         void Awake()
         {
             if (inventoryItemNail == null)
