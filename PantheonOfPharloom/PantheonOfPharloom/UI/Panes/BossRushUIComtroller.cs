@@ -54,30 +54,50 @@ namespace PantheonOfPharloom
                 }
             }
         }
+
+        void AddOrReplacePromptButtons(GameObject target, GlobalEnums.HeroActionButton button, string responseText, string useText = null, InventoryItemButtonPromptDisplayList list = null)
+        {
+            InventoryItemButtonPrompt[] comps = new InventoryItemButtonPrompt[0];
+            if (list is null)
+            {
+                comps = target.GetComponents<InventoryItemButtonPrompt>();
+            }
+
+            var new_prompt = target.AddComponent<InventoryItemButtonPrompt>();
+            new_prompt.hasSeenPdBool = "";
+            new_prompt.appearCondition = new PlayerDataTest();
+            new_prompt.data = new InventoryItemButtonPromptData
+            {
+                Action = button,
+                ResponseText = new TeamCherry.Localization.LocalisedString(responseText, "Hacky"),
+                IsMenuButton = false,
+            };
+            if (useText is not null)
+                new_prompt.data.UseText = new TeamCherry.Localization.LocalisedString(useText, "Hacky");
+            new_prompt.display = list ?? comps[0].display;
+
+            foreach (var comp in comps)
+                Destroy(comp);
+        }
         void Awake()
         {
-            if (Needle == null)
+            var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>;
+            if (Needle is null)
             {
                 Needle = transform.Find("Inv_Items/Needle").gameObject;
-                Needle.AddComponent<ChangeNeedle>();
+                Needle.SetActive(false);
+                Needle.AddComponent<ChangeNeedleToggleAction>();
+                AddOrReplacePromptButtons(Needle, GlobalEnums.HeroActionButton.JUMP, "Toggle");
 
-                var comps = Needle.GetComponents<InventoryItemButtonPrompt>();
-                Destroy(comps[1]);
+                Needle.SetActive(true);
 
-                //var new_prompt = Needle.AddComponent<InventoryItemButtonPrompt>();
-                // new_prompt.hasSeenPdBool = "";
-                // new_prompt.appearCondition = new PlayerDataTest();
-                comps[0].data = new InventoryItemButtonPromptData
-                {
-                    Action = GlobalEnums.HeroActionButton.ATTACK,
-                    ResponseText = new TeamCherry.Localization.LocalisedString("Toggle", "Hacky"),
-                    IsMenuButton = false,
-                };
+                ExplorerCore.Log($"Patched needle {Needle}");
 
                 NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
 
-                ExplorerCore.Log($"FOund needle {Needle}");
-                ExplorerCore.Log($"FOund needle shift {NeedleShift}");
+                Destroy(NeedleShift.transform.Find("Shards").gameObject);
+                Destroy(NeedleShift.transform.Find("Geo").gameObject);
+                ExplorerCore.Log($"Patched needle shift {NeedleShift}");
 
                 // var spine_coil = PantheonOfPharloom.PreloadedObjects["black_thread"];
                 // if (spine_coil != null)
@@ -97,19 +117,19 @@ namespace PantheonOfPharloom
 
                 // }
             }
-            if (Cursor == null)
+            if (Cursor is null)
             {
                 var cursor_go = transform.Find("Cursor").gameObject;
                 cursor_go.SetActive(true);
                 Cursor = cursor_go.GetComponent<InventoryCursor>();
             }
-            if (InventoryProxyFSM == null)
+            if (InventoryProxyFSM is null)
             {
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
 
             }
-            if (Manager == null)
+            if (Manager is null)
             {
                 Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
             }

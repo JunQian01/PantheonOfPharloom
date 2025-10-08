@@ -3,7 +3,7 @@ using UnityExplorer;
 
 namespace PantheonOfPharloom
 {
-    class ChangeNeedle : ToggleAction
+    class ChangeNeedleToggleAction : ToggleAction
     {
         private const int TOTAL_NAILS = 5;
 
