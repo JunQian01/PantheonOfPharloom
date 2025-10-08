@@ -16,6 +16,7 @@ using System.Reflection;
 using TeamCherry.Localization;
 using TMProOld;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityExplorer;
 //using UnityExplorer;
@@ -35,7 +36,19 @@ namespace PantheonOfPharloom
         public event Action GameLoaded;
 
         public static PantheonOfPharloom Instance { get; private set; }
-        
+
+        public static Dictionary<string, GameObject> PreloadedObjects { get; } = new Dictionary<string, GameObject>();
+
+
+        GameObject CreatePrefab(GameObject original)
+        {
+            var clone = GameObject.Instantiate(original);
+            DontDestroyOnLoad(clone);
+            clone.SetActive(false);
+            ExplorerCore.Log($"Created new game object: {clone}");
+            return clone;
+        }
+
         private void Awake()
         {
             Harmony harmony = new("patcher");
@@ -73,6 +86,15 @@ namespace PantheonOfPharloom
                     hook2.Apply();
                     StartCoroutine(InitializeMenu());
                     _initialized = true;
+                }
+            };
+
+
+            SceneManager.activeSceneChanged += (from, to) =>
+            {
+                if (to.name == "Menu_Title")
+                {
+                    PreloadedObjects["black_thread"] = CreatePrefab(Resources.FindObjectsOfTypeAll<GameObject>().First(x => x.name == "black_thread_strand (1)"));
                 }
             };
         }

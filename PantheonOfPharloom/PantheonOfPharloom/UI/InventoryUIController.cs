@@ -77,21 +77,6 @@ namespace PantheonOfPharloom
             }
         }
 
-        IEnumerator TweenPanes(GameObject old, GameObject current, bool toRight, float time)
-        {
-            Vector3 center_pos = Vector3.zero;
-            yield return null;
-            float offsetPos = toRight ? -31f : 31f;
-            
-            iTween.MoveTo(old, iTween.Hash("position", new Vector3(offsetPos, 0f, 0f), "time", time, "islocal", true, "easetype", iTween.EaseType.easeOutSine, "ignoretimescale", true));
-
-            current.transform.localPosition = new Vector3(-offsetPos, 0f, 0f);
-            iTween.MoveTo(current, iTween.Hash("position", center_pos, "time", time, "islocal", true, "easetype", iTween.EaseType.easeOutSine, "ignoretimescale", true));
-
-            yield return new WaitForSecondsRealtime(time);
-            old.transform.localPosition = center_pos;
-            ExplorerCore.Log("tween done");
-        }
         public IEnumerator SwitchInventory(InventoryType newType, bool toRight)
         {
             if (_entries.TryGetValue(newType, out var entry))
@@ -104,7 +89,7 @@ namespace PantheonOfPharloom
                 ActiveInventory.Root.SetActive(true);
                 oldInventory.SetupFSMDisable();
 
-                yield return TweenPanes(oldInventory.Root, ActiveInventory.Root, toRight, 0.45f);
+                yield return AnimationUtil.TweenHorizontal(oldInventory.Root, ActiveInventory.Root, toRight, 0.45f, 31f);
 
                 oldInventory.Disable();
                 ActiveInventory.Enable(toRight ? InventoryItemManager.SelectedActionType.LeftMost : InventoryItemManager.SelectedActionType.RightMost);
