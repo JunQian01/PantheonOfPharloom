@@ -199,6 +199,9 @@ namespace PantheonOfPharloom
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
             var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
 
+            var spool_pieces_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Pieces").gameObject;
+            var spool_pieces = spool_pieces_go.GetComponent<InventoryItemSpoolPieces>();
+
             // up, down, left, right
             var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
             comp1.displayName = "Pharloom";
@@ -224,8 +227,9 @@ namespace PantheonOfPharloom
             // rel_pos.inSpace = spool_group_go.transform;
             // rel_pos.offset = new Vector3(20f, 0f, 0f);
 
-            comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_group, null};
-            comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_group, null};
+            // up, down, left, right
+            comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_pieces, null};
+            comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_pieces, null};
             comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp4, spool_group, null};
             comp4.Selectables = new InventoryItemSelectable[4] { comp3, null, spool_group, null};
 
@@ -239,9 +243,10 @@ namespace PantheonOfPharloom
             comp4.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
 
             spool_group.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;
+            spool_pieces.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;
 
             var manager = item_clone.GetComponent<InventoryItemCollectableManager>();
-            //manager.rightMostSelectables = new InventoryItemSelectable[1] { comp1 };
+            manager.rightMostSelectables[0] = comp4;
 
             item_clone.AddComponent<BossRushUIController>();
             item_clone.name = "BossRush";
