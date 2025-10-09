@@ -60,6 +60,8 @@ namespace PantheonOfPharloom
             {
                 if (!_initialized)
                 {
+                    GameManager.instance.gameObject.AddComponent<BossRushController>();
+
                     var hook = new Hook(
                         typeof(Language).GetMethod("Get", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string), typeof(string) }, null),
                         (Func<Func<string, string, string>, string, string, string>)((orig, key, sheetTitle) =>

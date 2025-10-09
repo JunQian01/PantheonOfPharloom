@@ -6,9 +6,12 @@ namespace  PantheonOfPharloom
 {
     public struct Encounter
     {
+        public string Name { get; init; }
         public GameManager.SceneLoadInfo SceneInfo { get; init; }
         public Action OnEnter { get; init; }
         public Action OnExit { get; init; }
+
+        public bool IsSafe { get; init; }
     }
 
     public struct BossInfo
@@ -30,6 +33,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Moss Mother",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -44,6 +48,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Skull Tyrant",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -58,6 +63,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Bitchass Fly",
                         SceneInfo = new GameManager.SceneLoadInfo { 
                             SceneName = "Ant_19",
                             EntryGateName = "left1",
@@ -67,7 +73,9 @@ namespace  PantheonOfPharloom
                         OnEnter = () => { 
                             PlayerData.instance.defeatedBoneFlyerGiant = false;
                         },
-                        OnExit = () => { }
+                        OnExit = () => {
+                            PlayerData.instance.defeatedBoneFlyerGiant = true;
+                        }
                     }
                 }
             },
@@ -79,6 +87,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Bell Beast",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -93,6 +102,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Signis & Gron",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -107,20 +117,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
-                        OnExit = () => { }
-                    }
-                }
-            },
-            new BossInfo
-            {
-                Name = "Bone Hunter Throw",
-                JournalRecordName = "Bone Hunter Throw",
-                Encounters = new List<Encounter>
-                {
-                    new Encounter
-                    {
+                        Name = "Fourth Chorus",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -135,6 +132,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Gurr",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -149,6 +147,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Kramelita",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Memory_Ant_Queen",
                             EntryGateName = "door_wakeInMemory",
@@ -156,7 +155,7 @@ namespace  PantheonOfPharloom
                             PreventCameraFadeOut = false
                         },
                         OnEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
-                        OnExit = () => { }
+                        OnExit = () => { PlayerData.instance.defeatedAntQueen = true; }
                     }
                 }
             },
@@ -168,6 +167,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Moorwing",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Greymoor_08",
                             EntryGateName = "top1",
@@ -187,6 +187,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Father of Flame",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -201,6 +202,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Crawfather",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -215,6 +217,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Chef Lugoli",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -229,6 +232,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Groal",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -243,6 +247,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Sister Splinter",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -257,6 +262,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Seth",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -271,6 +277,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Nyleth",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -285,6 +292,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Last Judge",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -299,6 +307,14 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Single Conchfly",
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    },
+                    new Encounter
+                    {
+                        Name = "Double Conchfly",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -313,6 +329,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Watcher",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -327,6 +344,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Khann",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -341,6 +359,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Second Sentinel",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -355,6 +374,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Unravelled",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -369,6 +389,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Cogwork Dancers",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -383,6 +404,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Trobbio",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -397,6 +419,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Tormented Trobbio",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -411,6 +434,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Broodmother",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -425,6 +449,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Palestag",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -439,6 +464,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Clover Dancer",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -453,6 +479,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Bell Eater",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -467,6 +494,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Pinstress",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -481,6 +509,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Window",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -495,6 +524,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "First Sinner",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -509,6 +539,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Phantom",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -523,6 +554,14 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Fire Lace",
+                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        OnEnter = () => { },
+                        OnExit = () => { }
+                    },
+                    new Encounter
+                    {
+                        Name = "Flower Lace",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -537,6 +576,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Grandmother",
                         SceneInfo = new GameManager.SceneLoadInfo { },
                         OnEnter = () => { },
                         OnExit = () => { }
@@ -551,6 +591,7 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
+                        Name = "Lost Lace",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Abyss_Cocoon",
                             EntryGateName = "door_entry",
@@ -567,6 +608,11 @@ namespace  PantheonOfPharloom
         public static Dictionary<string, BossInfo> BossInfoByName = BossInfos.ToDictionary(x => x.Name, x => x);
 
         public static HashSet<string> ValidRecords => BossInfos.Select(x => x.JournalRecordName).ToHashSet();
+
+        public static List<Encounter> AllEncounter => BossInfos.SelectMany(x => x.Encounters).ToList();
+
+        public static Dictionary<string, Encounter> EncounterByName = AllEncounter.ToDictionary(x => x.Name, x => x);
+
 
         internal static bool HasSecondEncounter(string name)
         {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using HutongGames.PlayMaker.Actions;
 using InControl;
@@ -146,9 +147,8 @@ namespace PantheonOfPharloom
         {
             yield return new WaitForEndOfFrame();
 
-            var scene_info = info.Encounters[encounter].SceneInfo;
-            info.Encounters[encounter].OnEnter?.Invoke();
-            GameManager.instance.BeginSceneTransition(scene_info);
+            var scene_info = info.Encounters[encounter];
+            BossRushController.SetupNewSequence(new (){info.Encounters[encounter]}, true);
         }
 
 
