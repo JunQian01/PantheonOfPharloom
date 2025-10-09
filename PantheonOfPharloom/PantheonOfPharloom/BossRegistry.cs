@@ -12,6 +12,8 @@ namespace  PantheonOfPharloom
         public Action OnExit { get; init; }
 
         public bool IsSafe { get; init; }
+
+        public string BossPathFromRoot { get; init; }
     }
 
     public struct BossInfo
@@ -34,9 +36,23 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Moss Mother",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
-                        OnExit = () => { }
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Tut_03",
+                            EntryGateName = "right1",
+                            Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
+                            PreventCameraFadeOut = false,
+                        },
+                        OnEnter = () => {
+                            PlayerData.instance.blackThreadWorld = false;
+                            PlayerData.instance.defeatedMossMother = false;
+                            PlayerData.instance.encounteredMossMother = false;
+                        },
+                        OnExit = () => {
+                            PlayerData.instance.blackThreadWorld = true;
+                            PlayerData.instance.encounteredMossMother = true;
+                            PlayerData.instance.defeatedMossMother = true;
+                        },
+                        BossPathFromRoot = "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother"
                     }
                 }
             },
@@ -49,9 +65,13 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Skull Tyrant",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Bone_15",
+                            EntryGateName = "left1"
+                        },
                         OnEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = "Boss Scene/Skull King"
                     }
                 }
             },
@@ -63,19 +83,20 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
-                        Name = "Bitchass Fly",
-                        SceneInfo = new GameManager.SceneLoadInfo { 
+                        Name = "Savage Beastfly",
+                        SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Ant_19",
                             EntryGateName = "left1",
                             Visualization = GameManager.SceneLoadVisualizations.Default,
                             PreventCameraFadeOut = false
                         },
-                        OnEnter = () => { 
+                        OnEnter = () => {
                             PlayerData.instance.defeatedBoneFlyerGiant = false;
                         },
                         OnExit = () => {
                             PlayerData.instance.defeatedBoneFlyerGiant = true;
-                        }
+                        },
+                        BossPathFromRoot = "Boss Control/Boss Scene/Bone Flyer Giant"
                     }
                 }
             },
@@ -88,9 +109,23 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Bell Beast",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
-                        OnExit = () => { }
+                        SceneInfo = new GameManager.SceneLoadInfo {
+
+                            SceneName = "Bone_05",
+                            EntryGateName = "left1",
+                            Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
+                            PreventCameraFadeOut = false,
+                        },
+                        OnEnter = () => {
+                            PlayerData.instance.blackThreadWorld = false;
+                            PlayerData.instance.defeatedBellBeast = false;
+                            PlayerData.instance.encounteredBellBeast = true;
+                        },
+                        OnExit = () => {
+                            PlayerData.instance.blackThreadWorld = true;
+                            PlayerData.instance.defeatedBellBeast = true;
+                        },
+                        BossPathFromRoot = "Boss Scene/Bone Beast"
                     }
                 }
             },
@@ -118,9 +153,13 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Fourth Chorus",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Bone_East_08",
+                            EntryGateName = "left1"
+                        },
                         OnEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head"
                     }
                 }
             },
@@ -175,7 +214,8 @@ namespace  PantheonOfPharloom
                             PreventCameraFadeOut = true
                         },
                         OnEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
-                        OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; }
+                        OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; },
+                        BossPathFromRoot = "Vampire Gnat Scene/Vampire Gnat"
                     }
                 }
             },
@@ -248,9 +288,13 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Sister Splinter",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Shellwood_18",
+                            EntryGateName = "right1"
+                        },
                         OnEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = "Boss Scene Parent/Boss Scene/Splinter Queen"
                     }
                 }
             },
@@ -293,9 +337,21 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Last Judge",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
-                        OnExit = () => { }
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Coral_Judge_Arena",
+                            EntryGateName = "door2"
+                        },
+                        OnEnter = () => {
+                            GameManager.instance.playerData.bellShrineBellhart = true;
+                            GameManager.instance.playerData.bellShrineEnclave = true;
+                            GameManager.instance.playerData.bellShrineGreymoor = true;
+                            GameManager.instance.playerData.bellShrineShellwood = true;
+                            GameManager.instance.playerData.bellShrineWilds = true;
+                            GameManager.instance.playerData.bellShrineBoneForest = true;
+                            GameManager.instance.playerData.encounteredLastJudge = true;
+                         },
+                        OnExit = () => { },
+                        BossPathFromRoot = "Boss Scene/Last Judge"
                     }
                 }
             },
@@ -509,10 +565,14 @@ namespace  PantheonOfPharloom
                 {
                     new Encounter
                     {
-                        Name = "Window",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        Name = "Widow",
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName="Belltown_Shrine",
+                            EntryGateName = "top1",
+                        },
                         OnEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss"
                     }
                 }
             },
@@ -555,9 +615,19 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Fire Lace",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
-                        OnExit = () => { }
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Bone_East_12",
+                            EntryGateName = "bot1",
+                            Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
+                            PreventCameraFadeOut = false
+                        },
+                        OnEnter = () => {
+                            PlayerData.instance.defeatedLace1 = false;
+                        },
+                        OnExit = () => {
+                            PlayerData.instance.defeatedLace1 = true;
+                        },
+                        BossPathFromRoot = "Boss Scene/Lace Boss1"
                     },
                     new Encounter
                     {
@@ -613,7 +683,21 @@ namespace  PantheonOfPharloom
 
         public static Dictionary<string, Encounter> EncounterByName = AllEncounter.ToDictionary(x => x.Name, x => x);
 
+        private static readonly string[] _pharloomBosses = new string[]
+        {
+            "Moss Mother",
+            "Skull Tyrant",
+            "Bell Beast",
+            "Fire Lace",
+          //  "Fourth Chorus",
+            "Savage Beastfly",
+            "Moorwing",
+            "Sister Splinter",
+            "Widow",
+            "Last Judge"
+        };
 
+        public static Encounter[] PharloomEncounters => _pharloomBosses.Select(x => EncounterByName[x]).ToArray();
         internal static bool HasSecondEncounter(string name)
         {
             return name switch

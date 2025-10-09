@@ -19,6 +19,8 @@ namespace PantheonOfPharloom
 
         private GameObject NeedleShift;
 
+        private GameObject _actButtonsParent;
+
         private InventoryItemCollectableManager Manager;
 
 
@@ -51,8 +53,12 @@ namespace PantheonOfPharloom
             {
                 if (Manager.CurrentSelected.TryGetComponent<ToggleAction>(out var toggleAction))
                 {
+                    if (toggleAction.CloseUI)
+                    {
+                        gameObject.transform.parent.gameObject.GetComponent<InventoryUIController>().DisableUI();
+                    }
                     acceptInput = false;
-                    StartCoroutine(UIUpdateWrapper(toggleAction.Toggle()));
+                    GameManager.instance.StartCoroutine(UIUpdateWrapper(toggleAction.Toggle()));
                 }
             }
         }
@@ -147,6 +153,24 @@ namespace PantheonOfPharloom
 
                 // }
             }
+
+            if (_actButtonsParent is null)
+            {
+                _actButtonsParent = transform.Find("Act Buttons(Clone)").gameObject;
+
+                for (int i = 0; i < _actButtonsParent.transform.childCount; i++)
+                {
+                    var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
+                    child_go.SetActive(false);
+                    child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
+                    AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                    ExplorerCore.Log($"Added component to {child_go}");
+                    child_go.SetActive(true);
+                }
+            }
+            // add shit to the button
+
+
             if (Cursor is null)
             {
                 var cursor_go = transform.Find("Cursor").gameObject;

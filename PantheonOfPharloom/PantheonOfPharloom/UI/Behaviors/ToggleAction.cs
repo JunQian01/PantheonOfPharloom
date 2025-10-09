@@ -7,6 +7,7 @@ namespace PantheonOfPharloom
 {
     abstract class ToggleAction : MonoBehaviour
     {
+        public virtual bool CloseUI { get; set; } = false;
         public abstract IEnumerator Toggle();
     }
 } 
