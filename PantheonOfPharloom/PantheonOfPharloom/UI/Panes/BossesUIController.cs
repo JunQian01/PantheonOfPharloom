@@ -114,15 +114,7 @@ namespace PantheonOfPharloom
             }
             else if (Input.GetKeyDown(KeyCode.Escape))
             {
-                switch (_state)
-                {
-                    case UIState.BossSelection:
-                        break;
-                    case UIState.Challenge:
-                        DeactivateChallengeButtons();
-                        _state = UIState.BossSelection;
-                        break;
-                }
+                OnDisable();
             }
 
             if (Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Return))
@@ -146,8 +138,6 @@ namespace PantheonOfPharloom
         IEnumerator TransitionToChallenge(BossInfo info, int encounter)
         {
             yield return new WaitForEndOfFrame();
-
-            var scene_info = info.Encounters[encounter];
             BossRushController.SetupNewSequence(new (){info.Encounters[encounter]}, true);
         }
 
@@ -159,7 +149,15 @@ namespace PantheonOfPharloom
 
         void OnDisable()
         {
-            _state = UIState.BossSelection;
+            switch (_state)
+            {
+                case UIState.BossSelection:
+                    break;
+                case UIState.Challenge:
+                    DeactivateChallengeButtons();
+                    _state = UIState.BossSelection;
+                    break;
+            }
         }
         void Destroy()
         {
