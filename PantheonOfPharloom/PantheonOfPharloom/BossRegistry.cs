@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using GenericVariableExtension;
 using UnityExplorer;
 
 namespace  PantheonOfPharloom
@@ -577,10 +578,23 @@ namespace  PantheonOfPharloom
                             SceneName="Belltown_Shrine",
                             EntryGateName = "top1",
                         },
-                        BeforeEnter = () => { },
+                        BeforeEnter = () =>
+                        {
+                            PlayerData.instance.encounteredSpinner = true;
+                            PlayerData.instance.bellShrineBellhart = false;
+                        },
                         AfterEnter = () =>
                         {
-                            GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bell Bench")?.SetActive(false);
+                            var seq = GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bellshrine Sequence Bellhart");
+                            seq.SetActive(false);
+                            // GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bell Bench")?.SetActive(false);
+                            
+                            var state = seq.GetComponent<StateChangeSequence>();
+                            state.persistent.LoadedValue = 0;
+                            state.persistent.SaveStateNoCondition();
+                            state.stateValue = 0;
+                            state.SetState(0);
+                            seq.SetActive(true);
                         },
                         OnExit = () => { },
                         BossPathFromRoot = "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss",
