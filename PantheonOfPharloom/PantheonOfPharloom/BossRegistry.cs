@@ -9,7 +9,9 @@ namespace  PantheonOfPharloom
     {
         public string Name { get; init; }
         public GameManager.SceneLoadInfo SceneInfo { get; init; }
-        public Action OnEnter { get; init; }
+        public Action BeforeEnter { get; init; }
+
+        public Action AfterEnter { get; init; }
         public Action OnExit { get; init; }
 
         public bool IsSafe { get; init; }
@@ -45,7 +47,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
                             PreventCameraFadeOut = false,
                         },
-                        OnEnter = () => {
+                        BeforeEnter = () => {
                             PlayerData.instance.blackThreadWorld = false;
                             PlayerData.instance.defeatedMossMother = false;
                             PlayerData.instance.encounteredMossMother = false;
@@ -72,7 +74,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Bone_15",
                             EntryGateName = "left1"
                         },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = "Boss Scene/Skull King"
                     }
@@ -93,7 +95,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.Default,
                             PreventCameraFadeOut = false
                         },
-                        OnEnter = () => {
+                        BeforeEnter = () => {
                             PlayerData.instance.defeatedBoneFlyerGiant = false;
                         },
                         OnExit = () => {
@@ -119,7 +121,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
                             PreventCameraFadeOut = false,
                         },
-                        OnEnter = () => {
+                        BeforeEnter = () => {
                             PlayerData.instance.blackThreadWorld = false;
                             PlayerData.instance.defeatedBellBeast = false;
                             PlayerData.instance.encounteredBellBeast = true;
@@ -142,7 +144,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Signis & Gron",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -160,7 +162,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Bone_East_08",
                             EntryGateName = "left1"
                         },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head",
                         SpecialDeath = true
@@ -177,7 +179,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Gurr",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -197,7 +199,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
                             PreventCameraFadeOut = false
                         },
-                        OnEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
+                        BeforeEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
                         OnExit = () => { PlayerData.instance.defeatedAntQueen = true; },
                         SpecialDeath = true
                     }
@@ -218,7 +220,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.Default,
                             PreventCameraFadeOut = true
                         },
-                        OnEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
+                        BeforeEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
                         OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; },
                         BossPathFromRoot = "Vampire Gnat Scene/Vampire Gnat"
                     }
@@ -234,7 +236,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Father of Flame",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -249,7 +251,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Crawfather",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -264,7 +266,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Chef Lugoli",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -279,7 +281,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Groal",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -297,7 +299,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Shellwood_18",
                             EntryGateName = "right1"
                         },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = "Boss Scene Parent/Boss Scene/Splinter Queen"
                     }
@@ -313,7 +315,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Seth",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -328,7 +330,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Nyleth",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -346,7 +348,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Coral_Judge_Arena",
                             EntryGateName = "door2"
                         },
-                        OnEnter = () => {
+                        BeforeEnter = () => {
                             GameManager.instance.playerData.bellShrineBellhart = true;
                             GameManager.instance.playerData.bellShrineEnclave = true;
                             GameManager.instance.playerData.bellShrineGreymoor = true;
@@ -370,14 +372,14 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Single Conchfly",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     },
                     new Encounter
                     {
                         Name = "Double Conchfly",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -392,7 +394,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Watcher",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -407,7 +409,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Khann",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -422,7 +424,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Second Sentinel",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -437,7 +439,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Unravelled",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -452,7 +454,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Cogwork Dancers",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -467,7 +469,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Trobbio",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -482,7 +484,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Tormented Trobbio",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -497,7 +499,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Broodmother",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -512,7 +514,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Palestag",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -527,7 +529,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Clover Dancer",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -542,7 +544,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Bell Eater",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -557,7 +559,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Pinstress",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -575,7 +577,11 @@ namespace  PantheonOfPharloom
                             SceneName="Belltown_Shrine",
                             EntryGateName = "top1",
                         },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
+                        AfterEnter = () =>
+                        {
+                            GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bell Bench")?.SetActive(false);
+                        },
                         OnExit = () => { },
                         BossPathFromRoot = "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss",
                         SpecialDeath = true
@@ -592,7 +598,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "First Sinner",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -611,7 +617,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Organ_01",
                             EntryGateName = "left1"
                         },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () =>
                         {
                             ExplorerCore.Log("repatched time scale");
@@ -637,7 +643,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
                             PreventCameraFadeOut = false
                         },
-                        OnEnter = () => {
+                        BeforeEnter = () => {
                             PlayerData.instance.defeatedLace1 = false;
                         },
                         OnExit = () => {
@@ -649,7 +655,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Flower Lace",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -664,7 +670,7 @@ namespace  PantheonOfPharloom
                     {
                         Name = "Grandmother",
                         SceneInfo = new GameManager.SceneLoadInfo { },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }
@@ -684,7 +690,7 @@ namespace  PantheonOfPharloom
                             Visualization = GameManager.SceneLoadVisualizations.Default,
                             PreventCameraFadeOut = true
                          },
-                        OnEnter = () => { },
+                        BeforeEnter = () => { },
                         OnExit = () => { }
                     }
                 }

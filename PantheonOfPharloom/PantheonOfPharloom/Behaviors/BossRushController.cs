@@ -125,7 +125,7 @@ namespace PantheonOfPharloom
             }
             var encounter = _encounters[_encounterIndex];
             // Before encounter
-            encounter.OnEnter();
+            encounter.BeforeEnter?.Invoke();
 
             ExplorerCore.Log($"Starting next boss scene: {encounter.SceneInfo}");
             StartCoroutine(DoTransition(encounter.SceneInfo, _encounterIndex == 0? 0.0f : 3.0f));
@@ -134,11 +134,12 @@ namespace PantheonOfPharloom
         void PatchBadStates()
         {
             GameManager.instance.SetTimeScale(1.0f);
-            GameCameras.instance.hudCamera.gameObject.LocateMyFSM("Globalise").SendEvent("LEVEL LOADED");
+            GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
         }
         void OnNewEncounterLoad()
         {
             ExplorerCore.Log("Encounter loaded...");
+            CurrentEncounter.Value.AfterEnter?.Invoke();
 
             // patch timescale
             PatchBadStates();
