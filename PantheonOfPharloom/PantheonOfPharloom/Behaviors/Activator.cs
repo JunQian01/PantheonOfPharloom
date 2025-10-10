@@ -15,7 +15,6 @@ namespace PantheonOfPharloom
         {
             if (Input.GetKeyDown(KeyCode.B))
             {
-                //if (BossRushController.Instance.IsActive) return;
                 if (!Target.activeInHierarchy)
                 {
                     OnActivate(Target);

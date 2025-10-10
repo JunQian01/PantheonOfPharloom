@@ -205,17 +205,22 @@ namespace PantheonOfPharloom
             {
                 button.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
             }
+
+            var active_val = selected_entry.Record.IsVisible;
             if (BossRegistry.HasSecondEncounter(selected_entry.Record.name))
             {
                 challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 1");
-                challenge_button2.SetActive(true);
                 challenge_button2.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 2");
+                challenge_button1.SetActive(active_val);
+                challenge_button2.SetActive(active_val);
             }
             else
             {
                 challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName}");
+                challenge_button1.SetActive(active_val);
                 challenge_button2.SetActive(false);
             }
+
         }
     }
 }

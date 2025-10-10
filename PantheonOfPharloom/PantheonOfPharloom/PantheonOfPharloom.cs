@@ -151,6 +151,15 @@ namespace PantheonOfPharloom
             return button1;
         }
 
+        void CloneMemoryUseMsg(GameObject memory_use, GameObject parent)
+        {
+            var new_msg = GameObject.Instantiate(memory_use, parent.transform);
+            var text_go = new_msg.transform.Find("Text");
+            new_msg.name = "Disabled Overlay";
+            Destroy(text_go.GetComponent<SetTextMeshProGameText>());
+            text_go.GetComponent<TextMeshPro>().text = "Cannot use this menu when boss rush is active.";
+        }
+
         IEnumerator InitializeMenu()
         {
             yield return new WaitForEndOfFrame();
@@ -248,10 +257,17 @@ namespace PantheonOfPharloom
             var manager = item_clone.GetComponent<InventoryItemCollectableManager>();
             manager.rightMostSelectables[0] = comp4;
 
+
+            var display_message = item_clone.transform.Find("Memory Use Msg").gameObject;
+            CloneMemoryUseMsg(display_message, item_clone);
+            CloneMemoryUseMsg(display_message, journal_clone);
+
             item_clone.AddComponent<BossRushUIController>();
+            item_clone.AddComponent<DisableInventory>();
             item_clone.name = "BossRush";
 
             journal_clone.AddComponent<BossesUIController>();
+            journal_clone.AddComponent<DisableInventory>();
             journal_clone.name = "Bosses";
 
 
@@ -270,8 +286,8 @@ namespace PantheonOfPharloom
             controller.Border = border_clone;
             var control = inv.AddComponent<Activator>();
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
-            controller.RegisterEntry(InventoryType.Bosses, journal_clone, true);
-            controller.RegisterEntry(InventoryType.BossRush, item_clone, false);
+            controller.RegisterEntry(InventoryType.BossRush, item_clone, true);
+            controller.RegisterEntry(InventoryType.Bosses, journal_clone, false);
             ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
 
             control.OnActivate = (_) =>
@@ -337,7 +353,7 @@ namespace PantheonOfPharloom
 
 
 
-        
+
 
 
         [HarmonyPatch(typeof(GameManager), "ReadyForRespawn", new Type[] { typeof(bool) })]
@@ -349,5 +365,22 @@ namespace PantheonOfPharloom
                 PantheonOfPharloom.Instance.GameLoaded();
             }
         }
+
+        
+		[HarmonyPatch(typeof(GameManager), "SaveGame", new []
+		{
+			typeof(int),
+			typeof(Action<bool>),
+			typeof(bool),
+			typeof(AutoSaveName)
+		})]
+		internal static class Patch_SaveGame_Nullify
+		{
+			private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
+			{
+                ogCallback?.Invoke(true);
+                return false;
+			}
+		}
     }
 }

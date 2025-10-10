@@ -163,7 +163,7 @@ namespace PantheonOfPharloom
                     var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
                     child_go.SetActive(false);
                     child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
-                    AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                    AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Begin");
                     ExplorerCore.Log($"Added component to {child_go}");
                     child_go.SetActive(true);
                 }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityExplorer;
 
 namespace  PantheonOfPharloom
 {
@@ -14,6 +15,8 @@ namespace  PantheonOfPharloom
         public bool IsSafe { get; init; }
 
         public string BossPathFromRoot { get; init; }
+
+        public bool SpecialDeath { get; set; }
     }
 
     public struct BossInfo
@@ -159,7 +162,8 @@ namespace  PantheonOfPharloom
                         },
                         OnEnter = () => { },
                         OnExit = () => { },
-                        BossPathFromRoot = "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head"
+                        BossPathFromRoot = "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head",
+                        SpecialDeath = true
                     }
                 }
             },
@@ -194,7 +198,8 @@ namespace  PantheonOfPharloom
                             PreventCameraFadeOut = false
                         },
                         OnEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
-                        OnExit = () => { PlayerData.instance.defeatedAntQueen = true; }
+                        OnExit = () => { PlayerData.instance.defeatedAntQueen = true; },
+                        SpecialDeath = true
                     }
                 }
             },
@@ -572,7 +577,8 @@ namespace  PantheonOfPharloom
                         },
                         OnEnter = () => { },
                         OnExit = () => { },
-                        BossPathFromRoot = "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss"
+                        BossPathFromRoot = "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss",
+                        SpecialDeath = true
                     }
                 }
             },
@@ -600,9 +606,19 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Phantom",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+                            SceneName = "Organ_01",
+                            EntryGateName = "left1"
+                        },
                         OnEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () =>
+                        {
+                            ExplorerCore.Log("repatched time scale");
+                            // need this to fix slow
+                        },
+                        BossPathFromRoot = "Boss Scene/Phantom",
+                        SpecialDeath = true
                     }
                 }
             },
@@ -689,11 +705,12 @@ namespace  PantheonOfPharloom
             "Skull Tyrant",
             "Bell Beast",
             "Fire Lace",
-          //  "Fourth Chorus",
+            "Fourth Chorus",
             "Savage Beastfly",
             "Moorwing",
             "Sister Splinter",
             "Widow",
+            "Phantom",
             "Last Judge"
         };
 

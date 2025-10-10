@@ -6,6 +6,7 @@ using System.Linq;
 using HutongGames.PlayMaker.Actions;
 using JetBrains.Annotations;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityExplorer;
 
 namespace PantheonOfPharloom
@@ -36,19 +37,24 @@ namespace PantheonOfPharloom
         private static HashSet<string> _excludeList = new HashSet<string>()
         {
             "hasDash",
-            "hasChargeSlash",
-            "HasBoundCrestUpgrader",
-            "UnlockedExtraBlueSlot",
-            "UnlockedExtraYellowSlot",
-            "HasWhiteFlower",
-            "hasWalljump",
-            "hasDoubleJump",
-            "hasBrolly",
-            "hasSuperJump",
-            "HasSeenEvaHeal",
-            "hasHarpoonDash",
-            "hasQuill",
-            "hasNeedolin",
+        "hasChargeSlash",
+        "HasBoundCrestUpgrader",
+        "UnlockedExtraBlueSlot",
+        "UnlockedExtraYellowSlot",
+        "HasWhiteFlower",
+        "hasWalljump",
+        "hasDoubleJump",
+        "hasBrolly",
+        "hasSuperJump",
+        "HasSeenEvaHeal",
+        "hasHarpoonDash",
+        "hasQuill",
+        "UnlockedFastTravel",
+        "UnlockedFastTravelTeleport",
+        "hasNeedolinMemoryPowerup",
+        "hasNeedolin",
+        "mapAllRooms",
+        "HasAllMaps"
         };
         static void PatchPlayerData()
         {
@@ -98,10 +104,14 @@ namespace PantheonOfPharloom
         void BeginBossRushCompletion()
         {
             ExplorerCore.Log("Completed boss rush!");
-            StartCoroutine(DoTransition(new GameManager.SceneLoadInfo()
+            GameManager.instance.GetRespawnInfo(out var scene, out var marker);
+            StartCoroutine(DoTransition(new GameManager.SceneLoadInfo
             {
-                SceneName = PlayerData.instance.respawnScene,
-            }, 3.0f));
+                SceneName = scene,
+                EntryGateName = marker,
+                PreventCameraFadeOut = true,
+                AlwaysUnloadUnusedAssets = true,
+            }, 3f));
             Reset();
         }
         void NextBoss()
@@ -121,43 +131,53 @@ namespace PantheonOfPharloom
             StartCoroutine(DoTransition(encounter.SceneInfo, _encounterIndex == 0? 0.0f : 3.0f));
             GameManager.instance.OnFinishedSceneTransition += OnNewEncounterLoad;
         }
+        void PatchBadStates()
+        {
+            GameManager.instance.SetTimeScale(1.0f);
+            GameCameras.instance.hudCamera.gameObject.LocateMyFSM("Globalise").SendEvent("LEVEL LOADED");
+        }
         void OnNewEncounterLoad()
         {
             ExplorerCore.Log("Encounter loaded...");
-            // patch 
-            
+
+            // patch timescale
+            PatchBadStates();
+
             var wave_parent = GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject;
             if (wave_parent != null)
             {
                 wave_parent.SetActive(true);
             }
 
-            IEnumerator WaitThenFindBoss()
+            var boss = GameObjectUtil.FindGameObjectFromScene(CurrentEncounter.Value.BossPathFromRoot);
+            if (boss == null)
             {
-                yield return new WaitForSeconds(1f);
-                var boss = GameObjectUtil.FindGameObjectFromScene(CurrentEncounter.Value.BossPathFromRoot);
-                if (boss == null)
+                ExplorerCore.LogError("FAiled to find boss in scene.....");
+            }
+            else
+            {
+                Action transitionhelper = () =>
                 {
-                    ExplorerCore.LogError("FAiled to find boss in scene.....");
+                    CurrentEncounter.Value.OnExit();
+                    NextBoss();
+                };
+                if (CurrentEncounter.Value.SpecialDeath)
+                {
+                    boss.AddComponent<NotifyFromZeroHp>().OnEncounterCompleted += transitionhelper;
                 }
                 else
                 {
-                    boss.AddComponent<EncounterController>().OnEncounterCompleted += () =>
-                    {
-                        
-                        NextBoss();
-                    };
-                    ExplorerCore.Log("Added encounter controller...");
+                    boss.AddComponent<NotifyFromDeathEvent>().OnEncounterCompleted += transitionhelper;
                 }
-                GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
+                ExplorerCore.Log("Added encounter controller...");
             }
-            StartCoroutine(WaitThenFindBoss());
+            GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f)
         {
-            yield return new WaitForSeconds(delay);
+            yield return new WaitForSecondsRealtime(delay);
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSecondsRealtime(1.5f);
             GameManager.instance.BeginSceneTransition(info);
         }
 
