@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Reflection;
 using HutongGames.PlayMaker.Actions;
 using InControl;
@@ -32,12 +33,21 @@ namespace PantheonOfPharloom
 
         public JournalEntryItem SelectedBoss { get; private set; } = null;
 
+
+        private GameObject _fightButton;
+        private GameObject _selectButton;
+        private GameObject _cancelButton;
+
         void ActivateChallengeButtons()
         {
             _old_target = Cursor.currentTarget;
             ChallengeButtonList.enabled = true;
             ChallengeButtonList.Select(0);
             InventoryProxyFSM.enabled = false;
+
+            _fightButton.SetActive(true);
+            _cancelButton.SetActive(true);
+            _selectButton.SetActive(false);
         }
 
         private void DeactivateChallengeButtons()
@@ -46,6 +56,11 @@ namespace PantheonOfPharloom
             InventoryProxyFSM.enabled = true;
             ChallengeButtonList.enabled = false;
             InventoryProxyFSM.SendEvent("ACTIVATE");
+
+
+            _fightButton.SetActive(false);
+            _cancelButton.SetActive(false);
+            _selectButton.SetActive(true);
         }
 
          public static void DumpAllFsms(PlayMakerFSM fsm)
@@ -98,7 +113,12 @@ namespace PantheonOfPharloom
     }
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.S))
+            if (BossRushController.Instance.IsActive)
+            {
+                return;
+            }
+            
+            if (GameManager.instance.inputHandler.inputActions.Dash.WasPressed)
             {
                 switch (_state)
                 {
@@ -112,12 +132,12 @@ namespace PantheonOfPharloom
                         break;
                 }
             }
-            else if (Input.GetKeyDown(KeyCode.Escape))
+            else if (GameManager.instance.inputHandler.inputActions.MenuCancel.WasPressed)
             {
                 OnDisable();
             }
 
-            if (Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Return))
+            if (GameManager.instance.inputHandler.inputActions.Jump.WasPressed)
             {
                 if (_state == UIState.Challenge)
                 {
@@ -164,6 +184,28 @@ namespace PantheonOfPharloom
             BossItemSelected -= OnBossItemSelected;
         }
 
+
+        GameObject CreateHorizontalButtonGroup(string name)
+        {
+            var group = new GameObject(name);
+            var layout = group.AddComponent<ChildArranger>();
+            layout.spacing = 2f;
+            layout.arrangeOnStart = false;
+            return group;
+        }
+
+        GameObject CreateUiButton(GameObject go, GameObject parent, Platform.MenuActions action, string label, Vector3? position = null)
+        {
+            var new_ui_button = position.HasValue ? GameObject.Instantiate(go, position.Value, Quaternion.identity, parent.transform) : GameObject.Instantiate(go, parent.transform);
+            new_ui_button.SetActive(false);
+            var icon = new_ui_button.transform.Find("ActionButtonIcon").GetComponent<MenuButtonIcon>();
+            icon.menuAction = action;
+            var text = new_ui_button.transform.Find("Text").gameObject;
+            Destroy(text.GetComponent<SetTextMeshProGameText>());
+            text.GetComponent<TextMeshPro>().text = label;
+            return new_ui_button;
+        }
+
         void Awake()
         {
             if (Cursor == null)
@@ -183,9 +225,18 @@ namespace PantheonOfPharloom
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
             }
 
-            if (ChallengeButtonList != null)
-            {
-            }
+            var button_template = transform.Find("Next Action").gameObject;
+            button_template.SetActive(false);
+
+            var horizontal_group = GameObject.Instantiate(CreateHorizontalButtonGroup("Help Buttons"), button_template.transform.position, Quaternion.identity, transform);
+            _fightButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.Submit, "Fight");
+            _cancelButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.None, "Back");
+
+            _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Extra, "Select", button_template.transform.position);
+            horizontal_group.GetComponent<ChildArranger>().ArrangeChildrenHorizontal();
+
+            _selectButton.SetActive(true);
+
             BossItemSelected += OnBossItemSelected;
              //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
             //_challenge_button2 = gameObject.transform.Find("Challenge Buttons/Challenge Button 2").gameObject;

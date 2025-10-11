@@ -14,11 +14,11 @@ namespace PantheonOfPharloom
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.DownArrow))
+            if (GameManager.instance.inputHandler.inputActions.Down.WasPressed)
             {
                 Next();
             }
-            else if (Input.GetKeyDown(KeyCode.UpArrow))
+            if (GameManager.instance.inputHandler.inputActions.Up.WasPressed)
             {
                 Previous();
             }

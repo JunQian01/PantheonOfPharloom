@@ -103,16 +103,23 @@ namespace PantheonOfPharloom
 
         void BeginBossRushCompletion()
         {
-            ExplorerCore.Log("Completed boss rush!");
-            GameManager.instance.GetRespawnInfo(out var scene, out var marker);
-            StartCoroutine(DoTransition(new GameManager.SceneLoadInfo
+            IEnumerator BeginCompletionEvent()
             {
-                SceneName = scene,
-                EntryGateName = marker,
-                PreventCameraFadeOut = true,
-                AlwaysUnloadUnusedAssets = true,
-            }, 3f));
-            Reset();
+                ExplorerCore.Log("Completed boss rush!");
+                GameManager.instance.GetRespawnInfo(out var scene, out var marker);
+                yield return DoTransition(new GameManager.SceneLoadInfo
+                {
+                    SceneName = scene,
+                    EntryGateName = marker,
+                    PreventCameraFadeOut = true,
+                    AlwaysUnloadUnusedAssets = true,
+                }, 3f);
+                Reset();
+                yield return new WaitForSeconds(1f);
+                Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
+            }
+
+            StartCoroutine(BeginCompletionEvent());
         }
         void NextBoss()
         {

@@ -6,7 +6,7 @@ namespace PantheonOfPharloom
 public class ChildArranger : MonoBehaviour
 {
     [SerializeField] public float spacing = 1f;
-    [SerializeField] private bool arrangeOnStart = true;
+    [SerializeField] public bool arrangeOnStart = true;
 
     public void ArrangeChildrenVertical()
     {
@@ -26,7 +26,7 @@ public class ChildArranger : MonoBehaviour
         {
             Transform child = transform.GetChild(i);
             child.localPosition = new Vector3(xOffset, 0f, 0f);
-            xOffset += spacing;
+            xOffset -= spacing;
         }
     }
 

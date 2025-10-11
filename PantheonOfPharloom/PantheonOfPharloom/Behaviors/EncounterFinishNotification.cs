@@ -52,6 +52,17 @@ namespace PantheonOfPharloom
         {
             if (_hp.hp <= 0 && !_triggerd)
             {
+                ExplorerCore.Log("Zero hp detected triggering encounter completed...");
+                _triggerd = true;
+                OnEncounterCompleted?.Invoke();
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (!_triggerd)
+            {
+                ExplorerCore.Log("Gameobject destroy detected triggering encounter completed...");
                 _triggerd = true;
                 OnEncounterCompleted?.Invoke();
             }

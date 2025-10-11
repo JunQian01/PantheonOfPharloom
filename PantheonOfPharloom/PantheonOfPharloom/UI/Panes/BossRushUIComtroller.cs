@@ -49,7 +49,7 @@ namespace PantheonOfPharloom
         {
             if (!acceptInput)
                 return;
-            if (Input.GetKeyDown(KeyCode.X))
+            if (GameManager.instance.inputHandler.inputActions.Jump.WasPressed)
             {
                 if (Manager.CurrentSelected.TryGetComponent<ToggleAction>(out var toggleAction))
                 {
