@@ -471,7 +471,7 @@ namespace  PantheonOfPharloom
                             SceneName = "Library_13",
                             EntryGateName = "left1"
                         },
-                        BeforeEnter = () => { },
+                        BeforeEnter = () => { PlayerData.instance.encounteredTrobbio = true; },
                         OnExit = () => { },
                         BossPathFromRoot = "Grand Stage Scene/Boss Scene Trobbio/Trobbio",
                         SpecialDeath = true
@@ -492,7 +492,9 @@ namespace  PantheonOfPharloom
                             SceneName = "Library_13",
                             EntryGateName = "left1"
                         },
-                        BeforeEnter = () => { PlayerData.instance.blackThreadWorld = true; },
+                        BeforeEnter = () => { PlayerData.instance.blackThreadWorld = true;
+                            PlayerData.instance.defeatedTormentedTrobbio = true; 
+                        },
                         AfterEnter = () =>
                         {
                             GameObjectUtil.FindGameObjectFromScene("Grand Stage Scene/Boss Scene TormentedTrobbio")?.SetActive(true);
