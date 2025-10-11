@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GenericVariableExtension;
+using UnityEngine;
 using UnityExplorer;
 
 namespace  PantheonOfPharloom
@@ -49,12 +50,10 @@ namespace  PantheonOfPharloom
                             PreventCameraFadeOut = false,
                         },
                         BeforeEnter = () => {
-                            PlayerData.instance.blackThreadWorld = false;
                             PlayerData.instance.defeatedMossMother = false;
                             PlayerData.instance.encounteredMossMother = false;
                         },
                         OnExit = () => {
-                            PlayerData.instance.blackThreadWorld = true;
                             PlayerData.instance.encounteredMossMother = true;
                             PlayerData.instance.defeatedMossMother = true;
                         },
@@ -123,12 +122,10 @@ namespace  PantheonOfPharloom
                             PreventCameraFadeOut = false,
                         },
                         BeforeEnter = () => {
-                            PlayerData.instance.blackThreadWorld = false;
                             PlayerData.instance.defeatedBellBeast = false;
                             PlayerData.instance.encounteredBellBeast = true;
                         },
                         OnExit = () => {
-                            PlayerData.instance.blackThreadWorld = true;
                             PlayerData.instance.defeatedBellBeast = true;
                         },
                         BossPathFromRoot = "Boss Scene/Bone Beast"
@@ -469,9 +466,15 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Trobbio",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+                            SceneName = "Library_13",
+                            EntryGateName = "left1"
+                        },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = "Grand Stage Scene/Boss Scene Trobbio/Trobbio",
+                        SpecialDeath = true
                     }
                 }
             },
@@ -484,9 +487,19 @@ namespace  PantheonOfPharloom
                     new Encounter
                     {
                         Name = "Tormented Trobbio",
-                        SceneInfo = new GameManager.SceneLoadInfo { },
-                        BeforeEnter = () => { },
-                        OnExit = () => { }
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+                            SceneName = "Library_13",
+                            EntryGateName = "left1"
+                        },
+                        BeforeEnter = () => { PlayerData.instance.blackThreadWorld = true; },
+                        AfterEnter = () =>
+                        {
+                            GameObjectUtil.FindGameObjectFromScene("Grand Stage Scene/Boss Scene TormentedTrobbio")?.SetActive(true);
+                        },
+                        OnExit = () => { },
+                        BossPathFromRoot = "Grand Stage Scene/Boss Scene TormentedTrobbio/Tormented Trobbio",
+                        SpecialDeath = true
                     }
                 }
             },
@@ -706,6 +719,22 @@ namespace  PantheonOfPharloom
                          },
                         BeforeEnter = () => { },
                         OnExit = () => { }
+                    }
+                }
+            },
+            new BossInfo //todo refacor this out of here
+            {
+                Name = "Bench",
+                JournalRecordName  = "Bench",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        Name = "Bench",
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+
+                        }
                     }
                 }
             }
