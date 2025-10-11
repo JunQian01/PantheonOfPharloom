@@ -1,4 +1,5 @@
 using System;
+using HutongGames.PlayMaker;
 using UnityEngine;
 using UnityExplorer;
 
@@ -8,51 +9,61 @@ namespace PantheonOfPharloom
     {
         public event Action OnEncounterCompleted;
     };
+    
     public class NotifyFromDeathEvent : MonoBehaviour, IEncounterCompletedNotification
     {
         public event Action OnEncounterCompleted;
 
-        void Awake()
+        [RequiredField]
+        public HealthManager[] bosses;
+
+        [RequiredField]
+        public int bossesLeft;
+
+        void Start()
         {
-            var hm = gameObject.GetComponent<HealthManager>();
-
-            if (hm == null)
+            foreach (var hm in bosses)
             {
-                ExplorerCore.LogError($"could not find health manager for {gameObject}");
-                return;
+                hm.OnDeath += () =>
+                {
+                    bossesLeft--;
+                    ExplorerCore.Log($"boss death event received....");
+                    if (bossesLeft == 0)
+                    {
+                        OnEncounterCompleted?.Invoke();
+                    }
+                };
+                ExplorerCore.Log($"Added received event hook for {hm}");
             }
-
-            hm.OnDeath += () =>
-            {
-                ExplorerCore.Log("boss death event received....");
-                OnEncounterCompleted?.Invoke();
-            };
-            ExplorerCore.Log("Added received event hook");
         }
+
     }
 
     public class NotifyFromZeroHp : MonoBehaviour, IEncounterCompletedNotification
     {
         public event Action OnEncounterCompleted;
 
-        private HealthManager _hp;
+        [RequiredField]
+        public HealthManager[] bosses;
 
         private bool _triggerd = false;
-        void Awake()
-        {
-            _hp = gameObject.GetComponent<HealthManager>();
-            if (_hp == null)
-            {
-                ExplorerCore.LogError($"could not find health manager for {gameObject}");
-                return;
-            }
-        }
 
         void Update()
         {
-            if (_hp.hp <= 0 && !_triggerd)
+            if (_triggerd) return;
+
+            bool allDead = true;
+            foreach (var boss in bosses)
             {
-                ExplorerCore.Log("Zero hp detected triggering encounter completed...");
+                if (boss.hp > 0)
+                {
+                    allDead = false;
+                    break;
+                }
+            }
+
+            if (allDead)
+            {
                 _triggerd = true;
                 OnEncounterCompleted?.Invoke();
             }

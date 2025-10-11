@@ -143,6 +143,7 @@ namespace PantheonOfPharloom
             GameManager.instance.SetTimeScale(1.0f);
             GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
         }
+
         void OnNewEncounterLoad()
         {
             ExplorerCore.Log("Encounter loaded...");
@@ -157,28 +158,57 @@ namespace PantheonOfPharloom
                 wave_parent.SetActive(true);
             }
 
-            var boss = GameObjectUtil.FindGameObjectFromScene(CurrentEncounter.Value.BossPathFromRoot);
-            if (boss == null)
+            var boss_paths = CurrentEncounter.Value.BossPathFromRoot;
+
+
+            void GoToNext()
             {
-                ExplorerCore.LogError("FAiled to find boss in scene.....");
+                CurrentEncounter.Value.OnExit();
+                NextBoss();
+            }
+
+            HealthManager[] bosses = new HealthManager[0];
+            GameObject root_go = null;
+            if (boss_paths.Length == 0)
+            {
+                var manual_hm = GameObject.FindObjectsByType<HealthManager>(FindObjectsSortMode.None).OrderByDescending(x => x.hp).GroupBy(x => x.hp).FirstOrDefault();
+                if (manual_hm == null)
+                {
+                    ExplorerCore.LogError("Coould not find boss just by using manually");
+                    GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
+                    return;
+                }
+                bosses = manual_hm.ToArray();
+                root_go = bosses[0].transform.parent.gameObject;
+                foreach(var boss in bosses)
+                {
+                    ExplorerCore.Log($"Found boss {boss}");
+                }
             }
             else
             {
-                Action transitionhelper = () =>
-                {
-                    CurrentEncounter.Value.OnExit();
-                    NextBoss();
-                };
-                if (CurrentEncounter.Value.SpecialDeath)
-                {
-                    boss.AddComponent<NotifyFromZeroHp>().OnEncounterCompleted += transitionhelper;
-                }
-                else
-                {
-                    boss.AddComponent<NotifyFromDeathEvent>().OnEncounterCompleted += transitionhelper;
-                }
-                ExplorerCore.Log("Added encounter controller...");
+                root_go = GameObjectUtil.FindGameObjectFromScene(StringUtils.GetLongestCommonPath(boss_paths));
+                ExplorerCore.Log(root_go);
+                bosses = boss_paths.Select(x => GameObjectUtil.FindGameObjectFromScene(x).GetComponent<HealthManager>()).ToArray();
+                ExplorerCore.Log(bosses.Length);
             }
+
+            IEncounterCompletedNotification notification = null;
+            if (CurrentEncounter.Value.SpecialDeath)
+            {
+                var zero_hp = root_go.AddComponent<NotifyFromZeroHp>();
+                zero_hp.bosses = bosses;
+                notification = zero_hp;
+            }
+            else
+            {
+                var death_event = root_go.AddComponent<NotifyFromDeathEvent>();
+                death_event.bosses = bosses;
+                death_event.bossesLeft = bosses.Length;
+                notification = death_event;
+            }
+
+            notification.OnEncounterCompleted += GoToNext;
             GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f)
