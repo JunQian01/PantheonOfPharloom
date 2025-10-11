@@ -21,6 +21,12 @@ namespace PantheonOfPharloom
                 case PantheonType.Pharloom:
                     BossRushController.SetupNewSequence(BossRegistry.PharloomEncounters.ToList(), true);
                     break;
+                case PantheonType.Citadel:
+                    BossRushController.SetupNewSequence(BossRegistry.CitadelEncounters.ToList(), true);
+                    break;
+                case PantheonType.Abyss:
+                    BossRushController.SetupNewSequence(BossRegistry.AbyssEncounters.ToList(), true);
+                    break;
                 default:
                     break;
             }

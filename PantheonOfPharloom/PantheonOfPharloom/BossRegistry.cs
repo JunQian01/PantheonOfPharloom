@@ -848,7 +848,43 @@ EntryGateName = "right1"
             "Last Judge"
         };
 
+        private static readonly string[] _citadelBosses = new string[]
+        {
+            "Signis & Gron",
+            "Father of Flame",
+            "Crawfather",
+            "Chef Lugoli",
+            "Groal",
+            "Single Conchfly",
+            "Double Conchfly",
+            "Second Sentinel",
+            "Unravelled",
+           // "Cogwork Dancers",
+            "Trobbio",
+            "Broodmother",
+            "Flower Lace",
+            "Grandmother"
+        };
+
+        private static readonly string[] _abyssBosses = new string[]
+        {
+            "Watcher",
+            "Gurr",
+            "Tormented Trobbio",
+            "Palestag",
+            "Bell Eater",
+            "Pinstress",
+            "Seth",
+            "Nyleth",
+            "Kramelita",
+            "Khann",
+           // "Clover Dancer",
+            "Lost Lace"
+        };
+
         public static Encounter[] PharloomEncounters => _pharloomBosses.Select(x => EncounterByName[x]).ToArray();
+        public static Encounter[] CitadelEncounters => _citadelBosses.Select(x => EncounterByName[x]).ToArray();
+        public static Encounter[] AbyssEncounters => _abyssBosses.Select(x => EncounterByName[x]).ToArray();
         internal static bool HasSecondEncounter(string name)
         {
             return name switch
