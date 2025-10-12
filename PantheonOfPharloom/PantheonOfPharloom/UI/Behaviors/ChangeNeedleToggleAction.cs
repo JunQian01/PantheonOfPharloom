@@ -1,4 +1,8 @@
+using System;
 using System.Collections;
+using HarmonyLib;
+using MonoMod.RuntimeDetour;
+using TMProOld;
 using UnityExplorer;
 
 namespace PantheonOfPharloom
@@ -26,8 +30,23 @@ namespace PantheonOfPharloom
             inventoryItemNail.UpdateState();
         }
 
+        static int OverrideNailDamange(PlayerData self)
+        {
+            return 99999;
+        }
+        private static Hook _infiniteNailHook = new Hook(
+            AccessTools.DeclaredPropertyGetter(typeof(PlayerData), nameof(PlayerData.nailDamage)),
+            OverrideNailDamange
+        );
+
+        public override IEnumerator Extra()
+        {
+            yield return null;
+        }
+
         void Awake()
         {
+            _infiniteNailHook.Apply();
             if (inventoryItemNail == null)
             {
                 ExplorerCore.Log("trying to find nail");

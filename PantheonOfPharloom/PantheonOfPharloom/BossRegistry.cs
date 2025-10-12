@@ -63,7 +63,7 @@ namespace  PantheonOfPharloom
                             PlayerData.instance.defeatedMossMother = true;
                         },
                         BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
-SpecialDeath = true
+SpecialDeath = false
 
                     },
                 }
@@ -633,7 +633,8 @@ EntryGateName = "right1"
                         Name = "Bell Eater",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Bellway_Centipede_Arena", EntryGateName = "top1"},
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        BossPathFromRoot = new [] { "Boss Scene/Giant Centipede Butt", "Boss Scene/Giant Centipede Head"}
                     }
                 }
             },

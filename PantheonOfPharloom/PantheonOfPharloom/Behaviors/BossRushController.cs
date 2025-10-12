@@ -24,7 +24,7 @@ namespace PantheonOfPharloom
 
         public bool IsActive => _isActive;
 
-        public Encounter? CurrentEncounter => _encounterIndex < _encounters.Count ? _encounters[_encounterIndex] : null;
+        public Encounter CurrentEncounter;
 
         void Awake()
         {
@@ -131,6 +131,7 @@ namespace PantheonOfPharloom
                 return;
             }
             var encounter = _encounters[_encounterIndex];
+            CurrentEncounter = encounter;
             // Before encounter
             encounter.BeforeEnter?.Invoke();
 
@@ -147,7 +148,7 @@ namespace PantheonOfPharloom
         void OnNewEncounterLoad()
         {
             ExplorerCore.Log("Encounter loaded...");
-            CurrentEncounter.Value.AfterEnter?.Invoke();
+            CurrentEncounter.AfterEnter?.Invoke();
 
             // patch timescale
             PatchBadStates();
@@ -158,56 +159,32 @@ namespace PantheonOfPharloom
                 wave_parent.SetActive(true);
             }
 
-            var boss_paths = CurrentEncounter.Value.BossPathFromRoot;
+            var boss_paths = CurrentEncounter.BossPathFromRoot;
 
 
             void GoToNext()
             {
-                CurrentEncounter.Value.OnExit();
+                CurrentEncounter.OnExit();
                 NextBoss();
             }
 
             HealthManager[] bosses = new HealthManager[0];
-            GameObject root_go = null;
-            if (boss_paths.Length == 0)
-            {
-                var manual_hm = GameObject.FindObjectsByType<HealthManager>(FindObjectsSortMode.None).OrderByDescending(x => x.hp).GroupBy(x => x.hp).FirstOrDefault();
-                if (manual_hm == null)
-                {
-                    ExplorerCore.LogError("Coould not find boss just by using manually");
-                    GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
-                    return;
-                }
-                bosses = manual_hm.ToArray();
-                root_go = bosses[0].transform.parent.gameObject;
-                foreach(var boss in bosses)
-                {
-                    ExplorerCore.Log($"Found boss {boss}");
-                }
-            }
-            else
-            {
-                root_go = GameObjectUtil.FindGameObjectFromScene(StringUtils.GetLongestCommonPath(boss_paths));
-                ExplorerCore.Log(root_go);
-                bosses = boss_paths.Select(x => GameObjectUtil.FindGameObjectFromScene(x).GetComponent<HealthManager>()).ToArray();
-                ExplorerCore.Log(bosses.Length);
-            }
-
+            GameObject root_go = Instantiate(new GameObject("BossRushController"));
             IEncounterCompletedNotification notification = null;
-            if (CurrentEncounter.Value.SpecialDeath)
+
+            if (CurrentEncounter.SpecialDeath)
             {
-                var zero_hp = root_go.AddComponent<NotifyFromZeroHp>();
-                zero_hp.bosses = bosses;
+                var zero_hp = root_go.AddComponent<BossZeroHPNotification>();
+                zero_hp.bossPaths = CurrentEncounter.BossPathFromRoot;
                 notification = zero_hp;
             }
             else
             {
-                var death_event = root_go.AddComponent<NotifyFromDeathEvent>();
-                death_event.bosses = bosses;
-                death_event.bossesLeft = bosses.Length;
+                var death_event = root_go.AddComponent<BossDeathNotification>();
+                ExplorerCore.Log($"found path...{string.Join(" ", CurrentEncounter.BossPathFromRoot)}");
+                death_event.bossPaths = CurrentEncounter.BossPathFromRoot;
                 notification = death_event;
             }
-
             notification.OnEncounterCompleted += GoToNext;
             GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
         }

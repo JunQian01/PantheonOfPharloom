@@ -9,5 +9,10 @@ namespace PantheonOfPharloom
     {
         public virtual bool CloseUI { get; set; } = false;
         public abstract IEnumerator Toggle();
+
+        public virtual IEnumerator Extra()
+        {
+            yield return null;
+        }
     }
 } 
