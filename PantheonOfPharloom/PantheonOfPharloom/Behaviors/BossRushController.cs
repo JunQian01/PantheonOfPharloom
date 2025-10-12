@@ -168,23 +168,8 @@ namespace PantheonOfPharloom
                 NextBoss();
             }
 
-            HealthManager[] bosses = new HealthManager[0];
             GameObject root_go = Instantiate(new GameObject("BossRushController"));
-            IEncounterCompletedNotification notification = null;
-
-            if (CurrentEncounter.SpecialDeath)
-            {
-                var zero_hp = root_go.AddComponent<BossZeroHPNotification>();
-                zero_hp.bossPaths = CurrentEncounter.BossPathFromRoot;
-                notification = zero_hp;
-            }
-            else
-            {
-                var death_event = root_go.AddComponent<BossDeathNotification>();
-                ExplorerCore.Log($"found path...{string.Join(" ", CurrentEncounter.BossPathFromRoot)}");
-                death_event.bossPaths = CurrentEncounter.BossPathFromRoot;
-                notification = death_event;
-            }
+            IEncounterCompletedNotification notification = EncounterCompletionRegistry.AddEncounterCompletion(root_go, CurrentEncounter);
             notification.OnEncounterCompleted += GoToNext;
             GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
         }
