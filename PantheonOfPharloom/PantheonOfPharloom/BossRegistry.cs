@@ -25,9 +25,9 @@ namespace  PantheonOfPharloom
 
         public string[] BossPathFromRoot { get; init; } = new string[0];
 
-        public bool SpecialDeath { get; set; } = true;
+        public bool SpecialDeath { get; init; } = true;
 
-        public float TransitionDelay { get; set; } = 4.0f;
+        public float TransitionDelay { get; init; } = 5.0f;
     }
 
     public struct BossInfo
