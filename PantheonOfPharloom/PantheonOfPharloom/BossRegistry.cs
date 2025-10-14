@@ -395,7 +395,7 @@ SpecialDeath = false
                         Name = "Last Judge",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Coral_Judge_Arena",
-                            EntryGateName = "door1"
+                            EntryGateName = "left1"
                         },
                         BeforeEnter = () => {
                             GameManager.instance.playerData.bellShrineBellhart = true;
@@ -685,20 +685,13 @@ EntryGateName = "right1"
                         {
                             PlayerData.instance.encounteredSpinner = true;
                             PlayerData.instance.bellShrineBellhart = false;
-
+                            if (SceneData.instance.persistentInts.scenes["Belltown_Shrine"].TryGetValue("Bellshrine Sequence Bellhart", out var state))
+                            {
+                                state.Value = 0;
+                            }
                         },
                         AfterEnter = () =>
                         {
-                            var seq = GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bellshrine Sequence Bellhart");
-                            seq.SetActive(false);
-                            // GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Bell Bench")?.SetActive(false);
-                            
-                            var state = seq.GetComponent<StateChangeSequence>();
-                            state.persistent.LoadedValue = 0;
-                            state.persistent.SaveStateNoCondition();
-                            state.stateValue = 0;
-                            state.SetState(0);
-                            seq.SetActive(true);
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
