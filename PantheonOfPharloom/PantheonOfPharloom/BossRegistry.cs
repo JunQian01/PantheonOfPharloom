@@ -395,7 +395,7 @@ SpecialDeath = false
                         Name = "Last Judge",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Coral_Judge_Arena",
-                            EntryGateName = "door2"
+                            EntryGateName = "door1"
                         },
                         BeforeEnter = () => {
                             GameManager.instance.playerData.bellShrineBellhart = true;
