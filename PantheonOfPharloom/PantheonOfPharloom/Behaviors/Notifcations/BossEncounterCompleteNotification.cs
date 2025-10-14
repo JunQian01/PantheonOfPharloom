@@ -33,6 +33,7 @@ namespace  PantheonOfPharloom
 
         protected void BossDead()
         {
+            ExplorerCore.Log("called BossDead()");
             OnEncounterCompleted?.Invoke();
         }
     }

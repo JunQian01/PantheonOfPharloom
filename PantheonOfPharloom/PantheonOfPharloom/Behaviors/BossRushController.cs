@@ -83,6 +83,11 @@ namespace PantheonOfPharloom
         }
         public static void SetupNewSequence(List<Encounter> encounters, bool transition)
         {
+            if (encounters.Count == 0)
+            {
+                ExplorerCore.LogError("Cannot start boss rush with 0 encounters.");
+                return;
+            }
             if (Instance._isActive)
             {
                 Instance.Reset();
@@ -101,7 +106,7 @@ namespace PantheonOfPharloom
             }
         }
 
-        void BeginBossRushCompletion()
+        void BeginBossRushCompletion(float delay)
         {
             IEnumerator BeginCompletionEvent()
             {
@@ -113,7 +118,7 @@ namespace PantheonOfPharloom
                     EntryGateName = marker,
                     PreventCameraFadeOut = true,
                     AlwaysUnloadUnusedAssets = true,
-                }, 3f);
+                }, delay);
                 Reset();
                 yield return new WaitForSeconds(1f);
                 Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
@@ -127,7 +132,7 @@ namespace PantheonOfPharloom
 
             if (_encounterIndex == _encounters.Count)
             {
-                BeginBossRushCompletion();
+                BeginBossRushCompletion(_encounters[_encounterIndex-1].TransitionDelay);
                 return;
             }
             var encounter = _encounters[_encounterIndex];
@@ -136,7 +141,7 @@ namespace PantheonOfPharloom
             encounter.BeforeEnter?.Invoke();
 
             ExplorerCore.Log($"Starting next boss scene: {encounter.SceneInfo}");
-            StartCoroutine(DoTransition(encounter.SceneInfo, _encounterIndex == 0? 0.0f : 3.0f));
+            StartCoroutine(DoTransition(encounter.SceneInfo, _encounterIndex == 0? 0.0f : _encounters[_encounterIndex-1].TransitionDelay));
             GameManager.instance.OnFinishedSceneTransition += OnNewEncounterLoad;
         }
         void PatchBadStates()
@@ -175,9 +180,9 @@ namespace PantheonOfPharloom
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f)
         {
-            yield return new WaitForSecondsRealtime(delay);
+            yield return new WaitForSeconds(delay);
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return new WaitForSeconds(1.5f);
             GameManager.instance.BeginSceneTransition(info);
         }
 

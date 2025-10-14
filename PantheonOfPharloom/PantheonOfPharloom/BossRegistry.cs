@@ -26,6 +26,8 @@ namespace  PantheonOfPharloom
         public string[] BossPathFromRoot { get; init; } = new string[0];
 
         public bool SpecialDeath { get; set; } = true;
+
+        public float TransitionDelay { get; set; } = 4.0f;
     }
 
     public struct BossInfo
@@ -403,10 +405,16 @@ SpecialDeath = false
                             GameManager.instance.playerData.bellShrineWilds = true;
                             GameManager.instance.playerData.bellShrineBoneForest = true;
                             GameManager.instance.playerData.encounteredLastJudge = true;
+                            GameManager.instance.playerData.defeatedLastJudge = false;
+                            if (SceneData.instance.persistentBools.scenes["Coral_Judge_Arena"].TryGetValue("Last Judge", out var defeatedJudge))
+                            {
+                                defeatedJudge.Value = false;
+                            }
                          },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Last Judge" },
-                        SpecialDeath = false
+                        SpecialDeath = false,
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -677,7 +685,7 @@ EntryGateName = "right1"
                         {
                             PlayerData.instance.encounteredSpinner = true;
                             PlayerData.instance.bellShrineBellhart = false;
-                            
+
                         },
                         AfterEnter = () =>
                         {
@@ -694,7 +702,8 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -736,7 +745,8 @@ EntryGateName = "right1"
                             // need this to fix slow
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Phantom" },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        TransitionDelay = 0.0f
                     }
                 }
             },
