@@ -764,6 +764,9 @@ TransitionDelay = 0.0f
                         },
                         BeforeEnter = () => {
                             PlayerData.instance.defeatedLace1 = false;
+                            PlayerData.instance.encounteredLace1 = true;
+                            PlayerData.instance.encounteredLace1Grotto = false;
+                            PlayerData.instance.encounteredLaceBlastedBridge = false;
                         },
                         OnExit = () => {
                             PlayerData.instance.defeatedLace1 = true;
