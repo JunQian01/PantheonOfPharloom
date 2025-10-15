@@ -258,11 +258,12 @@ SpecialDeath = false
                         Name = "Father of Flame",
                         SceneInfo = new GameManager.SceneLoadInfo
                         {
-                            SceneName = "Wisp_02",
-                            EntryGateName = "left1"
+                            SceneName = "Belltown_08",
+                            EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -438,12 +439,13 @@ SpecialDeath = false
                     new Encounter
                     {
                         Name = "Double Conchfly",
-                        SceneInfo = new GameManager.SceneLoadInfo { 
+                        SceneInfo = new GameManager.SceneLoadInfo {
                       SceneName = "Coral_11",
                       EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -515,9 +517,10 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Ward_02", EntryGateName = "right1"},
                         BeforeEnter = () =>
                         {
-				            GameManager.instance.playerData.collectedWardBossKey = true;
+                            GameManager.instance.playerData.collectedWardBossKey = true;
                         },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -533,7 +536,7 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cog_Dancers", EntryGateName = "left1"},
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        SpecialDeath = false
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -713,7 +716,8 @@ EntryGateName = "right1"
                         BeforeEnter = () =>
                         {
                         },
-                        OnExit = () => { }
+                        OnExit = () => { },
+TransitionDelay = 0.0f
                     }
                 }
             },
@@ -787,7 +791,8 @@ EntryGateName = "right1"
                         Name = "Grandmother",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cradle_03", EntryGateName = "right2"},
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -854,24 +859,25 @@ EntryGateName = "right1"
 
         private static readonly string[] _citadelBosses = new string[]
         {
-            "Signis & Gron",
+            "Cogwork Dancers",
+            "Trobbio",
             "Father of Flame",
-            "Crawfather",
             "Chef Lugoli",
             "Groal",
-            "Single Conchfly",
+            "Broodmother",
             "Double Conchfly",
+            "Signis & Gron",
             "Second Sentinel",
             "Unravelled",
-           // "Cogwork Dancers",
-            "Trobbio",
-            "Broodmother",
+            "First Sinner",
             "Flower Lace",
             "Grandmother"
         };
 
         private static readonly string[] _abyssBosses = new string[]
         {
+            "Single Conchfly",
+            "Crawfather",
             "Watcher",
             "Gurr",
             "Tormented Trobbio",

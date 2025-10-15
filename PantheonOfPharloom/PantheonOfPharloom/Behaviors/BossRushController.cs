@@ -64,7 +64,7 @@ namespace PantheonOfPharloom
             foreach (var name in bool_names)
             {
                 _playerDataBools[name] = PlayerData.instance.GetBool(name);
-                PlayerData.instance.SetBool(name, false);
+                PlayerData.instance.SetBool(name, name.StartsWith("encountered", StringComparison.InvariantCulture));
             }
         }
 
