@@ -40,15 +40,5 @@ namespace PantheonOfPharloom
                 BossDead();
             }
         }
-
-        void OnDestroy()
-        {
-            if (!_triggerd)
-            {
-                ExplorerCore.Log("Gameobject destroy detected triggering encounter completed...");
-                _triggerd = true;
-                BossDead();
-            }
-        }
     }
 }
