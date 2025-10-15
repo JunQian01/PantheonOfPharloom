@@ -20,6 +20,8 @@ namespace  PantheonOfPharloom
 
         public Action AfterEnter { get; init; }
         public Action OnExit { get; init; }
+        
+        public Action AfterExit { get; init; }
 
         public bool IsSafe { get; init; }
 
@@ -59,6 +61,10 @@ namespace  PantheonOfPharloom
                         BeforeEnter = () => {
                             PlayerData.instance.defeatedMossMother = false;
                             PlayerData.instance.encounteredMossMother = false;
+                        },
+                        AfterEnter = () =>
+                        {
+                            GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject?.SetActive(true);
                         },
                         OnExit = () => {
                             PlayerData.instance.encounteredMossMother = true;
@@ -793,8 +799,20 @@ TransitionDelay = 0.0f
                     {
                         Name = "Grandmother",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cradle_03", EntryGateName = "right2"},
-                        BeforeEnter = () => { },
-                        OnExit = () => { },
+                        BeforeEnter = () =>
+                        {
+                            PlayerData.instance.soulSnareReady = true;
+                        },
+                        OnExit = () =>
+                        {
+                            HeroController.instance.rb2d.linearVelocity = Vector2.zero;
+                        },
+                        AfterExit = () =>
+                        {
+                            GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
+                            PlayerData.instance.isInvincible = false;
+                            ExplorerCore.Log("did grandmother changes");
+                        },
                         TransitionDelay = 0.0f
                     }
                 }

@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 using UnityExplorer;
@@ -10,14 +11,11 @@ namespace PantheonOfPharloom
         {
             // void PatchCinematics(PlayMakerFSM fsm, string name)
             // {
-            //     void ResetHornet()
-            //     {
-            //     }
             //     var state = fsm.GetState(name);
-            //     //state.RemoveAction(state.Actions.Length - 1);
-            //     state.InsertMethod(state.Actions.Length-1, BossDead);
-            //     state.InsertMethod(state.Actions.Length-1, ResetHornet);
+            //     state.RemoveAction(state.Actions.Length - 1);
+            //     state.InsertMethod(state.Actions.Length - 1, BossDead);
             // }
+
             var normal_death = GameObject.Find("Boss Scene/Death Sequence")?.LocateMyFSM("Control");
             // why is it spelled Contorl....
             var cursed_death = GameObject.Find("Boss Scene/Death Sequence Cursed")?.LocateMyFSM("Contorl");
@@ -35,7 +33,6 @@ namespace PantheonOfPharloom
             // PatchCinematics(normal_death, "To End Cinematic A");
             // PatchCinematics(normal_death, "To End Cinematic B");
             // PatchCinematics(normal_death, "To End Cinematic C");
-
             // PatchCinematics(cursed_death, "To Ending D");
             ExplorerCore.Log("patched grandmother silk 3");
         }

@@ -106,33 +106,35 @@ namespace PantheonOfPharloom
             }
         }
 
-        void BeginBossRushCompletion(float delay)
+        void BeginBossRushCompletion(float delay, IEnumerator finishCallback)
         {
-            IEnumerator BeginCompletionEvent()
+            ExplorerCore.Log("Completed boss rush!");
+            GameManager.instance.GetRespawnInfo(out var scene, out var marker);
+            StartTransitionWithCoroutine(new GameManager.SceneLoadInfo
             {
-                ExplorerCore.Log("Completed boss rush!");
-                GameManager.instance.GetRespawnInfo(out var scene, out var marker);
-                yield return DoTransition(new GameManager.SceneLoadInfo
-                {
-                    SceneName = scene,
-                    EntryGateName = marker,
-                    PreventCameraFadeOut = true,
-                    AlwaysUnloadUnusedAssets = true,
-                }, delay);
-                Reset();
-                yield return new WaitForSeconds(1f);
-                Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
-            }
-
-            StartCoroutine(BeginCompletionEvent());
+                SceneName = scene,
+                EntryGateName = marker,
+                PreventCameraFadeOut = true,
+                AlwaysUnloadUnusedAssets = true,
+            }, delay, finishCallback);
         }
         void NextBoss()
         {
             _encounterIndex++;
 
+            ExplorerCore.Log("calling NextBoss.");
             if (_encounterIndex == _encounters.Count)
             {
-                BeginBossRushCompletion(_encounters[_encounterIndex-1].TransitionDelay);
+                IEnumerator SceneAfterFinish()
+                {
+                    _encounters[_encounterIndex - 1].AfterExit?.Invoke();
+                    Reset();
+                    yield return new WaitForSeconds(1f);
+                    Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
+                    ExplorerCore.Log("created fireworks");
+                }
+                ExplorerCore.Log("end reached");
+                BeginBossRushCompletion(_encounters[_encounterIndex - 1].TransitionDelay, SceneAfterFinish());
                 return;
             }
             var encounter = _encounters[_encounterIndex];
@@ -141,8 +143,7 @@ namespace PantheonOfPharloom
             encounter.BeforeEnter?.Invoke();
 
             ExplorerCore.Log($"Starting next boss scene: {encounter.SceneInfo}");
-            StartCoroutine(DoTransition(encounter.SceneInfo, _encounterIndex == 0? 0.0f : _encounters[_encounterIndex-1].TransitionDelay));
-            GameManager.instance.OnFinishedSceneTransition += OnNewEncounterLoad;
+            StartTransitionWithCallback(encounter.SceneInfo, _encounterIndex == 0 ? 0.0f : _encounters[_encounterIndex - 1].TransitionDelay, OnNewEncounterLoad);
         }
         void PatchBadStates()
         {
@@ -153,30 +154,47 @@ namespace PantheonOfPharloom
         void OnNewEncounterLoad()
         {
             ExplorerCore.Log("Encounter loaded...");
+            if (_encounterIndex > 0)
+            {
+                _encounters[_encounterIndex - 1].AfterExit?.Invoke();
+            }
             CurrentEncounter.AfterEnter?.Invoke();
 
             // patch timescale
             PatchBadStates();
-
-            var wave_parent = GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject;
-            if (wave_parent != null)
-            {
-                wave_parent.SetActive(true);
-            }
-
-            var boss_paths = CurrentEncounter.BossPathFromRoot;
-
-
-            void GoToNext()
-            {
-                CurrentEncounter.OnExit();
-                NextBoss();
-            }
-
             GameObject root_go = Instantiate(new GameObject("BossRushController"));
             IEncounterCompletedNotification notification = EncounterCompletionRegistry.AddEncounterCompletion(root_go, CurrentEncounter);
-            notification.OnEncounterCompleted += GoToNext;
-            GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
+            notification.OnEncounterCompleted += () =>
+            {
+
+                ExplorerCore.Log("calling current encounte exit....");
+                CurrentEncounter.OnExit?.Invoke();
+                NextBoss();
+            };
+        }
+        
+        void StartTransitionWithCallback(GameManager.SceneLoadInfo info, float delay = 0.0f, Action callback = null)
+        {
+            void Wrapper()
+            {
+                GameManager.instance.OnFinishedSceneTransition -= Wrapper;
+                callback?.Invoke();
+            }
+            StartCoroutine(DoTransition(info, delay));
+            GameManager.instance.OnFinishedSceneTransition += Wrapper;
+        }
+        void StartTransitionWithCoroutine(GameManager.SceneLoadInfo info, float delay = 0.0f, IEnumerator callback = null)
+        {
+            void Wrapper()
+            {
+                GameManager.instance.OnFinishedSceneTransition -= Wrapper;
+                if (callback is not null)
+                {
+                    GameManager.instance.StartCoroutine(callback);
+                }
+            }
+            StartCoroutine(DoTransition(info, delay));
+            GameManager.instance.OnFinishedSceneTransition += Wrapper;
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f)
         {

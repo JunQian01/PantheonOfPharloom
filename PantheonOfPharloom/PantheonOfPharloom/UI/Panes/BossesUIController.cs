@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Reflection;
+using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using InControl;
 using TMProOld;
@@ -63,54 +64,95 @@ namespace PantheonOfPharloom
             _selectButton.SetActive(true);
         }
 
-         public static void DumpAllFsms(PlayMakerFSM fsm)
+
+    public static void DumpAllFsms(PlayMakerFSM fsm)
+{
+    ExplorerCore.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
+
+    foreach (var state in fsm.FsmStates)
     {
-            ExplorerCore.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
-            foreach (var state in fsm.FsmStates)
+        ExplorerCore.Log($"State: {state.Name}");
+
+        // Dump actions
+        if (state.Actions != null && state.Actions.Length > 0)
+        {
+            for (int i = 0; i < state.Actions.Length; i++)
             {
-                ExplorerCore.Log($"State: {state.Name}");
+                var action = state.Actions[i];
+                if (action == null) continue;
 
-                // Dump actions
-                if (state.Actions != null && state.Actions.Length > 0)
+                ExplorerCore.Log($"  Action {i}: {action.GetType().Name}");
+
+                // Dump fields
+                var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                foreach (var f in fields)
                 {
-                    for (int i = 0; i < state.Actions.Length; i++)
+                    object value;
+                    try
                     {
-                        var action = state.Actions[i];
-                        if (action == null) continue;
-
-                        ExplorerCore.Log($"  Action {i}: {action.GetType().Name}");
-
-                        // Dump fields
-                        var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        foreach (var f in fields)
-                        {
-                            object value;
-                            try { value = f.GetValue(action); } catch { value = "<error>"; }
-                            ExplorerCore.Log($"    Field: {f.Name} = {value}");
-                        }
-
-                        // Dump properties
-                        var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                        foreach (var p in props)
-                        {
-                            if (!p.CanRead) continue;
-                            object value;
-                            try { value = p.GetValue(action); } catch { value = "<error>"; }
-                            ExplorerCore.Log($"    Property: {p.Name} = {value}");
-                        }
+                        value = f.GetValue(action);
+                        value = ResolveFsmValue(value);
                     }
+                    catch
+                    {
+                        value = "<error>";
+                    }
+
+                    ExplorerCore.Log($"    Field: {f.Name} = {value}");
                 }
 
-                // Dump transitions
-                if (state.Transitions != null)
+                // Dump properties
+                var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                foreach (var p in props)
                 {
-                    foreach (var t in state.Transitions)
+                    if (!p.CanRead) continue;
+
+                    object value;
+                    try
                     {
-                        ExplorerCore.Log($"  Transition -> {t.ToState} on event {t.EventName}");
+                        value = p.GetValue(action);
+                        value = ResolveFsmValue(value);
                     }
+                    catch
+                    {
+                        value = "<error>";
+                    }
+
+                    ExplorerCore.Log($"    Property: {p.Name} = {value}");
                 }
             }
+        }
+
+        // Dump transitions
+        if (state.Transitions != null)
+        {
+            foreach (var t in state.Transitions)
+            {
+                ExplorerCore.Log($"  Transition -> {t.ToState} on event {t.EventName}");
+            }
+        }
     }
+}
+
+// Helper method to resolve PlayMaker variable wrappers
+private static object ResolveFsmValue(object value)
+{
+    if (value == null)
+        return "null";
+
+    switch (value)
+    {
+        case HutongGames.PlayMaker.FsmGameObject fsmGo:
+            return fsmGo.Value != null ? fsmGo.Value.name : "null (FsmGameObject)";
+        case HutongGames.PlayMaker.FsmOwnerDefault fsmOwner:
+            return fsmOwner.GameObject != null
+                ? fsmOwner.GameObject.Value != null ? fsmOwner.GameObject.Value.name : "null (Owner GameObject)"
+                : "null (FsmOwnerDefault)";
+        default:
+            return value;
+    }
+}
+
         void Update()
         {
             if (BossRushController.Instance.IsActive)
