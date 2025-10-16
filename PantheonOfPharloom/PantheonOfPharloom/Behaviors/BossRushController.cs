@@ -11,6 +11,15 @@ using UnityExplorer;
 
 namespace PantheonOfPharloom
 {
+    class UserState
+    {
+        // log user state at the start
+        public string Scene { get; init; }
+
+        public string Marker { get; init; }
+
+        public HeroItemsState Items { get; init; }
+    }
     public class BossRushController : MonoBehaviour
     {
 
@@ -25,6 +34,8 @@ namespace PantheonOfPharloom
         private readonly bool _debug = true;
         public bool AllowUI => !_isActive || _debug;
         public bool IsActive => _isActive;
+
+        private UserState _userState = null;
 
         public Encounter CurrentEncounter => _encounters[_encounterIndex];
         public Encounter NextEncounter => _encounters[_encounterIndex + 1];
@@ -79,13 +90,24 @@ namespace PantheonOfPharloom
                 PlayerData.instance.SetBool(k, v);
             }
         }
+        void RestoreUserState()
+        {
+            PlayerData.instance.tempRespawnScene = _userState.Scene;
+            PlayerData.instance.tempRespawnMarker = _userState.Marker;
+            _userState.Items.Apply(HeroController.instance);
+            ExplorerCore.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
+        }
         void OnHornetDeath()
         {
+            if (_userState is not null)
+            {
+                RestoreUserState();
+            }
             _encounters[_encounterIndex].OnExit();
             GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
             Reset();
         }
-        public static void SetupNewSequence(List<Encounter> encounters, bool transition)
+        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true)
         {
             if (encounters.Count == 0)
             {
@@ -98,6 +120,17 @@ namespace PantheonOfPharloom
                 
                 //ExplorerCore.LogError("Active sequence already exists, thsi should not happen...");
                 //return;
+            }
+            if (recordState)
+            {
+                ExplorerCore.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
+                
+                Instance._userState = new UserState
+                {
+                    Scene = SceneManager.GetActiveScene().name,
+                    Marker = PlayerData.instance.respawnMarkerName,
+                    Items = HeroItemsState.Record(HeroController.instance)
+                };
             }
             ExplorerCore.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
@@ -113,6 +146,10 @@ namespace PantheonOfPharloom
         void BeginBossRushCompletion(float delay, IEnumerator finishCallback)
         {
             ExplorerCore.Log("Completed boss rush!");
+            if (_userState is not null)
+            {
+                RestoreUserState();
+            }
             GameManager.instance.GetRespawnInfo(out var scene, out var marker);
             StartTransitionWithCoroutine(new GameManager.SceneLoadInfo
             {
