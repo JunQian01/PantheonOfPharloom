@@ -252,6 +252,7 @@ namespace PantheonOfPharloom
             yield return new WaitForSeconds(delay);
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
             yield return new WaitForSeconds(1.5f);
+            yield return new WaitUntil(() => !GameManager.instance.IsInSceneTransition && !GameManager.instance.IsLoadingSceneTransition);
             GameManager.instance.BeginSceneTransition(info);
         }
 

@@ -147,6 +147,7 @@ namespace PantheonOfPharloom
         {
             ExplorerCore.Log("Enabled UI");
 
+            GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("OUT");
             EventRegister.SendEvent("INVENTORY OPENED");
             Border.GetComponent<NestedFadeGroupBase>()
                   .FadeTo(1f, 0.2f, AnimationCurve.Linear(0, 0, 1, 1), true);
@@ -161,14 +162,14 @@ namespace PantheonOfPharloom
 
         public void DisableUI()
         {
-            ActiveInventory?.Disable();
-
-            GameManager.instance.SetIsInventoryOpen(false);
+            GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
             PlayerData.instance.disablePause = false;
             EventRegister.SendEvent("INVENTORY CLOSED");
             ScreenPlane.GetComponent<DisplayFrozenCamera>().Unfreeze();
-            Border.GetComponent<NestedFadeGroupBase>()
-                  .FadeTo(0f, 0.2f, AnimationCurve.Linear(0, 0, 1, 1), true);
+            var group_base = Border.GetComponent<NestedFadeGroupBase>();
+            group_base.FadeTo(0f, 0.2f, AnimationCurve.Linear(0, 0, 1, 1), true);
+            GameManager.instance.SetIsInventoryOpen(false);
+            ActiveInventory?.Disable();
             ExplorerCore.Log("Disabled UI");
         }
 

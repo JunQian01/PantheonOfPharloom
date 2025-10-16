@@ -19,7 +19,7 @@ namespace PantheonOfPharloom
             {
                 return;
             }
-            if (PlayerData.instance.disableInventory) return;
+            if (PlayerData.instance.disableInventory || GameManager.instance.isPaused) return;
             if (Input.GetKeyDown(KeyCode.B))
             {
                 if (!Target.activeInHierarchy)
