@@ -264,6 +264,7 @@ namespace PantheonOfPharloom
             {
                 GameManager.instance.OnFinishedSceneTransition -= Wrapper;
                 callback?.Invoke();
+                HeroController.instance.acceptingInput = true;
             }
             if (doTransition)
             {
@@ -280,6 +281,7 @@ namespace PantheonOfPharloom
                 {
                     GameManager.instance.StartCoroutine(callback);
                 }
+                HeroController.instance.acceptingInput = true;
             }
             StartCoroutine(DoTransition(info, delay));
             GameManager.instance.OnFinishedSceneTransition += Wrapper;
@@ -290,6 +292,7 @@ namespace PantheonOfPharloom
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
             yield return new WaitForSeconds(1.5f);
             yield return new WaitUntil(() => !GameManager.instance.IsInSceneTransition && !GameManager.instance.IsLoadingSceneTransition);
+            HeroController.instance.acceptingInput = false;
             GameManager.instance.BeginSceneTransition(info);
         }
 
