@@ -178,7 +178,7 @@ namespace  PantheonOfPharloom
                         Name = "Fourth Chorus",
                         SceneInfo = new GameManager.SceneLoadInfo {
                             SceneName = "Bone_East_08",
-                            EntryGateName = "left1"
+                            EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },

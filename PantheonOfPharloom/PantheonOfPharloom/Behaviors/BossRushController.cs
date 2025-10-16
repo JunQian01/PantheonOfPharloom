@@ -193,6 +193,25 @@ namespace PantheonOfPharloom
             }
             else
             {
+                // some type of boss encounter
+                //patch all transition points
+                IEnumerator PatchTransition()
+                {
+                    yield return new WaitForSeconds(1f);
+                    var points = TransitionPoint.TransitionPoints;
+
+                    foreach (var point in points)
+                    {
+                        yield return new WaitUntil(() => !point.isTransitionWaiting);
+                        point.activated = false;
+                        point.collider.isTrigger = false;
+                        ExplorerCore.Log($"patched transition: {point}");
+                    }
+                }
+
+                GameManager.instance.StartCoroutine(PatchTransition());
+
+
                 notification.OnEncounterCompleted += () =>
                 {
 
