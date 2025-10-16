@@ -35,7 +35,7 @@ namespace PantheonOfPharloom
 
         }
 
-        public static Dictionary<string, bool> _playerDataBools;
+        public static Dictionary<string, bool> _playerDataBools = new Dictionary<string, bool>();
 
         private static HashSet<string> _excludeList = new HashSet<string>()
         {
@@ -73,6 +73,7 @@ namespace PantheonOfPharloom
 
         static void RestorePlayerData()
         {
+            if (PlayerData.instance is null) return;
             foreach (var (k, v) in _playerDataBools)
             {
                 PlayerData.instance.SetBool(k, v);
@@ -240,14 +241,17 @@ namespace PantheonOfPharloom
             Instance = null;
         }
 
-        void Reset()
+        public void Reset(bool patch = true)
         {
-            RestorePlayerData();
             _encounterIndex = -1;
             _encounters = null;
             _isActive = false;
-            HeroController.instance.OnDeath -= OnHornetDeath;
-            GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
+            if (patch)
+            {
+                RestorePlayerData();
+                HeroController.instance.OnDeath -= OnHornetDeath;
+                GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
+            }
         }
     }
 }

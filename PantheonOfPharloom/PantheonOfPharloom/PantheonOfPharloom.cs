@@ -50,6 +50,7 @@ namespace PantheonOfPharloom
             return clone;
         }
 
+        private static bool _initializingMenu = false;
         private void Awake()
         {
             Harmony harmony = new("patcher");
@@ -57,11 +58,13 @@ namespace PantheonOfPharloom
 
 
             PantheonOfPharloom.Instance = this;
-            GameLoaded += () =>
+
+            SceneManager.activeSceneChanged += (from, to) =>
             {
-                if (!_initialized)
+                // menu loaded
+                if (to.name == "Menu_Title")
                 {
-                    GameManager.instance.gameObject.AddComponent<BossRushController>();
+                    if (_initialized) return;
 
                     var hook = new Hook(
                         typeof(Language).GetMethod("Get", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string), typeof(string) }, null),
@@ -87,19 +90,22 @@ namespace PantheonOfPharloom
                         })
                     );
                     hook2.Apply();
-                    StartCoroutine(InitializeMenu());
                     _initialized = true;
                 }
             };
-
-
-            SceneManager.activeSceneChanged += (from, to) =>
+            GameLoaded += () =>
             {
-                if (to.name == "Menu_Title")
+                if (_initializingMenu) return;
+                ExplorerCore.Log("trying to initialize menu....");
+                if (BossRushController.Instance is null)
                 {
-                    PreloadedObjects["black_thread"] = CreatePrefab(Resources.FindObjectsOfTypeAll<GameObject>().First(x => x.name == "black_thread_strand (1)"));
+                    GameManager.instance.gameObject.AddComponent<BossRushController>();
                 }
+                BossRushController.Instance.Reset(false);
+                _initializingMenu = true;
+                StartCoroutine(InitializeMenu());
             };
+
         }
 
         private static bool _initialized = false;
@@ -163,6 +169,7 @@ namespace PantheonOfPharloom
 
         IEnumerator InitializeMenu()
         {
+            _initializingMenu = true;
             yield return new WaitForEndOfFrame();
             yield return new WaitForEndOfFrame();
 
@@ -300,7 +307,7 @@ namespace PantheonOfPharloom
             {
                 inv.GetComponent<InventoryUIController>().DisableUI();
             };
-
+            _initializingMenu = false;
         }
 
         
@@ -363,7 +370,11 @@ namespace PantheonOfPharloom
             [HarmonyPostfix]
             private static void Postfix(bool isFirstLevelForPlayer)
             {
-                PantheonOfPharloom.Instance.GameLoaded();
+                if (isFirstLevelForPlayer)
+                {
+                    ExplorerCore.Log("called game loaded....");
+                    PantheonOfPharloom.Instance.GameLoaded();
+                }
             }
         }
 
@@ -384,18 +395,18 @@ namespace PantheonOfPharloom
             }
         }
 
-        [HarmonyPatch(typeof(BeginSceneTransition), "OnEnter")]
-        internal static class Patch_BeingSceneTransition
-        {
-            private static bool Prefix(BeginSceneTransition __instance)
-            {
-                if (__instance.sceneName.Value == "Clover_01")
-                {
-                    ExplorerCore.Log(new StackTrace().ToString());
-                    ExplorerCore.Log($"found owner fsm: {__instance.Owner?.gameObject}");
-                }
-                return true;
-            }
-        }
+        // [HarmonyPatch(typeof(BeginSceneTransition), "OnEnter")]
+        // internal static class Patch_BeingSceneTransition
+        // {
+        //     private static bool Prefix(BeginSceneTransition __instance)
+        //     {
+        //         if (__instance.sceneName.Value == "Clover_01")
+        //         {
+        //             ExplorerCore.Log(new StackTrace().ToString());
+        //             ExplorerCore.Log($"found owner fsm: {__instance.Owner?.gameObject}");
+        //         }
+        //         return true;
+        //     }
+        // }
     }
 }
