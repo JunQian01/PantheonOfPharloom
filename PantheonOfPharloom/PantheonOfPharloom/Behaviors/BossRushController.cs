@@ -99,7 +99,6 @@ namespace PantheonOfPharloom
             }
             ExplorerCore.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
-            Instance._encounterIndex = 6;
             Instance._encounters = encounters;
             Instance._isActive = true;
             PatchPlayerData();
