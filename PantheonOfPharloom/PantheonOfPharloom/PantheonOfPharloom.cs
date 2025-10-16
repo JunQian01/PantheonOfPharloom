@@ -386,7 +386,7 @@ namespace PantheonOfPharloom
             typeof(bool),
             typeof(AutoSaveName)
         })]
-        internal static class Patch_SaveGame_Nullify
+        internal static class Patch_SaveGame
         {
             private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
             {

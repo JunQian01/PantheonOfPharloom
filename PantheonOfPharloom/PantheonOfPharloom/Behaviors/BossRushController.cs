@@ -50,25 +50,33 @@ namespace PantheonOfPharloom
 
         private static HashSet<string> _excludeList = new HashSet<string>()
         {
+            //abilities
             "hasDash",
-        "hasChargeSlash",
-        "HasBoundCrestUpgrader",
-        "UnlockedExtraBlueSlot",
-        "UnlockedExtraYellowSlot",
-        "HasWhiteFlower",
-        "hasWalljump",
-        "hasDoubleJump",
-        "hasBrolly",
-        "hasSuperJump",
-        "HasSeenEvaHeal",
-        "hasHarpoonDash",
-        "hasQuill",
-        "UnlockedFastTravel",
-        "UnlockedFastTravelTeleport",
-        "hasNeedolinMemoryPowerup",
-        "hasNeedolin",
-        "mapAllRooms",
-        "HasAllMaps"
+            "hasBrolly",
+            "hasSuperJump",
+            "HasSeenEvaHeal",
+            "hasHarpoonDash",
+            "hasChargeSlash",
+            "hasNeedolin",
+            "hasWalljump",
+            "hasDoubleJump",
+            "hasNeedolinMemoryPowerup",
+
+            //uppgrades
+            "HasBoundCrestUpgrader",
+            "UnlockedExtraBlueSlot",
+            "UnlockedExtraYellowSlot",
+
+
+            //maps
+            "UnlockedFastTravel",
+            "UnlockedFastTravelTeleport",
+            "hasQuill",
+            "mapAllRooms",
+            "HasAllMaps",
+
+            //lore
+            "HasWhiteFlower",
         };
         static void PatchPlayerData()
         {
@@ -174,8 +182,9 @@ namespace PantheonOfPharloom
                 {
                     _encounters[_encounterIndex - 1].AfterExit?.Invoke();
                     Reset();
-                    yield return new WaitForSeconds(1f);
-                    Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
+                    yield return null;
+                    //yield return new WaitForSeconds(1f);
+                    //Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
                     ExplorerCore.Log("created fireworks");
                 }
                 ExplorerCore.Log("end reached");
