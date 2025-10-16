@@ -197,7 +197,7 @@ namespace PantheonOfPharloom
                 //patch all transition points
                 IEnumerator PatchTransition()
                 {
-                    yield return new WaitForSeconds(1f);
+                    yield return new WaitForSeconds(0.5f);
                     var points = TransitionPoint.TransitionPoints;
 
                     foreach (var point in points)

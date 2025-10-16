@@ -191,6 +191,10 @@ private static object ResolveFsmValue(object value)
                         GameManager.instance.StartCoroutine(TransitionToChallenge(boss_enounter_info, ChallengeButtonList.SelectedIndex));
                         DeactivateChallengeButtons();
                         _state = UIState.BossSelection;
+
+                        // figure out a better way to do this
+                        GameManager.instance.inputHandler.inputActions.Jump.ClearInputState();
+
                         gameObject.transform.parent.gameObject.GetComponent<InventoryUIController>().DisableUI();
                     }
                 }
