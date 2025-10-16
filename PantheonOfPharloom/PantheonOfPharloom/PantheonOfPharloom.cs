@@ -2,6 +2,7 @@
 using BepInEx.Logging;
 using HarmonyLib;
 using HutongGames.PlayMaker;
+using HutongGames.PlayMaker.Actions;
 using InControl;
 using MonoMod.RuntimeDetour;
 using PantheonOfPharloom.Actions;
@@ -366,21 +367,35 @@ namespace PantheonOfPharloom
             }
         }
 
-        
-		[HarmonyPatch(typeof(GameManager), "SaveGame", new []
-		{
-			typeof(int),
-			typeof(Action<bool>),
-			typeof(bool),
-			typeof(AutoSaveName)
-		})]
-		internal static class Patch_SaveGame_Nullify
-		{
-			private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
-			{
+
+        [HarmonyPatch(typeof(GameManager), "SaveGame", new[]
+        {
+            typeof(int),
+            typeof(Action<bool>),
+            typeof(bool),
+            typeof(AutoSaveName)
+        })]
+        internal static class Patch_SaveGame_Nullify
+        {
+            private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
+            {
                 ogCallback?.Invoke(true);
                 return false;
-			}
-		}
+            }
+        }
+
+        [HarmonyPatch(typeof(BeginSceneTransition), "OnEnter")]
+        internal static class Patch_BeingSceneTransition
+        {
+            private static bool Prefix(BeginSceneTransition __instance)
+            {
+                if (__instance.sceneName.Value == "Clover_01")
+                {
+                    ExplorerCore.Log(new StackTrace().ToString());
+                    ExplorerCore.Log($"found owner fsm: {__instance.Owner?.gameObject}");
+                }
+                return true;
+            }
+        }
     }
 }

@@ -24,7 +24,6 @@ namespace PantheonOfPharloom
                 ExplorerCore.LogError("could not find a eath sequence control");
                 return;
             }
-
             normal_death.CreateState("Custom Boss Dead").InsertMethod(0, BossDead);
             var idle = normal_death.GetState("Idle");
             idle.Transitions = [];

@@ -47,7 +47,7 @@ namespace PantheonOfPharloom
         }
         void Update()
         {
-            if (!acceptInput || BossRushController.Instance.IsActive)
+            if (!acceptInput || !BossRushController.Instance.AllowUI)
                 return;
             if (GameManager.instance.inputHandler.inputActions.Jump.WasPressed)
             {

@@ -7,18 +7,20 @@ namespace PantheonOfPharloom
 {
     public static class EncounterCompletionRegistry
     {
-        private static readonly Dictionary<string, Type> _customNotifications = new ()
+        private static readonly Dictionary<string, Type> _customNotifications = new()
         {
             {"Widow", typeof(WidowDeadNotification)},
             {"Phantom", typeof(PhantomDeadNotification)},
             {"Last Judge", typeof(LastJudgeDeadNotification)},
             {"Cogwork Dancers", typeof(CogworkDancersDeadNotification)},
             {"Double Conchfly", typeof(ConchflyDeadNotification)},
-            {"Single Conchfly", typeof(ConchflyDeadNotification)},
             {"Unravelled", typeof(UnravelledDeadNotification)},
             {"First Sinner", typeof(FirstSinnerDeadNotification)},
             {"Grandmother", typeof(GrandmotherDeadNotification)},
-            {"Father of Flame", typeof(FatherDeadNotification)}
+            {"Father of Flame", typeof(FatherDeadNotification)},
+            {"Bell Eater", typeof(BelleaterDeadNotification)},
+            {"Clover Dancer", typeof(CloverDancersDeadNotification)},
+            {"Lost Lace", typeof(LostLaceDeadNotification)}
         };
         public static IEncounterCompletedNotification AddEncounterCompletion(GameObject root, Encounter encounter)
         {

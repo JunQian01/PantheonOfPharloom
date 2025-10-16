@@ -27,7 +27,7 @@ namespace  PantheonOfPharloom
 
         public string[] BossPathFromRoot { get; init; } = new string[0];
 
-        public bool SpecialDeath { get; init; } = true;
+        public bool SpecialDeath { get; init; } = false;
 
         public float TransitionDelay { get; init; } = 5.0f;
     }
@@ -71,7 +71,6 @@ namespace  PantheonOfPharloom
                             PlayerData.instance.defeatedMossMother = true;
                         },
                         BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
-SpecialDeath = false
 
                     },
                 }
@@ -92,7 +91,6 @@ SpecialDeath = false
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Skull King" },
-                        SpecialDeath = false
                     }
                 }
             },
@@ -118,7 +116,6 @@ SpecialDeath = false
                             PlayerData.instance.defeatedBoneFlyerGiant = true;
                         },
                         BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
-                        SpecialDeath = false
                     }
                 }
             },
@@ -146,7 +143,6 @@ SpecialDeath = false
                             PlayerData.instance.defeatedBellBeast = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Bone Beast" },
-                        SpecialDeath = false
                     }
                 }
             },
@@ -227,7 +223,6 @@ SpecialDeath = false
                         },
                         BeforeEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
                         OnExit = () => { PlayerData.instance.defeatedAntQueen = true; },
-                        SpecialDeath = true
                     }
                 }
             },
@@ -249,7 +244,6 @@ SpecialDeath = false
                         BeforeEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
                         OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; },
                         BossPathFromRoot = new [] { "Vampire Gnat Scene/Vampire Gnat" },
-                        SpecialDeath = false
                     }
                 }
             },
@@ -329,7 +323,8 @@ SpecialDeath = false
                             EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        SpecialDeath = true
                     }
                 }
             },
@@ -349,7 +344,6 @@ SpecialDeath = false
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene Parent/Boss Scene/Splinter Queen" },
-                        SpecialDeath = false
                     }
                 }
             },
@@ -364,7 +358,7 @@ SpecialDeath = false
                         Name = "Seth",
                         SceneInfo = new GameManager.SceneLoadInfo
                         {
-                            SceneName = "Shellword_22",
+                            SceneName = "Shellwood_22",
                             EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
@@ -383,7 +377,7 @@ SpecialDeath = false
                         Name = "Nyleth",
                         SceneInfo = new GameManager.SceneLoadInfo
                         {
-                            SceneName = "Shellword_11b_Memory",
+                            SceneName = "Shellwood_11b_Memory",
                             EntryGateName = "door_wakeInMemory"
                         },
                         BeforeEnter = () => { },
@@ -420,7 +414,6 @@ SpecialDeath = false
                          },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Last Judge" },
-                        SpecialDeath = false,
                         TransitionDelay = 0.0f
                     }
                 }
@@ -489,7 +482,8 @@ EntryGateName = "right1"
                             EntryGateName = "door_wakeInMemory"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        SpecialDeath = true
                     }
                 }
             },
@@ -590,7 +584,6 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Grand Stage Scene/Boss Scene TormentedTrobbio/Tormented Trobbio" },
-                        SpecialDeath = true
                     }
                 }
             },
@@ -619,7 +612,9 @@ EntryGateName = "right1"
                     {
                         Name = "Palestag",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Clover_19", EntryGateName = "left1"},
-                        BeforeEnter = () => { },
+                        BeforeEnter = () =>
+                        {
+                        },
                         OnExit = () => { }
                     }
                 }
@@ -634,8 +629,14 @@ EntryGateName = "right1"
                     {
                         Name = "Clover Dancer",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Clover_10", EntryGateName = "left1"},
-                        BeforeEnter = () => { },
-                        OnExit = () => { }
+                        BeforeEnter = () =>
+                        {
+                            if (SceneData.instance.persistentBools.scenes["Clover_10"].TryGetValue("Dancer A", out var defeatedJudge))
+                            {
+                                defeatedJudge.Value = false;
+                            }
+                        },
+                        OnExit = () => { }, TransitionDelay = 0.0f
                     }
                 }
             },
@@ -651,7 +652,8 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Bellway_Centipede_Arena", EntryGateName = "top1"},
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        BossPathFromRoot = new [] { "Boss Scene/Giant Centipede Butt", "Boss Scene/Giant Centipede Head"}
+                        BossPathFromRoot = new [] { "Boss Scene/Giant Centipede Butt", "Boss Scene/Giant Centipede Head"},
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -673,7 +675,8 @@ EntryGateName = "right1"
                         OnExit = () =>
                         {
                             GameManager.instance.playerData.blackThreadWorld = false;
-                        }
+                        },
+                        SpecialDeath = true
                     }
                 }
             },
@@ -704,7 +707,6 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
-                        SpecialDeath = true,
                         TransitionDelay = 0.0f
                     }
                 }
@@ -748,7 +750,6 @@ TransitionDelay = 0.0f
                             // need this to fix slow
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Phantom" },
-                        SpecialDeath = true,
                         TransitionDelay = 0.0f
                     }
                 }
@@ -778,7 +779,6 @@ TransitionDelay = 0.0f
                             PlayerData.instance.defeatedLace1 = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Lace Boss1" },
-                        SpecialDeath = false
                     },
                     new Encounter
                     {
@@ -833,7 +833,11 @@ TransitionDelay = 0.0f
                             PreventCameraFadeOut = true
                          },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () =>
+                        {
+                            HeroController.instance.transform.Find("Hornet Dummy")?.gameObject?.SetActive(false);
+                        },
+                        TransitionDelay = 0.0f
                     }
                 }
             },
@@ -907,9 +911,9 @@ TransitionDelay = 0.0f
             "Pinstress",
             "Seth",
             "Nyleth",
-            "Kramelita",
             "Khann",
-           // "Clover Dancer",
+            "Clover Dancer",
+            "Kramelita",
             "Lost Lace"
         };
 

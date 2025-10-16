@@ -155,7 +155,7 @@ private static object ResolveFsmValue(object value)
 
         void Update()
         {
-            if (BossRushController.Instance.IsActive)
+            if (!BossRushController.Instance.AllowUI)
             {
                 return;
             }

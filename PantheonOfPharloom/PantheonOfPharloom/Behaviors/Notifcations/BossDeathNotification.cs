@@ -13,8 +13,9 @@ namespace PantheonOfPharloom
 
         void Start()
         {
-            _bossesLeft = bossPaths.Length;
-            foreach (var hm in bossPaths.GetComponenFromPaths<HealthManager>())
+            var hms = GetHealthManagers().ToArray();
+            _bossesLeft = hms.Length;
+            foreach (var hm in hms)
             {
                 hm.OnDeath += () =>
                 {

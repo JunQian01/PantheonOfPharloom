@@ -17,7 +17,7 @@ namespace PantheonOfPharloom
         }
         void OnEnable()
         {
-            if (BossRushController.Instance.IsActive)
+            if (!BossRushController.Instance.AllowUI)
             {
                 _msg.SetActive(true);
                 //_displayText.text = "Cannot use this menu during an active boss rush.";

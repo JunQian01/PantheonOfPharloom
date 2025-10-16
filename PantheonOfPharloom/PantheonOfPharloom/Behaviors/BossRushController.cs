@@ -22,6 +22,8 @@ namespace PantheonOfPharloom
         // we will always only have one of these
         public static BossRushController Instance;
 
+        private readonly bool _debug = true;
+        public bool AllowUI => !_isActive || _debug;
         public bool IsActive => _isActive;
 
         public Encounter CurrentEncounter;
@@ -97,6 +99,7 @@ namespace PantheonOfPharloom
             }
             ExplorerCore.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
+            Instance._encounterIndex = 6;
             Instance._encounters = encounters;
             Instance._isActive = true;
             PatchPlayerData();
