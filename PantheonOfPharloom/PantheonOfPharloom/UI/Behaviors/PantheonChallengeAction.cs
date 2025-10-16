@@ -27,6 +27,9 @@ namespace PantheonOfPharloom
                 case PantheonType.Abyss:
                     BossRushController.SetupNewSequence(BossRegistry.AbyssEncounters.ToList(), true);
                     break;
+                case PantheonType.Silksong:
+                    BossRushController.SetupNewSequence(BossRegistry.SilksongEncounters.ToList(), true);
+                    break;
                 default:
                     break;
             }

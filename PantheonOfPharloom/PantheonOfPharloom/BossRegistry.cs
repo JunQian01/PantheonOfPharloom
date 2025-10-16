@@ -852,8 +852,17 @@ TransitionDelay = 0.0f
                         Name = "Bench",
                         SceneInfo = new GameManager.SceneLoadInfo
                         {
-
-                        }
+                            SceneName = "Belltown_Room_Spare",
+                            EntryGateName = "left1"
+                        },
+                        BeforeEnter = () =>
+                        {
+                            PlayerData.instance.BelltownFurnishingDesk = true;
+                            PlayerData.instance.BelltownFurnishingFairyLights = true;
+                            PlayerData.instance.BelltownFurnishingGramaphone = true;
+                            PlayerData.instance.BelltownFurnishingSpa = true;
+                            PlayerData.instance.BelltownFurnishingSpaAvailable = true;
+                        }, TransitionDelay = 0.0f
                     }
                 }
             }
@@ -875,6 +884,8 @@ TransitionDelay = 0.0f
             "Fire Lace",
             "Fourth Chorus",
             "Savage Beastfly",
+            "Bench",
+            "Double Conchfly",
             "Moorwing",
             "Sister Splinter",
             "Widow",
@@ -888,9 +899,9 @@ TransitionDelay = 0.0f
             "Trobbio",
             "Father of Flame",
             "Chef Lugoli",
-            "Groal",
             "Broodmother",
-            "Double Conchfly",
+            "Groal",
+            "Bench",
             "Signis & Gron",
             "Second Sentinel",
             "Unravelled",
@@ -901,14 +912,15 @@ TransitionDelay = 0.0f
 
         private static readonly string[] _abyssBosses = new string[]
         {
-            "Single Conchfly",
-            "Crawfather",
-            "Watcher",
-            "Gurr",
-            "Tormented Trobbio",
-            "Palestag",
             "Bell Eater",
+            "Crawfather",
+            "Gurr",
+            "Single Conchfly",
+            "Palestag",
+            "Watcher",
             "Pinstress",
+            "Tormented Trobbio",
+            "Bench",
             "Seth",
             "Nyleth",
             "Khann",
@@ -917,9 +929,13 @@ TransitionDelay = 0.0f
             "Lost Lace"
         };
 
+        private static readonly string[] _silksongBosses = _pharloomBosses.Concat(new [] { "Bench" }).Concat(_citadelBosses).Concat(new [] {"Bench"}).Concat(_abyssBosses).ToArray();
+
         public static Encounter[] PharloomEncounters => _pharloomBosses.Select(x => EncounterByName[x]).ToArray();
         public static Encounter[] CitadelEncounters => _citadelBosses.Select(x => EncounterByName[x]).ToArray();
         public static Encounter[] AbyssEncounters => _abyssBosses.Select(x => EncounterByName[x]).ToArray();
+        public static Encounter[] SilksongEncounters => _silksongBosses.Select(x => EncounterByName[x]).ToArray();
+
         internal static bool HasSecondEncounter(string name)
         {
             return name switch
