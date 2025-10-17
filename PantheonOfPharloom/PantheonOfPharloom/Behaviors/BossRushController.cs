@@ -166,6 +166,7 @@ PopLogger.Log("Completed boss rush!");
             {
                 RestoreUserState();
             }
+            GameManager.instance.RespawningHero = true;
             GameManager.instance.GetRespawnInfo(out var scene, out var marker);
             StartTransitionWithCoroutine(new GameManager.SceneLoadInfo
             {
