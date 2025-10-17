@@ -165,6 +165,7 @@ private static object ResolveFsmValue(object value)
                 switch (_state)
                 {
                     case UIState.BossSelection:
+                        if (SelectedBoss?.Record?.IsVisible is false) return;
                         ActivateChallengeButtons();
                         _state = UIState.Challenge;
                         break;
@@ -308,8 +309,10 @@ PopLogger.Log($"Selected boss: {selected_entry.name}");
             {
                 challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 1");
                 challenge_button2.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName} 2");
-                challenge_button1.SetActive(active_val);
-                challenge_button2.SetActive(active_val);
+
+                var (completed1, completed2) = BossRegistry.GetMultipleEncounterInfo(selected_entry.Record.name);
+                challenge_button1.SetActive(completed1);
+                challenge_button2.SetActive(completed2);
             }
             else
             {

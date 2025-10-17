@@ -946,5 +946,20 @@ PopLogger.Log("did grandmother changes");
                 _ => false
             };
         }
+
+        internal static (bool, bool) GetMultipleEncounterInfo(string name)
+        {
+            if (PlayerData.instance is null)
+            {
+                PopLogger.LogError($"player data instance was null while looking up {name}");
+                return (false, false);
+            }
+            return name switch
+            {
+                "Lace" => (PlayerData.instance.defeatedLace1, PlayerData.instance.defeatedLaceTower),
+                "Coral Conch Driller Giant" => (PlayerData.instance.defeatedCoralDrillerSolo, PlayerData.instance.defeatedCoralDrillers),
+                _ => (false, false)
+            };
+        }
     }
 }
