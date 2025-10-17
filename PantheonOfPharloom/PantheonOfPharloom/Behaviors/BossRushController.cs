@@ -105,11 +105,14 @@ namespace PantheonOfPharloom
         }
         void RestoreUserState()
         {
-            PlayerData.instance.tempRespawnScene = _userState.Scene;
-            PlayerData.instance.tempRespawnMarker = _userState.Marker;
+            PlayerData.instance.respawnScene = _userState.Scene;
+            PlayerData.instance.respawnMarkerName = _userState.Marker;
+            PlayerData.instance.tempRespawnScene = "";
+            PlayerData.instance.tempRespawnMarker = "";
             _userState.Items.Apply(HeroController.instance);
 PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
+
         void OnHornetDeath()
         {
             if (_userState is not null)
@@ -140,7 +143,7 @@ PopLogger.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.insta
                 
                 Instance._userState = new UserState
                 {
-                    Scene = SceneManager.GetActiveScene().name,
+                    Scene = PlayerData.instance.respawnScene,
                     Marker = PlayerData.instance.respawnMarkerName,
                     Items = HeroItemsState.Record(HeroController.instance)
                 };
