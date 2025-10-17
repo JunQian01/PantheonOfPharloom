@@ -1,6 +1,6 @@
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -11,7 +11,7 @@ namespace PantheonOfPharloom
             var corpse_control = GameObjectUtil.FindGameObjectFromScene("Boss Scene/Dancer Control/Dancer A/Corpse Green Prince(Clone)")?.LocateMyFSM("Death");
             if (corpse_control is null)
             {
-                ExplorerCore.Log("could not find corpse control for clover dancers");
+PopLogger.Log("could not find corpse control for clover dancers");
             }
 
             var run_fsm = corpse_control.GetState("Heart Death").GetAction<RunFSM>().runFsm;

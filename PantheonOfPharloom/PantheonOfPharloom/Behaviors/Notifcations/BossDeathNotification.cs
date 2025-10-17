@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using HutongGames.PlayMaker;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -20,13 +20,13 @@ namespace PantheonOfPharloom
                 hm.OnDeath += () =>
                 {
                     _bossesLeft--;
-                    ExplorerCore.Log($"Boss death event received....");
+PopLogger.Log($"Boss death event received....");
                     if (_bossesLeft == 0)
                     {
                         BossDead();
                     }
                 };
-                ExplorerCore.Log($"Added received death hook for {hm}");
+PopLogger.Log($"Added received death hook for {hm}");
             }
         }
 

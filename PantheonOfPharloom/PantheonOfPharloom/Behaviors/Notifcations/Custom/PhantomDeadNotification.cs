@@ -1,6 +1,6 @@
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -11,7 +11,7 @@ namespace PantheonOfPharloom
             var phantom_fsm = GameObject.Find("Boss Scene/Phantom")?.LocateMyFSM("Control");
             if (phantom_fsm is null)
             {
-                ExplorerCore.LogError("could not finnd phantom");
+PopLogger.LogError("could not finnd phantom");
                 return;
             }
 
@@ -22,7 +22,7 @@ namespace PantheonOfPharloom
             fade_state.Transitions = [];
             fade_state.AddTransition("FINISHED", "Custom Boss Dead");
 
-            ExplorerCore.Log("patched fsm");
+PopLogger.Log("patched fsm");
         }
     }
 }

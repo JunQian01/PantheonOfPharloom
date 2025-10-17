@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using HutongGames.PlayMaker;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -36,7 +36,7 @@ namespace PantheonOfPharloom
             if (allDead)
             {
                 _triggerd = true;
-                ExplorerCore.Log("Bosses reached zero hp....");
+PopLogger.Log("Bosses reached zero hp....");
                 BossDead();
             }
         }

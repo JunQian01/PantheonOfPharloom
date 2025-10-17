@@ -7,7 +7,7 @@ using HutongGames.PlayMaker.Actions;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -31,7 +31,12 @@ namespace PantheonOfPharloom
         // we will always only have one of these
         public static BossRushController Instance;
 
+        #if DEBUG
         private readonly bool _debug = true;
+        #else
+        private readonly bool _debug = false;
+        #endif
+
         public bool AllowUI => !_isActive || _debug;
         public bool IsActive => _isActive;
 
@@ -103,7 +108,7 @@ namespace PantheonOfPharloom
             PlayerData.instance.tempRespawnScene = _userState.Scene;
             PlayerData.instance.tempRespawnMarker = _userState.Marker;
             _userState.Items.Apply(HeroController.instance);
-            ExplorerCore.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
+PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
         void OnHornetDeath()
         {
@@ -119,19 +124,19 @@ namespace PantheonOfPharloom
         {
             if (encounters.Count == 0)
             {
-                ExplorerCore.LogError("Cannot start boss rush with 0 encounters.");
+PopLogger.LogError("Cannot start boss rush with 0 encounters.");
                 return;
             }
             if (Instance._isActive)
             {
                 Instance.Reset();
                 
-                //ExplorerCore.LogError("Active sequence already exists, thsi should not happen...");
+PopLogger.LogError("Active sequence already exists, thsi should not happen...");
                 //return;
             }
             if (recordState)
             {
-                ExplorerCore.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
+PopLogger.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
                 
                 Instance._userState = new UserState
                 {
@@ -140,7 +145,7 @@ namespace PantheonOfPharloom
                     Items = HeroItemsState.Record(HeroController.instance)
                 };
             }
-            ExplorerCore.Log($"Starting new boss sequence of length {encounters.Count}");
+PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
             Instance._encounters = encounters;
             Instance._isActive = true;
@@ -153,7 +158,7 @@ namespace PantheonOfPharloom
 
         void BeginBossRushCompletion(float delay, IEnumerator finishCallback)
         {
-            ExplorerCore.Log("Completed boss rush!");
+PopLogger.Log("Completed boss rush!");
             if (_userState is not null)
             {
                 RestoreUserState();
@@ -175,7 +180,7 @@ namespace PantheonOfPharloom
             }
             _encounterIndex++;
 
-            ExplorerCore.Log("calling NextBoss.");
+PopLogger.Log("calling NextBoss.");
             if (_encounterIndex == _encounters.Count)
             {
                 IEnumerator SceneAfterFinish()
@@ -185,9 +190,9 @@ namespace PantheonOfPharloom
                     yield return null;
                     //yield return new WaitForSeconds(1f);
                     //Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
-                    ExplorerCore.Log("created fireworks");
+PopLogger.Log("created fireworks");
                 }
-                ExplorerCore.Log("end reached");
+PopLogger.Log("end reached");
                 BeginBossRushCompletion(_encounters[_encounterIndex - 1].TransitionDelay, SceneAfterFinish());
                 return;
             }
@@ -195,7 +200,7 @@ namespace PantheonOfPharloom
             // Before encounter
             encounter.BeforeEnter?.Invoke();
 
-            ExplorerCore.Log($"Starting next boss scene: {encounter.SceneInfo}");
+PopLogger.Log($"Starting next boss scene: {encounter.SceneInfo}");
             StartTransitionWithCallback(encounter.SceneInfo, _encounterIndex == 0 ? 0.0f : _encounters[_encounterIndex - 1].TransitionDelay, OnNewEncounterLoad);
         }
 
@@ -215,7 +220,7 @@ namespace PantheonOfPharloom
 
         void OnNewEncounterLoad()
         {
-            ExplorerCore.Log("Encounter loaded...");
+PopLogger.Log("Encounter loaded...");
             if (_encounterIndex > 0)
             {
                 _encounters[_encounterIndex - 1].AfterExit?.Invoke();
@@ -233,7 +238,7 @@ namespace PantheonOfPharloom
                 bench_notif.nextGate = NextEncounter.SceneInfo.EntryGateName;
                 notification.OnEncounterCompleted += () =>
                 {
-                    ExplorerCore.Log("Transitioning from bench....");
+PopLogger.Log("Transitioning from bench....");
                     TransitionFromBench();
                 };
             }
@@ -251,7 +256,7 @@ namespace PantheonOfPharloom
                         yield return new WaitUntil(() => !point.isTransitionWaiting);
                         point.activated = false;
                         point.collider.isTrigger = false;
-                        ExplorerCore.Log($"patched transition: {point}");
+PopLogger.Log($"patched transition: {point}");
                     }
                 }
 
@@ -261,7 +266,7 @@ namespace PantheonOfPharloom
                 notification.OnEncounterCompleted += () =>
                 {
 
-                    ExplorerCore.Log("calling current encounte exit....");
+PopLogger.Log("calling current encounte exit....");
                     NextBoss();
                 };
             }

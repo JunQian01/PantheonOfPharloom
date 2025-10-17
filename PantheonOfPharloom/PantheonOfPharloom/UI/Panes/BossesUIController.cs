@@ -8,7 +8,7 @@ using HutongGames.PlayMaker.Actions;
 using InControl;
 using TMProOld;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -67,11 +67,11 @@ namespace PantheonOfPharloom
 
     public static void DumpAllFsms(PlayMakerFSM fsm)
 {
-    ExplorerCore.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
+PopLogger.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
 
     foreach (var state in fsm.FsmStates)
     {
-        ExplorerCore.Log($"State: {state.Name}");
+PopLogger.Log($"State: {state.Name}");
 
         // Dump actions
         if (state.Actions != null && state.Actions.Length > 0)
@@ -81,7 +81,7 @@ namespace PantheonOfPharloom
                 var action = state.Actions[i];
                 if (action == null) continue;
 
-                ExplorerCore.Log($"  Action {i}: {action.GetType().Name}");
+PopLogger.Log($"  Action {i}: {action.GetType().Name}");
 
                 // Dump fields
                 var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
@@ -98,7 +98,7 @@ namespace PantheonOfPharloom
                         value = "<error>";
                     }
 
-                    ExplorerCore.Log($"    Field: {f.Name} = {value}");
+PopLogger.Log($"    Field: {f.Name} = {value}");
                 }
 
                 // Dump properties
@@ -118,7 +118,7 @@ namespace PantheonOfPharloom
                         value = "<error>";
                     }
 
-                    ExplorerCore.Log($"    Property: {p.Name} = {value}");
+PopLogger.Log($"    Property: {p.Name} = {value}");
                 }
             }
         }
@@ -128,7 +128,7 @@ namespace PantheonOfPharloom
         {
             foreach (var t in state.Transitions)
             {
-                ExplorerCore.Log($"  Transition -> {t.ToState} on event {t.EventName}");
+PopLogger.Log($"  Transition -> {t.ToState} on event {t.EventName}");
             }
         }
     }
@@ -292,7 +292,7 @@ private static object ResolveFsmValue(object value)
         {
             if (selectable == null) return;
             JournalEntryItem selected_entry = selectable as JournalEntryItem;
-            ExplorerCore.Log($"Selected boss: {selected_entry.name}");
+PopLogger.Log($"Selected boss: {selected_entry.name}");
 
             SelectedBoss = selected_entry;
             var challenge_button1 = ChallengeButtonList.Buttons[0];

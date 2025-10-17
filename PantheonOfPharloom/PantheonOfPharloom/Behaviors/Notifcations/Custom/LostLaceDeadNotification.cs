@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -13,7 +13,7 @@ namespace PantheonOfPharloom
             var crash = sequence_control.GetState("Crash");
             crash.Transitions = [];
             crash.AddTransition("FINISHED", "Custom Boss Dead");
-            ExplorerCore.Log("patched lost lace");
+PopLogger.Log("patched lost lace");
         }
     }
 }

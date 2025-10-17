@@ -1,6 +1,6 @@
 using System.Collections;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -21,7 +21,7 @@ namespace PantheonOfPharloom
 
             yield return new WaitForSecondsRealtime(time);
             old.transform.localPosition = center_pos.Value;
-            ExplorerCore.Log("tween done");
+PopLogger.Log("tween done");
         }
     }
 }

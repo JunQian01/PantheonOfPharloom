@@ -95,6 +95,9 @@
       <HintPath>$(BepInExCore)/MonoMod.Utils.dll</HintPath>
     </Reference>
 
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <!-- Optional plugin -->
     <Reference Include="UnityExplorer.BIE5.Mono">
       <HintPath>$(BepInExPlugins)/UnityExplorer.BIE5.Mono.dll</HintPath>

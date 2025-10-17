@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -16,7 +16,7 @@ namespace PantheonOfPharloom
             List<GameObject> roots = new List<GameObject>();
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
-                ExplorerCore.Log($"checkjing scene {SceneManager.GetSceneAt(i).name}");
+PopLogger.Log($"checkjing scene {SceneManager.GetSceneAt(i).name}");
                 var res =  SceneManager.GetSceneAt(i).GetRootGameObjects().FirstOrDefault(x => x.name == name);
                 if (res != null)
                 {
@@ -45,7 +45,7 @@ namespace PantheonOfPharloom
 
             if (go.Count == 0)
             {
-                ExplorerCore.Log($"could not found core object.... {split[0]}");
+PopLogger.Log($"could not found core object.... {split[0]}");
                 return null;
             }
 

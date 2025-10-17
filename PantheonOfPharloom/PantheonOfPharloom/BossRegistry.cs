@@ -4,7 +4,7 @@ using System.Linq;
 using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace  PantheonOfPharloom
 {
@@ -746,7 +746,7 @@ TransitionDelay = 0.0f
                         BeforeEnter = () => { PlayerData.instance.encounteredPhantom = true; },
                         OnExit = () =>
                         {
-                            ExplorerCore.Log("repatched time scale");
+PopLogger.Log("repatched time scale");
                             // need this to fix slow
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Phantom" },
@@ -811,7 +811,7 @@ TransitionDelay = 0.0f
                         {
                             GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
                             PlayerData.instance.isInvincible = false;
-                            ExplorerCore.Log("did grandmother changes");
+PopLogger.Log("did grandmother changes");
                         },
                         TransitionDelay = 0.0f
                     }

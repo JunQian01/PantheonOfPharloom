@@ -5,7 +5,7 @@ using System.Linq;
 using HutongGames.PlayMaker;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityExplorer;
+
 
 namespace PantheonOfPharloom
 {
@@ -97,7 +97,7 @@ namespace PantheonOfPharloom
 
                 Needle.SetActive(true);
 
-                ExplorerCore.Log($"Patched needle {Needle}");
+PopLogger.Log($"Patched needle {Needle}");
 
                 NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
                 NeedleShift.SetActive(false);
@@ -118,7 +118,7 @@ namespace PantheonOfPharloom
                 var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
                 if (spool_group is not null)
                 {
-                    ExplorerCore.Log("Found spool_group");
+PopLogger.Log("Found spool_group");
                     foreach (var (ob_name, player_data_bool) in display_to_playerBool)
                     {
                         var spool_item = spool_group.transform.Find(ob_name)?.gameObject;
@@ -126,14 +126,14 @@ namespace PantheonOfPharloom
                         {
                             continue;
                         }
-                        ExplorerCore.Log($"Found {spool_item}");
+PopLogger.Log($"Found {spool_item}");
                         var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
                         ability_toggle_comp.abilityBoolName = player_data_bool;
                         AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
                     }
                 }
 
-                ExplorerCore.Log($"Patched needle shift {NeedleShift}");
+PopLogger.Log($"Patched needle shift {NeedleShift}");
                 NeedleShift.SetActive(true);
 
                 // var spine_coil = PantheonOfPharloom.PreloadedObjects["black_thread"];
@@ -165,7 +165,7 @@ namespace PantheonOfPharloom
                     child_go.SetActive(false);
                     child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
                     AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Begin");
-                    ExplorerCore.Log($"Added component to {child_go}");
+PopLogger.Log($"Added component to {child_go}");
                     child_go.SetActive(true);
                 }
             }

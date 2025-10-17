@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 using TeamCherry.NestedFadeGroup;
-using UnityExplorer;
+
 using TMProOld;
 using System;
 using System.Diagnostics;
@@ -95,11 +95,11 @@ namespace PantheonOfPharloom
                 ActiveInventory.Enable(toRight ? InventoryItemManager.SelectedActionType.LeftMost : InventoryItemManager.SelectedActionType.RightMost);
 
                 Border.gameObject.transform.Find("Pane Name").GetComponent<TextMeshPro>().text = GetActivePaneName(newType);
-                ExplorerCore.Log($"Switched inventory to {newType}");
+PopLogger.Log($"Switched inventory to {newType}");
             }
             else
             {
-                ExplorerCore.LogError($"No inventory entry registered for {newType}");
+PopLogger.LogError($"No inventory entry registered for {newType}");
             }
         }
 
@@ -107,7 +107,7 @@ namespace PantheonOfPharloom
         {
             if (ActiveInventory == null) return;
 
-            ExplorerCore.Log($"Next on Current inventory: {ActiveInventory.Type}");
+PopLogger.Log($"Next on Current inventory: {ActiveInventory.Type}");
             var types = new List<InventoryType>(_entries.Keys);
             var currentIndex = types.IndexOf(ActiveInventory.Type);
             var nextIndex = (currentIndex + 1) % types.Count;
@@ -119,7 +119,7 @@ namespace PantheonOfPharloom
         {
             if (ActiveInventory == null) return;
 
-            ExplorerCore.Log($"Previous on Current inventory: {ActiveInventory.Type}");
+PopLogger.Log($"Previous on Current inventory: {ActiveInventory.Type}");
             var types = new List<InventoryType>(_entries.Keys);
             var currentIndex = types.IndexOf(ActiveInventory.Type);
             var nextIndex = (currentIndex - 1 + types.Count) % types.Count;
@@ -145,7 +145,7 @@ namespace PantheonOfPharloom
 
         public void EnableUI()
         {
-            ExplorerCore.Log("Enabled UI");
+PopLogger.Log("Enabled UI");
 
             GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("OUT");
             EventRegister.SendEvent("INVENTORY OPENED");
@@ -157,7 +157,7 @@ namespace PantheonOfPharloom
 
             UpdatePaneInfo();
             ActiveInventory?.Enable();
-            ExplorerCore.Log("Enabled UI done");
+PopLogger.Log("Enabled UI done");
         }
 
         public void DisableUI()
@@ -170,7 +170,7 @@ namespace PantheonOfPharloom
             group_base.FadeTo(0f, 0.2f, AnimationCurve.Linear(0, 0, 1, 1), true);
             GameManager.instance.SetIsInventoryOpen(false);
             ActiveInventory?.Disable();
-            ExplorerCore.Log("Disabled UI");
+PopLogger.Log("Disabled UI");
         }
 
     }

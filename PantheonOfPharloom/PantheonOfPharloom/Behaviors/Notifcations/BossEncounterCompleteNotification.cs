@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using UnityExplorer;
+
 
 namespace  PantheonOfPharloom
 {
@@ -16,7 +16,7 @@ namespace  PantheonOfPharloom
             var manual_hm = GameObject.FindObjectsByType<HealthManager>(FindObjectsSortMode.None).OrderByDescending(x => x.hp).GroupBy(x => x.hp).FirstOrDefault();
             if (manual_hm == null)
             {
-                ExplorerCore.LogError("Could not automatically find boss, set the boss path.");
+PopLogger.LogError("Could not automatically find boss, set the boss path.");
                 return null;
             }
             return manual_hm;
@@ -25,7 +25,7 @@ namespace  PantheonOfPharloom
         {
             if (bossPaths.Length == 0)
             {
-                ExplorerCore.Log("Boss paths were empty, trying to find automatically...");
+PopLogger.Log("Boss paths were empty, trying to find automatically...");
                 return FindBossesAutomatic();
             }
             return bossPaths.GetComponenFromPaths<HealthManager>();
@@ -33,7 +33,7 @@ namespace  PantheonOfPharloom
 
         protected void BossDead()
         {
-            ExplorerCore.Log("called BossDead()");
+PopLogger.Log("called BossDead()");
             OnEncounterCompleted?.Invoke();
         }
     }

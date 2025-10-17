@@ -19,8 +19,8 @@ using TMProOld;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityExplorer;
-//using UnityExplorer;
+
+//
 
 namespace System.Runtime.CompilerServices
 {
@@ -46,7 +46,7 @@ namespace PantheonOfPharloom
             var clone = GameObject.Instantiate(original);
             DontDestroyOnLoad(clone);
             clone.SetActive(false);
-            ExplorerCore.Log($"Created new game object: {clone}");
+PopLogger.Log($"Created new game object: {clone}");
             return clone;
         }
 
@@ -96,7 +96,7 @@ namespace PantheonOfPharloom
             GameLoaded += () =>
             {
                 if (_initializingMenu) return;
-                ExplorerCore.Log("trying to initialize menu....");
+PopLogger.Log("trying to initialize menu....");
                 if (BossRushController.Instance is null)
                 {
                     GameManager.instance.gameObject.AddComponent<BossRushController>();
@@ -123,16 +123,16 @@ namespace PantheonOfPharloom
         public static void PatchInventoryProxy(InventoryUIController controller, PlayMakerFSM fsm)
         {
             var lstate = fsm.GetState("Move Pane L");
-            ExplorerCore.Log(lstate.Actions.Length);
+PopLogger.Log(lstate.Actions.Length);
             lstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Left));
-            ExplorerCore.Log(lstate.Actions.Length);
+PopLogger.Log(lstate.Actions.Length);
 
 
             var rstate = fsm.GetState("Move Pane R");
-            ExplorerCore.Log(rstate.Actions.Length);
+PopLogger.Log(rstate.Actions.Length);
             rstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Right));
-            ExplorerCore.Log(rstate.Actions.Length);
-            ExplorerCore.Log("Patched Inventory Proxy");
+PopLogger.Log(rstate.Actions.Length);
+PopLogger.Log("Patched Inventory Proxy");
         }
 
         GameObject CreateButtonFromQuest(GameObject quest_template, string name, string topText, string bottomText, Transform parent, Color? color = null, string overrideQuestName = null)
@@ -197,7 +197,7 @@ namespace PantheonOfPharloom
 
 
             challege_buttons.GetComponent<ChildArranger>().ArrangeChildrenVertical();
-            ExplorerCore.Log("GOT EHRE>....");
+PopLogger.Log("GOT EHRE>....");
 
 
 
@@ -296,7 +296,7 @@ namespace PantheonOfPharloom
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
             controller.RegisterEntry(InventoryType.BossRush, item_clone, true);
             controller.RegisterEntry(InventoryType.Bosses, journal_clone, false);
-            ExplorerCore.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
+PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
 
             control.OnActivate = (_) =>
             {
@@ -352,7 +352,7 @@ namespace PantheonOfPharloom
                 if (__instance.gameObject == null) return true;
                 if (__instance.gameObject.name == "Bosses")
                 {
-                    //ExplorerCore.Log(selectable);
+PopLogger.Log(selectable);
                     __instance.gameObject.GetComponent<BossesUIController>().BossItemSelected?.Invoke(selectable);
                 }
                 return true;
@@ -372,7 +372,7 @@ namespace PantheonOfPharloom
             {
                 if (isFirstLevelForPlayer)
                 {
-                    ExplorerCore.Log("called game loaded....");
+PopLogger.Log("called game loaded....");
                     PantheonOfPharloom.Instance.GameLoaded();
                 }
             }
@@ -402,8 +402,8 @@ namespace PantheonOfPharloom
         //     {
         //         if (__instance.sceneName.Value == "Clover_01")
         //         {
-        //             ExplorerCore.Log(new StackTrace().ToString());
-        //             ExplorerCore.Log($"found owner fsm: {__instance.Owner?.gameObject}");
+        // PopLogger.Log(new StackTrace().ToString());
+        // PopLogger.Log($"found owner fsm: {__instance.Owner?.gameObject}");
         //         }
         //         return true;
         //     }
