@@ -222,22 +222,22 @@ namespace PantheonOfPharloom
             // up, down, left, right
             var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
             comp1.displayName = "Pharloom";
-            comp1.description = "Challenge all the bosses found during Act 1.";
+            comp1.description = "Challenge every boss from Act I.";
             comp1.cursorGlow = Colors.Pharloom;
 
             var comp2 = act2_button.AddComponent<InventorySeletableWithName>();
             comp2.displayName = "Citadel";
-            comp2.description = "Challenge all the bosses found during Act 2.";
+            comp2.description = "Challenge every boss from Act II.";
             comp2.cursorGlow = Colors.Citadel;
 
             var comp3 = act3_button.AddComponent<InventorySeletableWithName>();
             comp3.displayName = "Abyss";
-            comp3.description = "Challenge all the bosses found during Act 3.";
+            comp3.description = "Challenge every boss from Act III.";
             comp3.cursorGlow = Colors.Abyss;
 
             var comp4 = act4_button.AddComponent<InventorySeletableWithName>();
             comp4.displayName = "Silk & Song";
-            comp4.description = "Challenge all the bosses and become goated.";
+            comp4.description = "Challenge every boss in Silksong.";
             comp4.cursorGlow = Colors.Final;
 
             // var rel_pos = act_buttons.AddComponent<PositionRelativeTo>();
