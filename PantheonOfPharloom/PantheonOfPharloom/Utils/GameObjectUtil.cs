@@ -16,8 +16,8 @@ namespace PantheonOfPharloom
             List<GameObject> roots = new List<GameObject>();
             for (int i = 0; i < SceneManager.sceneCount; i++)
             {
-PopLogger.Log($"checkjing scene {SceneManager.GetSceneAt(i).name}");
-                var res =  SceneManager.GetSceneAt(i).GetRootGameObjects().FirstOrDefault(x => x.name == name);
+                PopLogger.Log($"checkjing scene {SceneManager.GetSceneAt(i).name}");
+                var res = SceneManager.GetSceneAt(i).GetRootGameObjects().FirstOrDefault(x => x.name == name);
                 if (res != null)
                 {
                     roots.Add(res);
@@ -45,7 +45,7 @@ PopLogger.Log($"checkjing scene {SceneManager.GetSceneAt(i).name}");
 
             if (go.Count == 0)
             {
-PopLogger.Log($"could not found core object.... {split[0]}");
+                PopLogger.Log($"could not found core object.... {split[0]}");
                 return null;
             }
 

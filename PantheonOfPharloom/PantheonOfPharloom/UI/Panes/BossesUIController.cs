@@ -25,7 +25,7 @@ namespace PantheonOfPharloom
         private const string TEXT_PATH = "Main Quest/Group/Text Name";
 
         private Transform _old_target;
-        
+
         private UIState _state = UIState.BossSelection;
 
         private InventoryCursor Cursor;
@@ -65,93 +65,93 @@ namespace PantheonOfPharloom
         }
 
 
-    public static void DumpAllFsms(PlayMakerFSM fsm)
-{
-PopLogger.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
-
-    foreach (var state in fsm.FsmStates)
-    {
-PopLogger.Log($"State: {state.Name}");
-
-        // Dump actions
-        if (state.Actions != null && state.Actions.Length > 0)
+        public static void DumpAllFsms(PlayMakerFSM fsm)
         {
-            for (int i = 0; i < state.Actions.Length; i++)
+            PopLogger.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
+
+            foreach (var state in fsm.FsmStates)
             {
-                var action = state.Actions[i];
-                if (action == null) continue;
+                PopLogger.Log($"State: {state.Name}");
 
-PopLogger.Log($"  Action {i}: {action.GetType().Name}");
-
-                // Dump fields
-                var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                foreach (var f in fields)
+                // Dump actions
+                if (state.Actions != null && state.Actions.Length > 0)
                 {
-                    object value;
-                    try
+                    for (int i = 0; i < state.Actions.Length; i++)
                     {
-                        value = f.GetValue(action);
-                        value = ResolveFsmValue(value);
-                    }
-                    catch
-                    {
-                        value = "<error>";
-                    }
+                        var action = state.Actions[i];
+                        if (action == null) continue;
 
-PopLogger.Log($"    Field: {f.Name} = {value}");
+                        PopLogger.Log($"  Action {i}: {action.GetType().Name}");
+
+                        // Dump fields
+                        var fields = action.GetType().GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                        foreach (var f in fields)
+                        {
+                            object value;
+                            try
+                            {
+                                value = f.GetValue(action);
+                                value = ResolveFsmValue(value);
+                            }
+                            catch
+                            {
+                                value = "<error>";
+                            }
+
+                            PopLogger.Log($"    Field: {f.Name} = {value}");
+                        }
+
+                        // Dump properties
+                        var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                        foreach (var p in props)
+                        {
+                            if (!p.CanRead) continue;
+
+                            object value;
+                            try
+                            {
+                                value = p.GetValue(action);
+                                value = ResolveFsmValue(value);
+                            }
+                            catch
+                            {
+                                value = "<error>";
+                            }
+
+                            PopLogger.Log($"    Property: {p.Name} = {value}");
+                        }
+                    }
                 }
 
-                // Dump properties
-                var props = action.GetType().GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-                foreach (var p in props)
+                // Dump transitions
+                if (state.Transitions != null)
                 {
-                    if (!p.CanRead) continue;
-
-                    object value;
-                    try
+                    foreach (var t in state.Transitions)
                     {
-                        value = p.GetValue(action);
-                        value = ResolveFsmValue(value);
+                        PopLogger.Log($"  Transition -> {t.ToState} on event {t.EventName}");
                     }
-                    catch
-                    {
-                        value = "<error>";
-                    }
-
-PopLogger.Log($"    Property: {p.Name} = {value}");
                 }
             }
         }
 
-        // Dump transitions
-        if (state.Transitions != null)
+        // Helper method to resolve PlayMaker variable wrappers
+        private static object ResolveFsmValue(object value)
         {
-            foreach (var t in state.Transitions)
+            if (value == null)
+                return "null";
+
+            switch (value)
             {
-PopLogger.Log($"  Transition -> {t.ToState} on event {t.EventName}");
+                case HutongGames.PlayMaker.FsmGameObject fsmGo:
+                    return fsmGo.Value != null ? fsmGo.Value.name : "null (FsmGameObject)";
+                case HutongGames.PlayMaker.FsmOwnerDefault fsmOwner:
+                    return fsmOwner.GameObject != null
+                        ? fsmOwner.GameObject.Value != null ? fsmOwner.GameObject.Value.name : "null (Owner GameObject)"
+                        : "null (FsmOwnerDefault)";
+                default:
+                    return value;
             }
         }
-    }
-}
-
-// Helper method to resolve PlayMaker variable wrappers
-private static object ResolveFsmValue(object value)
-{
-    if (value == null)
-        return "null";
-
-    switch (value)
-    {
-        case HutongGames.PlayMaker.FsmGameObject fsmGo:
-            return fsmGo.Value != null ? fsmGo.Value.name : "null (FsmGameObject)";
-        case HutongGames.PlayMaker.FsmOwnerDefault fsmOwner:
-            return fsmOwner.GameObject != null
-                ? fsmOwner.GameObject.Value != null ? fsmOwner.GameObject.Value.name : "null (Owner GameObject)"
-                : "null (FsmOwnerDefault)";
-        default:
-            return value;
-    }
-}
 
         void Update()
         {
@@ -159,7 +159,7 @@ private static object ResolveFsmValue(object value)
             {
                 return;
             }
-            
+
             if (GameManager.instance.inputHandler.inputActions.Dash.WasPressed)
             {
                 switch (_state)
@@ -205,7 +205,7 @@ private static object ResolveFsmValue(object value)
         IEnumerator TransitionToChallenge(BossInfo info, int encounter)
         {
             yield return new WaitForEndOfFrame();
-            BossRushController.SetupNewSequence(new (){info.Encounters[encounter]}, true);
+            BossRushController.SetupNewSequence(new() { info.Encounters[encounter] }, true);
         }
 
 
@@ -285,7 +285,7 @@ private static object ResolveFsmValue(object value)
             _selectButton.SetActive(true);
 
             BossItemSelected += OnBossItemSelected;
-             //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
+            //_challenge_button1 = gameObject.transform.Find("Challenge Buttons/Challenge Button 1").gameObject;
             //_challenge_button2 = gameObject.transform.Find("Challenge Buttons/Challenge Button 2").gameObject;
         }
 
@@ -293,7 +293,7 @@ private static object ResolveFsmValue(object value)
         {
             if (selectable == null) return;
             JournalEntryItem selected_entry = selectable as JournalEntryItem;
-PopLogger.Log($"Selected boss: {selected_entry.name}");
+            PopLogger.Log($"Selected boss: {selected_entry.name}");
 
             SelectedBoss = selected_entry;
             var challenge_button1 = ChallengeButtonList.Buttons[0];

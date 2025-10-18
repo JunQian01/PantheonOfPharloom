@@ -31,11 +31,11 @@ namespace PantheonOfPharloom
         // we will always only have one of these
         public static BossRushController Instance;
 
-        #if DEBUG
+#if DEBUG
         private readonly bool _debug = true;
-        #else
+#else
         private readonly bool _debug = false;
-        #endif
+#endif
 
         public bool AllowUI => !_isActive || _debug;
         public bool IsActive => _isActive;
@@ -110,7 +110,7 @@ namespace PantheonOfPharloom
             PlayerData.instance.tempRespawnScene = "";
             PlayerData.instance.tempRespawnMarker = "";
             _userState.Items.Apply(HeroController.instance);
-PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
+            PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
 
         void OnHornetDeath()
@@ -127,20 +127,20 @@ PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene
         {
             if (encounters.Count == 0)
             {
-PopLogger.LogError("Cannot start boss rush with 0 encounters.");
+                PopLogger.LogError("Cannot start boss rush with 0 encounters.");
                 return;
             }
             if (Instance._isActive)
             {
                 Instance.Reset();
-                
-PopLogger.LogError("Active sequence already exists, thsi should not happen...");
+
+                PopLogger.LogError("Active sequence already exists, thsi should not happen...");
                 //return;
             }
             if (recordState)
             {
-PopLogger.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
-                
+                PopLogger.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
+
                 Instance._userState = new UserState
                 {
                     Scene = PlayerData.instance.respawnScene,
@@ -148,7 +148,7 @@ PopLogger.Log($"recording: {PlayerData.instance.respawnScene}, {PlayerData.insta
                     Items = HeroItemsState.Record(HeroController.instance)
                 };
             }
-PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
+            PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
             Instance._encounters = encounters;
             Instance._isActive = true;
@@ -161,7 +161,7 @@ PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
 
         void BeginBossRushCompletion(float delay, IEnumerator finishCallback)
         {
-PopLogger.Log("Completed boss rush!");
+            PopLogger.Log("Completed boss rush!");
             if (_userState is not null)
             {
                 RestoreUserState();
@@ -184,7 +184,7 @@ PopLogger.Log("Completed boss rush!");
             }
             _encounterIndex++;
 
-PopLogger.Log("calling NextBoss.");
+            PopLogger.Log("calling NextBoss.");
             if (_encounterIndex == _encounters.Count)
             {
                 IEnumerator SceneAfterFinish()
@@ -194,9 +194,9 @@ PopLogger.Log("calling NextBoss.");
                     yield return null;
                     //yield return new WaitForSeconds(1f);
                     //Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
-PopLogger.Log("created fireworks");
+                    PopLogger.Log("created fireworks");
                 }
-PopLogger.Log("end reached");
+                PopLogger.Log("end reached");
                 BeginBossRushCompletion(_encounters[_encounterIndex - 1].TransitionDelay, SceneAfterFinish());
                 return;
             }
@@ -204,7 +204,7 @@ PopLogger.Log("end reached");
             // Before encounter
             encounter.BeforeEnter?.Invoke();
 
-PopLogger.Log($"Starting next boss scene: {encounter.SceneInfo}");
+            PopLogger.Log($"Starting next boss scene: {encounter.SceneInfo}");
             StartTransitionWithCallback(encounter.SceneInfo, _encounterIndex == 0 ? 0.0f : _encounters[_encounterIndex - 1].TransitionDelay, OnNewEncounterLoad);
         }
 
@@ -224,7 +224,7 @@ PopLogger.Log($"Starting next boss scene: {encounter.SceneInfo}");
 
         void OnNewEncounterLoad()
         {
-PopLogger.Log("Encounter loaded...");
+            PopLogger.Log("Encounter loaded...");
             if (_encounterIndex > 0)
             {
                 _encounters[_encounterIndex - 1].AfterExit?.Invoke();
@@ -242,7 +242,7 @@ PopLogger.Log("Encounter loaded...");
                 bench_notif.nextGate = NextEncounter.SceneInfo.EntryGateName;
                 notification.OnEncounterCompleted += () =>
                 {
-PopLogger.Log("Transitioning from bench....");
+                    PopLogger.Log("Transitioning from bench....");
                     TransitionFromBench();
                 };
             }
@@ -260,7 +260,7 @@ PopLogger.Log("Transitioning from bench....");
                         yield return new WaitUntil(() => !point.isTransitionWaiting);
                         point.activated = false;
                         point.collider.isTrigger = false;
-PopLogger.Log($"patched transition: {point}");
+                        PopLogger.Log($"patched transition: {point}");
                     }
                 }
 
@@ -270,12 +270,12 @@ PopLogger.Log($"patched transition: {point}");
                 notification.OnEncounterCompleted += () =>
                 {
 
-PopLogger.Log("calling current encounte exit....");
+                    PopLogger.Log("calling current encounte exit....");
                     NextBoss();
                 };
             }
         }
-        
+
         void StartTransitionWithCallback(GameManager.SceneLoadInfo info, float delay = 0.0f, Action callback = null, bool doTransition = true)
         {
             void Wrapper()

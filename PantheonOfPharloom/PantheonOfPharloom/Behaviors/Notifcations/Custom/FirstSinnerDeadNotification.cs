@@ -11,14 +11,14 @@ namespace PantheonOfPharloom
             var weaver_fsm = GameObjectUtil.FindGameObjectFromScene("Boss Scene/Shrine First Weaver NPC")?.LocateMyFSM("Inspection");
             if (weaver_fsm is null)
             {
-PopLogger.LogError("could not finnd first sinner npc");
+                PopLogger.LogError("could not finnd first sinner npc");
                 return;
             }
 
             var state = weaver_fsm.GetState("To First Sinner Memory");
             state.Actions = [];
             state.InsertMethod(0, BossDead);
-PopLogger.Log("patched weaver fsm");
+            PopLogger.Log("patched weaver fsm");
         }
     }
 }

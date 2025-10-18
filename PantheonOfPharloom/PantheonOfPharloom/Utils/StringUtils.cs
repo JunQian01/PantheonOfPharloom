@@ -36,7 +36,7 @@ namespace PantheonOfPharloom
             return string.Join('/', splitPaths[0], 0, i);
         }
 
-        
+
         public static IEnumerable<T> GetComponenFromPaths<T>(this IEnumerable<string> paths)
         {
             return paths.Select(x => GameObjectUtil.FindGameObjectFromScene(x).GetComponent<T>());

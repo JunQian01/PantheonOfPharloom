@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace PantheonOfPharloom
 {
-     public class BossZeroHPNotification : BossEncounterCompleteNotification
+    public class BossZeroHPNotification : BossEncounterCompleteNotification
     {
         private HealthManager[] _bosses;
 
@@ -30,13 +30,13 @@ namespace PantheonOfPharloom
                     allDead = false;
                     break;
                 }
-                
+
             }
 
             if (allDead)
             {
                 _triggerd = true;
-PopLogger.Log("Bosses reached zero hp....");
+                PopLogger.Log("Bosses reached zero hp....");
                 BossDead();
             }
         }

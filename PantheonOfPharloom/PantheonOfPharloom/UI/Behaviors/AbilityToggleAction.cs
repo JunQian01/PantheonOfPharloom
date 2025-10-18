@@ -13,7 +13,7 @@ namespace PantheonOfPharloom
         {
             var enabled = !PlayerData.instance.GetBool(abilityBoolName);
             PlayerData.instance.SetBool(abilityBoolName, enabled);
-PopLogger.Log($"toggled {abilityBoolName} from {enabled} to {!enabled}");
+            PopLogger.Log($"toggled {abilityBoolName} from {enabled} to {!enabled}");
 
             float duration = 0.1f;
             Vector3 originalPos = transform.localPosition;
@@ -24,7 +24,7 @@ PopLogger.Log($"toggled {abilityBoolName} from {enabled} to {!enabled}");
             ));
             yield return new WaitForSecondsRealtime(duration);
             _sprite.color = enabled ? new Color(1.0f, 1.0f, 1.0f) : new Color(0.5f, 0.5f, 0.5f, 1.0f);
-PopLogger.Log("returning hjere");
+            PopLogger.Log("returning hjere");
         }
 
         private void ResetShakePosition(Vector3 originalPos)

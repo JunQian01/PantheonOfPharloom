@@ -8,7 +8,7 @@ namespace PantheonOfPharloom
 {
     public class BossDeathNotification : BossEncounterCompleteNotification
     {
-        
+
         private int _bossesLeft;
 
         void Start()
@@ -20,13 +20,13 @@ namespace PantheonOfPharloom
                 hm.OnDeath += () =>
                 {
                     _bossesLeft--;
-PopLogger.Log($"Boss death event received....");
+                    PopLogger.Log($"Boss death event received....");
                     if (_bossesLeft == 0)
                     {
                         BossDead();
                     }
                 };
-PopLogger.Log($"Added received death hook for {hm}");
+                PopLogger.Log($"Added received death hook for {hm}");
             }
         }
 

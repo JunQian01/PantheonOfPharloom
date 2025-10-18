@@ -11,11 +11,11 @@ namespace PantheonOfPharloom
             var dancer_control = GameObjectUtil.FindGameObjectFromScene("Dancer Control")?.LocateMyFSM("Control");
             if (dancer_control is null)
             {
-PopLogger.LogError("Could not find last judge corpse fsm");
+                PopLogger.LogError("Could not find last judge corpse fsm");
                 return;
             }
             dancer_control.GetState("End").InsertMethod(0, BossDead);
-PopLogger.Log("patched cogwork dancers");
+            PopLogger.Log("patched cogwork dancers");
         }
     }
 }

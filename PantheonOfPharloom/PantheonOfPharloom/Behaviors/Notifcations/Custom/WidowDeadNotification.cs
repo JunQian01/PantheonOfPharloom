@@ -11,7 +11,7 @@ namespace PantheonOfPharloom
             var widow_fsm = GameObject.Find("Boss Scene/Spinner Boss")?.LocateMyFSM("Control");
             if (widow_fsm is null)
             {
-PopLogger.LogError("could not finnd window");
+                PopLogger.LogError("could not finnd window");
                 return;
             }
 
@@ -23,7 +23,7 @@ PopLogger.LogError("could not finnd window");
             dead_state.InsertMethod(0, BossDead);
             fade_state.Transitions = [];
             fade_state.AddTransition("FINISHED", "Custom Boss Dead");
-PopLogger.Log("patched fssm");
+            PopLogger.Log("patched fssm");
         }
     }
 }

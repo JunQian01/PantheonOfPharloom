@@ -1,7 +1,7 @@
 using System.Numerics;
 using UnityEngine;
 
-namespace  PantheonOfPharloom
+namespace PantheonOfPharloom
 {
     public class InventorySeletableWithName : InventoryItemSelectableDirectional
     {

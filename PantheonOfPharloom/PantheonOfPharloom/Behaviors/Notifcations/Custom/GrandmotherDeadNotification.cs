@@ -21,7 +21,7 @@ namespace PantheonOfPharloom
             var cursed_death = GameObject.Find("Boss Scene/Death Sequence Cursed")?.LocateMyFSM("Contorl");
             if (normal_death is null || cursed_death is null)
             {
-PopLogger.LogError("could not find a eath sequence control");
+                PopLogger.LogError("could not find a eath sequence control");
                 return;
             }
             normal_death.CreateState("Custom Boss Dead").InsertMethod(0, BossDead);
@@ -33,7 +33,7 @@ PopLogger.LogError("could not find a eath sequence control");
             // PatchCinematics(normal_death, "To End Cinematic B");
             // PatchCinematics(normal_death, "To End Cinematic C");
             // PatchCinematics(cursed_death, "To Ending D");
-PopLogger.Log("patched grandmother silk 3");
+            PopLogger.Log("patched grandmother silk 3");
         }
     }
 }

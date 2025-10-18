@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 
-namespace  PantheonOfPharloom
+namespace PantheonOfPharloom
 {
     public class BossEncounterCompleteNotification : MonoBehaviour, IEncounterCompletedNotification
     {
@@ -16,7 +16,7 @@ namespace  PantheonOfPharloom
             var manual_hm = GameObject.FindObjectsByType<HealthManager>(FindObjectsSortMode.None).OrderByDescending(x => x.hp).GroupBy(x => x.hp).FirstOrDefault();
             if (manual_hm == null)
             {
-PopLogger.LogError("Could not automatically find boss, set the boss path.");
+                PopLogger.LogError("Could not automatically find boss, set the boss path.");
                 return null;
             }
             return manual_hm;
@@ -25,7 +25,7 @@ PopLogger.LogError("Could not automatically find boss, set the boss path.");
         {
             if (bossPaths.Length == 0)
             {
-PopLogger.Log("Boss paths were empty, trying to find automatically...");
+                PopLogger.Log("Boss paths were empty, trying to find automatically...");
                 return FindBossesAutomatic();
             }
             return bossPaths.GetComponenFromPaths<HealthManager>();
@@ -33,7 +33,7 @@ PopLogger.Log("Boss paths were empty, trying to find automatically...");
 
         protected void BossDead()
         {
-PopLogger.Log("called BossDead()");
+            PopLogger.Log("called BossDead()");
             OnEncounterCompleted?.Invoke();
         }
     }

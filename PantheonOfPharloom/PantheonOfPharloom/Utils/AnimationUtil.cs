@@ -13,7 +13,7 @@ namespace PantheonOfPharloom
             yield return null;
 
             offsetPos *= toRight ? -1f : 1f;
-            
+
             iTween.MoveTo(old, iTween.Hash("position", new Vector3(offsetPos, 0f, 0f), "time", time, "islocal", true, "easetype", iTween.EaseType.easeOutSine, "ignoretimescale", true));
 
             current.transform.localPosition = new Vector3(-offsetPos, 0f, 0f);
@@ -21,7 +21,7 @@ namespace PantheonOfPharloom
 
             yield return new WaitForSecondsRealtime(time);
             old.transform.localPosition = center_pos.Value;
-PopLogger.Log("tween done");
+            PopLogger.Log("tween done");
         }
     }
 }

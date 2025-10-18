@@ -6,7 +6,7 @@ using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
 
-namespace  PantheonOfPharloom
+namespace PantheonOfPharloom
 {
     public struct Encounter
     {
@@ -20,7 +20,7 @@ namespace  PantheonOfPharloom
 
         public Action AfterEnter { get; init; }
         public Action OnExit { get; init; }
-        
+
         public Action AfterExit { get; init; }
 
         public bool IsSafe { get; init; }
@@ -576,7 +576,7 @@ EntryGateName = "right1"
                             EntryGateName = "left1"
                         },
                         BeforeEnter = () => { PlayerData.instance.blackThreadWorld = true;
-                            PlayerData.instance.encounteredTormentedTrobbio = true; 
+                            PlayerData.instance.encounteredTormentedTrobbio = true;
                         },
                         AfterEnter = () =>
                         {
@@ -929,7 +929,7 @@ PopLogger.Log("did grandmother changes");
             "Lost Lace"
         };
 
-        private static readonly string[] _silksongBosses = _pharloomBosses.Concat(new [] { "Bench" }).Concat(_citadelBosses).Concat(new [] {"Bench"}).Concat(_abyssBosses).ToArray();
+        private static readonly string[] _silksongBosses = _pharloomBosses.Concat(new[] { "Bench" }).Concat(_citadelBosses).Concat(new[] { "Bench" }).Concat(_abyssBosses).ToArray();
 
         public static Encounter[] PharloomEncounters => _pharloomBosses.Select(x => EncounterByName[x]).ToArray();
         public static Encounter[] CitadelEncounters => _citadelBosses.Select(x => EncounterByName[x]).ToArray();

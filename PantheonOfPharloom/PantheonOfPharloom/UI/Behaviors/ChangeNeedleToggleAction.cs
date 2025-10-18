@@ -50,14 +50,14 @@ namespace PantheonOfPharloom
 
         void Awake()
         {
-            #if DEBUG
-                InfiniteNailDamage();
-            #endif
+#if DEBUG
+            InfiniteNailDamage();
+#endif
             if (inventoryItemNail == null)
             {
-PopLogger.Log("trying to find nail");
+                PopLogger.Log("trying to find nail");
                 inventoryItemNail = gameObject.GetComponent<InventoryItemNail>();
-PopLogger.Log($"{inventoryItemNail} to find nail");
+                PopLogger.Log($"{inventoryItemNail} to find nail");
             }
             if (manager == null)
             {

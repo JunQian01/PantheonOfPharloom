@@ -46,7 +46,7 @@ namespace PantheonOfPharloom
             var clone = GameObject.Instantiate(original);
             DontDestroyOnLoad(clone);
             clone.SetActive(false);
-PopLogger.Log($"Created new game object: {clone}");
+            PopLogger.Log($"Created new game object: {clone}");
             return clone;
         }
 
@@ -96,7 +96,7 @@ PopLogger.Log($"Created new game object: {clone}");
             GameLoaded += () =>
             {
                 if (_initializingMenu) return;
-PopLogger.Log("trying to initialize menu....");
+                PopLogger.Log("trying to initialize menu....");
                 if (BossRushController.Instance is null)
                 {
                     GameManager.instance.gameObject.AddComponent<BossRushController>();
@@ -123,16 +123,16 @@ PopLogger.Log("trying to initialize menu....");
         public static void PatchInventoryProxy(InventoryUIController controller, PlayMakerFSM fsm)
         {
             var lstate = fsm.GetState("Move Pane L");
-PopLogger.Log(lstate.Actions.Length);
+            PopLogger.Log(lstate.Actions.Length);
             lstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Left));
-PopLogger.Log(lstate.Actions.Length);
+            PopLogger.Log(lstate.Actions.Length);
 
 
             var rstate = fsm.GetState("Move Pane R");
-PopLogger.Log(rstate.Actions.Length);
+            PopLogger.Log(rstate.Actions.Length);
             rstate.InsertAction(0, new InventoryToggleAction(controller, InventoryToggleAction.MoveDirection.Right));
-PopLogger.Log(rstate.Actions.Length);
-PopLogger.Log("Patched Inventory Proxy");
+            PopLogger.Log(rstate.Actions.Length);
+            PopLogger.Log("Patched Inventory Proxy");
         }
 
         GameObject CreateButtonFromQuest(GameObject quest_template, string name, string topText, string bottomText, Transform parent, Color? color = null, string overrideQuestName = null)
@@ -197,7 +197,7 @@ PopLogger.Log("Patched Inventory Proxy");
 
 
             challege_buttons.GetComponent<ChildArranger>().ArrangeChildrenVertical();
-PopLogger.Log("GOT EHRE>....");
+            PopLogger.Log("GOT EHRE>....");
 
 
 
@@ -245,19 +245,19 @@ PopLogger.Log("GOT EHRE>....");
             // rel_pos.offset = new Vector3(20f, 0f, 0f);
 
             // up, down, left, right
-            comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_pieces, null};
-            comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_pieces, null};
-            comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp4, spool_group, null};
-            comp4.Selectables = new InventoryItemSelectable[4] { comp3, null, spool_group, null};
+            comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_pieces, null };
+            comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_pieces, null };
+            comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp4, spool_group, null };
+            comp4.Selectables = new InventoryItemSelectable[4] { comp3, null, spool_group, null };
 
             var empty_list = new InventoryItemSelectableDirectional.SelectableList()
             {
                 Selectables = new List<InventoryItemSelectable>()
             };
-            comp1.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
-            comp2.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
-            comp3.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
-            comp4.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] {empty_list, empty_list, empty_list, empty_list};
+            comp1.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
+            comp2.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
+            comp3.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
+            comp4.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
 
             spool_group.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;
             spool_pieces.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;
@@ -296,7 +296,7 @@ PopLogger.Log("GOT EHRE>....");
             controller.ScreenPlane = border_clone.transform.Find("Inventory ScreenPlane").gameObject;
             controller.RegisterEntry(InventoryType.BossRush, item_clone, true);
             controller.RegisterEntry(InventoryType.Bosses, journal_clone, false);
-PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
+            PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {controller.ScreenPlane}, {challege_buttons}");
 
             control.OnActivate = (_) =>
             {
@@ -310,7 +310,7 @@ PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {con
             _initializingMenu = false;
         }
 
-        
+
         [HarmonyPatch(typeof(JournalItemManager), "GetItems")]
         internal static class Patch_GetItems
         {
@@ -329,7 +329,7 @@ PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {con
         [HarmonyPatch(typeof(InventoryItemCollectableManager), "GetItems")]
         internal static class PatchInventory_GetItems
         {
-            
+
             [HarmonyPrefix]
             private static bool Prefix(InventoryItemCollectableManager __instance, ref List<CollectableItem> __result)
             {
@@ -352,7 +352,7 @@ PopLogger.Log($"done new {inv}, {journal}, {journal_clone}, {border_clone}, {con
                 if (__instance.gameObject == null) return true;
                 if (__instance.gameObject.name == "Bosses")
                 {
-PopLogger.Log(selectable);
+                    PopLogger.Log(selectable);
                     __instance.gameObject.GetComponent<BossesUIController>().BossItemSelected?.Invoke(selectable);
                 }
                 return true;
@@ -372,7 +372,7 @@ PopLogger.Log(selectable);
             {
                 if (isFirstLevelForPlayer)
                 {
-PopLogger.Log("called game loaded....");
+                    PopLogger.Log("called game loaded....");
                     PantheonOfPharloom.Instance.GameLoaded();
                 }
             }

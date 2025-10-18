@@ -13,7 +13,7 @@ namespace PantheonOfPharloom
             var crash = sequence_control.GetState("Crash");
             crash.Transitions = [];
             crash.AddTransition("FINISHED", "Custom Boss Dead");
-PopLogger.Log("patched lost lace");
+            PopLogger.Log("patched lost lace");
         }
     }
 }
