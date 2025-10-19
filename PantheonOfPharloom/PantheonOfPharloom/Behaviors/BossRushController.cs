@@ -173,7 +173,6 @@ namespace PantheonOfPharloom
             {
                 RestoreUserState();
             }
-            GameManager.instance.RespawningHero = true;
             GameManager.instance.GetRespawnInfo(out var scene, out var marker);
             StartTransitionWithCoroutine(new GameManager.SceneLoadInfo
             {
@@ -181,7 +180,10 @@ namespace PantheonOfPharloom
                 EntryGateName = marker,
                 PreventCameraFadeOut = true,
                 AlwaysUnloadUnusedAssets = true,
-            }, delay, finishCallback);
+            }, delay, finishCallback, () =>
+            {
+                GameManager.instance.RespawningHero = true;
+            });
         }
         void NextBoss()
         {
@@ -299,7 +301,7 @@ namespace PantheonOfPharloom
             }
             GameManager.instance.OnFinishedSceneTransition += Wrapper;
         }
-        void StartTransitionWithCoroutine(GameManager.SceneLoadInfo info, float delay = 0.0f, IEnumerator callback = null)
+        void StartTransitionWithCoroutine(GameManager.SceneLoadInfo info, float delay = 0.0f, IEnumerator callback = null, Action beforeTransition = null)
         {
             void Wrapper()
             {
@@ -313,13 +315,14 @@ namespace PantheonOfPharloom
             StartCoroutine(DoTransition(info, delay));
             GameManager.instance.OnFinishedSceneTransition += Wrapper;
         }
-        IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f)
+        IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f, Action beforeTransition = null)
         {
             yield return new WaitForSeconds(delay);
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
             yield return new WaitForSeconds(1.5f);
             yield return new WaitUntil(() => !GameManager.instance.IsInSceneTransition && !GameManager.instance.IsLoadingSceneTransition);
             HeroController.instance.acceptingInput = false;
+            beforeTransition?.Invoke();
             GameManager.instance.BeginSceneTransition(info);
         }
 
