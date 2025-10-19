@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using GlobalEnums;
+using InControl;
 using UnityEngine;
 
 namespace PantheonOfPharloom
@@ -12,6 +14,14 @@ namespace PantheonOfPharloom
         public Action<GameObject> OnDeactivate { get; set; }
 
 
+        private PlayerAction _action;
+        void Start()
+        {
+            var actions = GameManager.instance.inputHandler.inputActions;
+            _action = actions.CreatePlayerAction("Bosses");
+            _action.AddDefaultBinding(Key.B);
+        }
+
         private bool _activated = false;
         void Update()
         {
@@ -20,7 +30,7 @@ namespace PantheonOfPharloom
                 return;
             }
             if (PlayerData.instance.disableInventory || GameManager.instance.isPaused) return;
-            if (Input.GetKeyDown(KeyCode.B))
+            if (GameManager.instance.inputHandler.inputActions.GetPlayerActionByName("Bosses").WasPressed)
             {
                 if (!Target.activeInHierarchy)
                 {
