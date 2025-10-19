@@ -23,13 +23,14 @@ namespace PantheonOfPharloom
         }
 
         private bool _activated = false;
+
         void Update()
         {
             if (PlayerData.instance.isInventoryOpen && !_activated)
             {
                 return;
             }
-            if (PlayerData.instance.disableInventory || GameManager.instance.isPaused) return;
+            if (PlayerData.instance.disableInventory || GameManager.instance.isPaused || !GameManager.instance.hasFinishedEnteringScene) return;
             if (GameManager.instance.inputHandler.inputActions.GetPlayerActionByName("Bosses").WasPressed)
             {
                 if (!Target.activeInHierarchy)
