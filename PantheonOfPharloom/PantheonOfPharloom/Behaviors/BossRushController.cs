@@ -331,6 +331,8 @@ namespace PantheonOfPharloom
                     foreach (var point in TransitionPoint.TransitionPoints)
                     {
                         if (point is null) continue;
+                        // To prevent lace's weird platform from being activated
+                        if (point.name.Contains("door")) continue;
                         point.activated = false;
                         if (point.collider is not null)
                         {
