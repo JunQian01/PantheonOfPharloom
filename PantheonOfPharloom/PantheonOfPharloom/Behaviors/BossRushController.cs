@@ -315,6 +315,11 @@ namespace PantheonOfPharloom
             else
             {
                 //UIManager.instance.BlankScreen(true);
+                /*
+                    TODO: This can be changed to just creating a object with TransitionPoint and then changing to
+                    using OnBeforeFinishedTransition hook then specify the custom entry point name.
+                    OnBeforeFinishedTransition gets called before EnterHero which is where the transition gate is found.
+                */
                 if (CurrentEncounter.CustomSpawnPoint.HasValue)
                 {
                     HeroController.instance.transform.SetPosition2D(CurrentEncounter.CustomSpawnPoint.Value);
