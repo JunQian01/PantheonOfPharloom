@@ -1,9 +1,11 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
 using UnityEngine;
+using UnityExplorer;
 
 
 namespace PantheonOfPharloom
@@ -679,13 +681,22 @@ EntryGateName = "right1"
                         BeforeEnter = () =>
                         {
                             GameManager.instance.playerData.QuestCompletionData.SetData("Pinstress Battle", QuestCompletionData.Accepted);
+                            CacheUtils.CachePlayerDataBools(nameof(PlayerData.instance.blackThreadWorld));
                             GameManager.instance.playerData.blackThreadWorld = true;
+                        },
+                        AfterEnter = () =>
+                        {
+                            var npc_fsm = GameObjectUtil.FindGameObjectFromScene("Pinstress Control/Pinstress Scene/Pinstress Boss/NPC")?.LocateMyFSM("NPC Control");
+                            var wake_3 = npc_fsm.GetState("Wake 3");
+                            wake_3.Transitions = [];
+                            wake_3.AddTransition("FINISHED", "Battle Start");
                         },
                         OnExit = () =>
                         {
-                            GameManager.instance.playerData.blackThreadWorld = false;
+                            CacheUtils.Restore();
                         },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        TransitionDelay = 2f
                     }
                 }
             },
@@ -856,6 +867,125 @@ PopLogger.Log("did grandmother changes");
                     }
                 }
             },
+
+        new BossInfo
+        {
+            Name = "Shakra",
+            JournalRecordName = "Shakra",
+            Encounters = new List<Encounter>
+            {
+                new Encounter
+                {
+                    Name = "Shakra",
+                    SceneInfo = new GameManager.SceneLoadInfo
+                    {
+                        SceneName = "Greymoor_08",
+                        EntryGateName = "left2"
+                    },
+                    BeforeEnter = () =>
+                    {
+                        PlayerData.instance.mapperMentorConvo = true;
+                        PlayerData.instance.mapperSparIntro = true;
+                    },
+                    AfterEnter =  () =>
+                    {
+                        EventRegister.SendEvent("MAPPER CALL");
+                        var fsm = GameObjectUtil.FindGameObjectFromScene("Mapper Spar NPC")?.LocateMyFSM("Dialogue");
+                        if (fsm is null)
+                        {
+                            PopLogger.Log("start was null");
+                            return;
+                        }
+                        IEnumerator WaitForState()
+                        {
+                            PopLogger.Log("waiting for state....");
+                            yield return new WaitUntil(() => fsm.ActiveStateName == "Idle");
+                            yield return new WaitForEndOfFrame();
+                            fsm.SetState("Start Battle");
+                        }
+                        GameManager.instance.StartCoroutine(WaitForState());
+                    },
+                    SpecialDeath = true,
+                    TransitionDelay = 0.0f
+                }
+            }
+        },
+        new BossInfo
+        {
+            Name = "Zap Core Enemy",
+            JournalRecordName = "Zap Core Enemy",
+            Encounters = new List<Encounter>
+            {
+                new Encounter
+                {
+                    Name = "Voltvyrm",
+                    SceneInfo = new GameManager.SceneLoadInfo
+                    {
+                        SceneName = "Coral_29",
+                        EntryGateName = "left1"
+                    },
+                    SpecialDeath = true
+                }
+            }
+        },
+        new BossInfo
+        {
+            Name = "Garmond",
+            JournalRecordName = "Garmond",
+            Encounters = new List<Encounter>
+            {
+                new Encounter
+                {
+                    Name = "Garmond and Zaza",
+                    SceneInfo =  new GameManager.SceneLoadInfo
+                    {
+                        SceneName = "Library_09",
+                        EntryGateName = "left1",
+                    },
+                    AfterEnter = () =>
+                    {
+                        IEnumerator Wait()
+                        {
+                            var go = GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Scene Control/Garmond Scene/Garmond Fighter/Citadel Library NPC");
+                            if (go is null)
+                            {
+                                PopLogger.Log("garmond go was null");
+                                yield break;
+                            }
+                            yield return new WaitUntil(() => go.activeSelf);
+                            go.LocateMyFSM("Dialogue").SetState("Battle Start");
+                            ExplorerCore.Log("set fsm to start battle");
+                        }
+                        GameManager.instance.StartCoroutine(Wait());
+                    },
+                    BeforeEnter = () =>
+                    {
+                        GameManager.instance.playerData.garmondInLibrary = true;
+                    },
+                    SpecialDeath = true,
+                    TransitionDelay = 2.0f
+                },
+                new Encounter
+                {
+                    Name = "Lost Garmond",
+                    SceneInfo = new GameManager.SceneLoadInfo
+                    {
+                        SceneName = "Coral_33",
+                        EntryGateName = "right1"
+                    },
+                    BeforeEnter = () =>
+                    {
+                        CacheUtils.CachePlayerDataBools(nameof(PlayerData.instance.blackThreadWorld));
+                        PlayerData.instance.blackThreadWorld = true;
+                    },
+                    OnExit = () =>
+                    {
+                        CacheUtils.Restore();
+                    },
+                    CustomSpawnPoint = new Vector2(41f, 62f)
+                }
+            }
+        },
             new BossInfo //todo refacor this out of here
             {
                 Name = "Bench",
@@ -958,6 +1088,7 @@ PopLogger.Log("did grandmother changes");
                 //"Mossbone Mother" => true,
                 "Lace" => true,
                 "Coral Conch Driller Giant" => true,
+                "Garmond" => true,
                 _ => false
             };
         }
@@ -973,6 +1104,7 @@ PopLogger.Log("did grandmother changes");
             {
                 "Lace" => (PlayerData.instance.defeatedLace1, PlayerData.instance.defeatedLaceTower),
                 "Coral Conch Driller Giant" => (PlayerData.instance.defeatedCoralDrillerSolo, PlayerData.instance.defeatedCoralDrillers),
+                "Garmond" => (true, PlayerData.instance.garmondBlackThreadDefeated),
                 _ => (false, false)
             };
         }

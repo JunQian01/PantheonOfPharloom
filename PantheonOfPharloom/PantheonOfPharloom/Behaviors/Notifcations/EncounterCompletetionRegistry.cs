@@ -21,7 +21,8 @@ namespace PantheonOfPharloom
             {"Bell Eater", typeof(BelleaterDeadNotification)},
             {"Clover Dancer", typeof(CloverDancersDeadNotification)},
             {"Lost Lace", typeof(LostLaceDeadNotification)},
-            {"Bench", typeof(BenchTransitionNotification)}
+            {"Bench", typeof(BenchTransitionNotification)},
+            {"Shakra", typeof(ShakraDeadNotification)}
         };
         public static IEncounterCompletedNotification AddEncounterCompletion(GameObject root, Encounter encounter)
         {

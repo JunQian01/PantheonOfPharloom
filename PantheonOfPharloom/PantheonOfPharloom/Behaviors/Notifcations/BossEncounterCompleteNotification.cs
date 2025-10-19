@@ -19,6 +19,7 @@ namespace PantheonOfPharloom
                 PopLogger.LogError("Could not automatically find boss, set the boss path.");
                 return null;
             }
+            PopLogger.Log($"Found boss automatically: {string.Join(",", manual_hm.Select(x => x.name))}");
             return manual_hm;
         }
         public static IEnumerable<HealthManager> GetHealthManagers(string[] bossPaths)

@@ -295,6 +295,10 @@ namespace PantheonOfPharloom
             JournalEntryItem selected_entry = selectable as JournalEntryItem;
             PopLogger.Log($"Selected boss: {selected_entry.name}");
 
+#if DEBUG
+            selected_entry.Record.isAlwaysUnlocked = true;
+#endif
+
             SelectedBoss = selected_entry;
             var challenge_button1 = ChallengeButtonList.Buttons[0];
             var challenge_button2 = ChallengeButtonList.Buttons[1];

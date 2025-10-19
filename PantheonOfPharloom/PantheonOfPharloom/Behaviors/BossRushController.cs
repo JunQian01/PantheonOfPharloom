@@ -135,8 +135,9 @@ namespace PantheonOfPharloom
         static void PatchPlayerData()
         {
             _playerDataBools = new Dictionary<string, bool>();
-            var bool_names = typeof(PlayerData).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Select(x => x.Name).Where(x => !_excludeList.Contains(x));
+            var bool_names = typeof(PlayerData).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Select(x => x.Name).Where(x => !_excludeList.Contains(x)).ToArray();
 
+            CacheUtils.CachePlayerDataBools(bool_names);
             foreach (var name in bool_names)
             {
                 _playerDataBools[name] = PlayerData.instance.GetBool(name);
@@ -147,10 +148,7 @@ namespace PantheonOfPharloom
         static void RestorePlayerData()
         {
             if (PlayerData.instance is null) return;
-            foreach (var (k, v) in _playerDataBools)
-            {
-                PlayerData.instance.SetBool(k, v);
-            }
+            CacheUtils.Restore();
         }
         void RestoreUserState()
         {
@@ -211,6 +209,7 @@ namespace PantheonOfPharloom
             PatchPlayerData();
             FadeSceneInHook.Init();
             FadeSceneInHook.SetEnabled(true);
+
             if (transition)
             {
                 Instance.NextBoss();

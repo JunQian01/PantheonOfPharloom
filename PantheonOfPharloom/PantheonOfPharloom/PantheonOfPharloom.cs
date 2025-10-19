@@ -319,7 +319,7 @@ namespace PantheonOfPharloom
             {
                 if (__instance.gameObject.name == "Bosses")
                 {
-                    __result = EnemyJournalManager.GetRequiredEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)).ToList();
+                    __result = EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)).ToList();
                     return false;
                 }
                 return true;
