@@ -376,7 +376,7 @@ namespace PantheonOfPharloom
                 }
                 HeroController.instance.acceptingInput = true;
             }
-            StartCoroutine(DoTransition(info, delay));
+            StartCoroutine(DoTransition(info, delay, beforeTransition));
             GameManager.instance.OnFinishedEnteringScene += Wrapper;
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f, Action beforeTransition = null)
