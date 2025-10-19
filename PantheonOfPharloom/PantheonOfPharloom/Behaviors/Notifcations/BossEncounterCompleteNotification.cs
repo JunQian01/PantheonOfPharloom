@@ -11,7 +11,7 @@ namespace PantheonOfPharloom
         public string[] bossPaths;
         public event Action OnEncounterCompleted;
 
-        IEnumerable<HealthManager> FindBossesAutomatic()
+        static IEnumerable<HealthManager> FindBossesAutomatic()
         {
             var manual_hm = GameObject.FindObjectsByType<HealthManager>(FindObjectsSortMode.None).OrderByDescending(x => x.hp).GroupBy(x => x.hp).FirstOrDefault();
             if (manual_hm == null)
@@ -21,7 +21,7 @@ namespace PantheonOfPharloom
             }
             return manual_hm;
         }
-        public IEnumerable<HealthManager> GetHealthManagers()
+        public static IEnumerable<HealthManager> GetHealthManagers(string[] bossPaths)
         {
             if (bossPaths.Length == 0)
             {

@@ -30,6 +30,8 @@ namespace PantheonOfPharloom
         public bool SpecialDeath { get; init; } = false;
 
         public float TransitionDelay { get; init; } = 5.0f;
+
+        public Vector2? CustomSpawnPoint { get; init; }
     }
 
     public struct BossInfo
@@ -116,6 +118,7 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedBoneFlyerGiant = true;
                         },
                         BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
+                        CustomSpawnPoint = new Vector2(63f, 34.6f)
                     }
                 }
             },
@@ -143,6 +146,7 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedBellBeast = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Bone Beast" },
+                        CustomSpawnPoint = new Vector2(83f, 4f)
                     }
                 }
             },
@@ -163,7 +167,7 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new string[] { "Boss Scene/Dock Guard Slasher", "Boss Scene/Dock Guard Thrower"},
-                        SpecialDeath = true
+                        SpecialDeath = true, CustomSpawnPoint = new Vector2(40f, 8f)
                     }
                 }
             },
@@ -263,7 +267,7 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(67f, 12f)
                     }
                 }
             },
@@ -324,7 +328,7 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        SpecialDeath = true
+                        SpecialDeath = true, CustomSpawnPoint = new Vector2(55f, 12f)
                     }
                 }
             },
@@ -381,7 +385,7 @@ namespace PantheonOfPharloom
                             EntryGateName = "door_wakeInMemory"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { }, CustomSpawnPoint = new Vector2(18f, 110f)
                     }
                 }
             },
@@ -414,7 +418,7 @@ namespace PantheonOfPharloom
                          },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Last Judge" },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(25f, 25f)
                     }
                 }
             },
@@ -433,7 +437,7 @@ namespace PantheonOfPharloom
                             EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },  CustomSpawnPoint = new Vector2(20f, 34f)
                     },
                     new Encounter
                     {
@@ -444,7 +448,7 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(60f, 15f)
                     }
                 }
             },
@@ -501,7 +505,7 @@ EntryGateName = "right1"
                             SceneName = "Hang_17b", EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { }, CustomSpawnPoint = new Vector2(32f, 5f)
                     }
                 }
             },
@@ -584,6 +588,7 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Grand Stage Scene/Boss Scene TormentedTrobbio/Tormented Trobbio" },
+                        CustomSpawnPoint = new Vector2(64f, 15f)
                     }
                 }
             },
@@ -598,7 +603,7 @@ EntryGateName = "right1"
                         Name = "Broodmother",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Slab_16b", EntryGateName = "left1"},
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { }, CustomSpawnPoint = new Vector2(60f, 6f)
                     }
                 }
             },
@@ -636,7 +641,8 @@ EntryGateName = "right1"
                                 defeatedJudge.Value = false;
                             }
                         },
-                        OnExit = () => { }, TransitionDelay = 0.0f
+                        OnExit = () => { }, TransitionDelay = 0.0f, BossPathFromRoot = new [] { "Boss Scene/Dancer Control/Dancer A"},
+                        CustomSpawnPoint = new Vector2(93f, 38f)
                     }
                 }
             },
@@ -707,7 +713,7 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(49f, 28f)
                     }
                 }
             },
@@ -724,7 +730,7 @@ EntryGateName = "right1"
                         BeforeEnter = () =>
                         {
                         },
-                        OnExit = () => { },
+                        OnExit = () => { }, CustomSpawnPoint = new Vector2(38f, 10f),
 TransitionDelay = 0.0f
                     }
                 }
@@ -779,6 +785,7 @@ PopLogger.Log("repatched time scale");
                             PlayerData.instance.defeatedLace1 = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Lace Boss1" },
+                        CustomSpawnPoint = new Vector2(86f, 8f)
                     },
                     new Encounter
                     {
@@ -813,7 +820,7 @@ PopLogger.Log("repatched time scale");
                             PlayerData.instance.isInvincible = false;
 PopLogger.Log("did grandmother changes");
                         },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(38f, 134f)
                     }
                 }
             },

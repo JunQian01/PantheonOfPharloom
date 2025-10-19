@@ -5,8 +5,10 @@ using System.ComponentModel;
 using System.Linq;
 using HutongGames.PlayMaker.Actions;
 using JetBrains.Annotations;
+using MonoMod.RuntimeDetour;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityExplorer;
 
 
 namespace PantheonOfPharloom
@@ -19,6 +21,49 @@ namespace PantheonOfPharloom
         public string Marker { get; init; }
 
         public HeroItemsState Items { get; init; }
+    }
+
+    public static class FadeSceneInHook
+    {
+        private static Hook _hook;
+        private static bool _enabled = true;
+
+        public static void Init()
+        {
+            // Replace `YourClass` with the actual class containing FadeSceneIn
+            var method = typeof(GameManager).GetMethod("FadeSceneIn", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            _hook = new Hook(method, FadeSceneInDetour);
+        }
+
+        public static void SetEnabled(bool enabled)
+        {
+            _enabled = enabled;
+        }
+
+        private static void FadeSceneInDetour(Action<GameManager> orig, GameManager self)
+        {
+            if (!_enabled)
+            {
+                orig(self);
+                PopLogger.Log("[FadeSceneInHook] Forcing fade-in.");
+                return;
+            }
+
+            PopLogger.Log("[FadeSceneInHook] Skipping fade-in.");
+        }
+
+        public static void ForceCall()
+        {
+            SetEnabled(false);
+            GameManager.instance.FadeSceneIn();
+            SetEnabled(true);
+        }
+
+        public static void Unload()
+        {
+            _hook?.Dispose();
+            _hook = null;
+        }
     }
     public class BossRushController : MonoBehaviour
     {
@@ -120,7 +165,7 @@ namespace PantheonOfPharloom
                 RestoreUserState();
             }
             _encounters[_encounterIndex].OnExit();
-            GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
+            GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
 
             void Once()
             {
@@ -160,6 +205,8 @@ namespace PantheonOfPharloom
             Instance._encounters = encounters;
             Instance._isActive = true;
             PatchPlayerData();
+            FadeSceneInHook.Init();
+            FadeSceneInHook.SetEnabled(true);
             if (transition)
             {
                 Instance.NextBoss();
@@ -169,6 +216,7 @@ namespace PantheonOfPharloom
         void BeginBossRushCompletion(float delay, IEnumerator finishCallback)
         {
             PopLogger.Log("Completed boss rush!");
+            FadeSceneInHook.SetEnabled(false);
             if (_userState is not null)
             {
                 RestoreUserState();
@@ -246,6 +294,13 @@ namespace PantheonOfPharloom
             GameObject root_go = Instantiate(new GameObject("BossRushController"));
             IEncounterCompletedNotification notification = EncounterCompletionRegistry.AddEncounterCompletion(root_go, CurrentEncounter);
 
+            static IEnumerator WaitThenFade(float delay)
+            {
+                yield return new WaitForSeconds(delay);
+                FadeSceneInHook.ForceCall();
+            }
+
+
             if (notification is BenchTransitionNotification bench_notif)
             {
                 bench_notif.nextScene = NextEncounter.SceneInfo.SceneName;
@@ -255,35 +310,42 @@ namespace PantheonOfPharloom
                     PopLogger.Log("Transitioning from bench....");
                     TransitionFromBench();
                 };
+                GameManager.instance.StartCoroutine(WaitThenFade(0.1f));
             }
             else
             {
-                // some type of boss encounter
-                //patch all transition points
-                IEnumerator PatchTransition()
+                //UIManager.instance.BlankScreen(true);
+                if (CurrentEncounter.CustomSpawnPoint.HasValue)
                 {
-                    yield return new WaitForSeconds(0.5f);
-                    var points = TransitionPoint.TransitionPoints;
+                    HeroController.instance.transform.SetPosition2D(CurrentEncounter.CustomSpawnPoint.Value);
+                }
+                else
+                {
+                    var firstBoss = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).First();
+                    var grond = HeroController.instance.FindGroundPoint(firstBoss.transform.position, true);
+                    HeroController.instance.transform.SetPosition2D(grond);
+                }
 
-                    foreach (var point in points)
+                if (TransitionPoint.TransitionPoints is not null)
+                {
+                    foreach (var point in TransitionPoint.TransitionPoints)
                     {
                         if (point is null) continue;
-                        yield return new WaitUntil(() => !point.isTransitionWaiting);
                         point.activated = false;
-                        point.collider.isTrigger = false;
+                        if (point.collider is not null)
+                        {
+                            point.collider.isTrigger = false;
+                        }
                         PopLogger.Log($"patched transition: {point}");
                     }
                 }
-
-                GameManager.instance.StartCoroutine(PatchTransition());
-
-
+                var points = TransitionPoint.TransitionPoints ?? [];
                 notification.OnEncounterCompleted += () =>
                 {
-
                     PopLogger.Log("calling current encounte exit....");
                     NextBoss();
                 };
+                GameManager.instance.StartCoroutine(WaitThenFade(0.5f));
             }
         }
 
@@ -291,7 +353,7 @@ namespace PantheonOfPharloom
         {
             void Wrapper()
             {
-                GameManager.instance.OnFinishedSceneTransition -= Wrapper;
+                GameManager.instance.OnFinishedEnteringScene -= Wrapper;
                 callback?.Invoke();
                 HeroController.instance.acceptingInput = true;
             }
@@ -299,13 +361,13 @@ namespace PantheonOfPharloom
             {
                 StartCoroutine(DoTransition(info, delay));
             }
-            GameManager.instance.OnFinishedSceneTransition += Wrapper;
+            GameManager.instance.OnFinishedEnteringScene += Wrapper;
         }
         void StartTransitionWithCoroutine(GameManager.SceneLoadInfo info, float delay = 0.0f, IEnumerator callback = null, Action beforeTransition = null)
         {
             void Wrapper()
             {
-                GameManager.instance.OnFinishedSceneTransition -= Wrapper;
+                GameManager.instance.OnFinishedEnteringScene -= Wrapper;
                 if (callback is not null)
                 {
                     GameManager.instance.StartCoroutine(callback);
@@ -313,7 +375,7 @@ namespace PantheonOfPharloom
                 HeroController.instance.acceptingInput = true;
             }
             StartCoroutine(DoTransition(info, delay));
-            GameManager.instance.OnFinishedSceneTransition += Wrapper;
+            GameManager.instance.OnFinishedEnteringScene += Wrapper;
         }
         IEnumerator DoTransition(GameManager.SceneLoadInfo info, float delay = 0.0f, Action beforeTransition = null)
         {
@@ -341,6 +403,7 @@ namespace PantheonOfPharloom
                 RestorePlayerData();
                 HeroController.instance.OnDeath -= OnHornetDeath;
                 GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
+                FadeSceneInHook.Unload();
             }
         }
     }

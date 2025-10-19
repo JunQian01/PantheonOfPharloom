@@ -13,7 +13,7 @@ namespace PantheonOfPharloom
 
         void Start()
         {
-            var hms = GetHealthManagers().ToArray();
+            var hms = GetHealthManagers(bossPaths).ToArray();
             _bossesLeft = hms.Length;
             foreach (var hm in hms)
             {

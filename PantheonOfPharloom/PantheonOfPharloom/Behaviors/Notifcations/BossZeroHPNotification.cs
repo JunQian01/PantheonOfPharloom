@@ -12,7 +12,7 @@ namespace PantheonOfPharloom
 
         void Start()
         {
-            _bosses = GetHealthManagers().ToArray();
+            _bosses = GetHealthManagers(bossPaths).ToArray();
         }
 
         private bool _triggerd = false;
