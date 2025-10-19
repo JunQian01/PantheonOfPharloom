@@ -121,7 +121,14 @@ namespace PantheonOfPharloom
             }
             _encounters[_encounterIndex].OnExit();
             GameManager.instance.OnFinishedSceneTransition -= OnNewEncounterLoad;
-            Reset();
+
+            void Once()
+            {
+                PopLogger.Log("called once...");
+                Reset();
+                GameManager.instance.OnFinishedEnteringScene -= Once;
+            }
+            GameManager.instance.OnFinishedEnteringScene += Once;
         }
         public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true)
         {
@@ -257,6 +264,7 @@ namespace PantheonOfPharloom
 
                     foreach (var point in points)
                     {
+                        if (point is null) continue;
                         yield return new WaitUntil(() => !point.isTransitionWaiting);
                         point.activated = false;
                         point.collider.isTrigger = false;
