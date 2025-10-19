@@ -227,6 +227,7 @@ namespace PantheonOfPharloom
         {
             GameManager.instance.SetTimeScale(1.0f);
             GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas").gameObject.LocateMyFSM("Slide Out").SendEvent("IN");
+            EventRegister.SendEvent("SHOW HP");
         }
 
         void OnNewEncounterLoad()
