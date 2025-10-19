@@ -839,7 +839,10 @@ PopLogger.Log("did grandmother changes");
                             Visualization = GameManager.SceneLoadVisualizations.Default,
                             PreventCameraFadeOut = true
                          },
-                        BeforeEnter = () => { },
+                        BeforeEnter = () =>
+                        {
+                            PlayerData.instance.EncounteredLostLace = true;
+                        },
                         OnExit = () =>
                         {
                             HeroController.instance.transform.Find("Hornet Dummy")?.gameObject?.SetActive(false);
