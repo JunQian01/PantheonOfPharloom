@@ -25,6 +25,7 @@ namespace PantheonOfPharloom
 
     public static class FadeSceneInHook
     {
+
         private static Hook _hook;
         private static bool _enabled = true;
 
@@ -67,6 +68,9 @@ namespace PantheonOfPharloom
     }
     public class BossRushController : MonoBehaviour
     {
+
+        // maybe make this a config later...
+        static readonly bool DO_TELEPORT = true;
 
         private List<Encounter> _encounters;
 
@@ -280,6 +284,21 @@ namespace PantheonOfPharloom
             EventRegister.SendEvent("SHOW HP");
         }
 
+        void TeleportPlayerToCustomSpawn()
+        {
+            if (CurrentEncounter.CustomSpawnPoint.HasValue)
+            {
+                HeroController.instance.transform.SetPosition2D(CurrentEncounter.CustomSpawnPoint.Value);
+            }
+            else
+            {
+                var firstBoss = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).First();
+                var grond = HeroController.instance.FindGroundPoint(firstBoss.transform.position, true);
+                HeroController.instance.transform.SetPosition2D(grond);
+            }
+            var pos = HeroController.instance.transform.position;
+            GameManager.instance.cameraCtrl.SnapTo(pos.x, pos.y);
+        }
         void OnNewEncounterLoad()
         {
             PopLogger.Log("Encounter loaded...");
@@ -320,15 +339,13 @@ namespace PantheonOfPharloom
                     using OnBeforeFinishedTransition hook then specify the custom entry point name.
                     OnBeforeFinishedTransition gets called before EnterHero which is where the transition gate is found.
                 */
-                if (CurrentEncounter.CustomSpawnPoint.HasValue)
+                if (DO_TELEPORT && !CurrentEncounter.SkipTeleport)
                 {
-                    HeroController.instance.transform.SetPosition2D(CurrentEncounter.CustomSpawnPoint.Value);
+                    TeleportPlayerToCustomSpawn();
                 }
                 else
                 {
-                    var firstBoss = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).First();
-                    var grond = HeroController.instance.FindGroundPoint(firstBoss.transform.position, true);
-                    HeroController.instance.transform.SetPosition2D(grond);
+                    ExplorerCore.Log("skipping teleport");
                 }
 
                 if (TransitionPoint.TransitionPoints is not null)
@@ -352,7 +369,7 @@ namespace PantheonOfPharloom
                     PopLogger.Log("calling current encounte exit....");
                     NextBoss();
                 };
-                GameManager.instance.StartCoroutine(WaitThenFade(0.5f));
+                GameManager.instance.StartCoroutine(WaitThenFade(0.3f));
             }
         }
 

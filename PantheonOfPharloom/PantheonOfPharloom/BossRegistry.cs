@@ -29,9 +29,12 @@ namespace PantheonOfPharloom
 
         public bool SpecialDeath { get; init; } = false;
 
+        // this should ptolly be its own thing instead of being here....
         public float TransitionDelay { get; init; } = 5.0f;
 
         public Vector2? CustomSpawnPoint { get; init; }
+
+        public bool SkipTeleport { get; init; } = false;
     }
 
     public struct BossInfo
@@ -792,7 +795,9 @@ PopLogger.Log("repatched time scale");
                         Name = "Flower Lace",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Song_Tower_01", EntryGateName = "door_cutsceneEndLaceTower"},
                         BeforeEnter = () => { PlayerData.instance.encounteredLaceTower = true;  },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        // lace has custom intro
+                        SkipTeleport = true
                     }
                 }
             },
