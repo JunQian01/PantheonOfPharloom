@@ -95,14 +95,6 @@ namespace PantheonOfPharloom
                             }
                         },
                         CustomSpawnPoint = new Vector2(15f, 21f)
-                        // AfterEnter = () =>
-                        // {
-                        //     GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject?.SetActive(true);
-                        // },
-                        // OnExit = () => {
-                        // },
-                        // BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
-
                     },
                 }
             },
