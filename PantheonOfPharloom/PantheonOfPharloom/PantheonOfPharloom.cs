@@ -209,10 +209,10 @@ namespace PantheonOfPharloom
 
             var act_buttons = Instantiate(CreateVerticalButtonGroup("Act Buttons"), item_clone.transform.position + new Vector3(4f, -2.5f, 0f), Quaternion.identity, item_clone.transform);
 
-            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "ACT I", "Pharloom", act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
-            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "ACT II", "Citadel", act_buttons.transform, Colors.Citadel, "Citadel Investigate");
-            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "ACT III", "Abyss", act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
-            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "FINAL ACT", "Silk & Song", act_buttons.transform, Colors.Final, "Save the Fleas");
+            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "SYMPHONY NO.I", "Judge", act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
+            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "SYMPHONY NO.II", "Sinner", act_buttons.transform, Colors.Citadel, "Citadel Investigate");
+            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "SYMPHONY NO.III", "Void", act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
+            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "FINAL SYMPHONY", "Silk & Song", act_buttons.transform, Colors.Final, "Save the Fleas");
 
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
             var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
@@ -222,23 +222,23 @@ namespace PantheonOfPharloom
 
             // up, down, left, right
             var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
-            comp1.displayName = "Pharloom";
-            comp1.description = "Challenge every boss from Act I.";
+            comp1.displayName = "Symphony of the Judge";
+            comp1.description = "Face the Judge's harsh trial";
             comp1.cursorGlow = Colors.Pharloom;
 
             var comp2 = act2_button.AddComponent<InventorySeletableWithName>();
-            comp2.displayName = "Citadel";
-            comp2.description = "Challenge every boss from Act II.";
+            comp2.displayName = "Symphony of the Sinner";
+            comp2.description = "Walk the path of a Sinner";
             comp2.cursorGlow = Colors.Citadel;
 
             var comp3 = act3_button.AddComponent<InventorySeletableWithName>();
-            comp3.displayName = "Abyss";
-            comp3.description = "Challenge every boss from Act III.";
+            comp3.displayName = "Symphony of the Void";
+            comp3.description = "Face what the Void has claimed";
             comp3.cursorGlow = Colors.Abyss;
 
             var comp4 = act4_button.AddComponent<InventorySeletableWithName>();
-            comp4.displayName = "Silk & Song";
-            comp4.description = "Challenge every boss in Silksong.";
+            comp4.displayName = "Symphony of Silk & Song";
+            comp4.description = "The final trial. Sounds of every battle wovenn into one";
             comp4.cursorGlow = Colors.Final;
 
             // var rel_pos = act_buttons.AddComponent<PositionRelativeTo>();
