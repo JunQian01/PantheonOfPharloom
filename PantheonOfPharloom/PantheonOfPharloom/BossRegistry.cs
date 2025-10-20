@@ -597,7 +597,7 @@ EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { }, CustomSpawnPoint = new Vector2(32f, 5f),
-                        ScaleHealth = ScaleToHivesteelNail
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -902,7 +902,7 @@ PopLogger.Log("repatched time scale");
                         OnExit = () => { },
                         // lace has custom intro
                         SkipTeleport = true,
-                        ScaleHealth = ScaleToHivesteelNail
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
