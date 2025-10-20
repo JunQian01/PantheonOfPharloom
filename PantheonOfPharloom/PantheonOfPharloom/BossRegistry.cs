@@ -124,6 +124,29 @@ namespace PantheonOfPharloom
                         },
                         BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
                         CustomSpawnPoint = new Vector2(63f, 34.6f)
+                    },
+                    new Encounter
+                    {
+                        Name = "Savage Beastfly 2",
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Bone_East_08",
+                            EntryGateName = "right1",
+                        },
+                        BeforeEnter = () => {
+                            PlayerData.instance.QuestCompletionData.SetData("Beastfly Hunt", QuestCompletionData.Accepted);
+                            CacheUtils.CachePlayerDataBools(
+                            nameof(PlayerData.instance.defeatedBoneFlyerGiantGolemScene),
+                            nameof(PlayerData.instance.defeatedSongGolem)
+                            );
+                            PlayerData.instance.defeatedBoneFlyerGiantGolemScene = false;
+                            PlayerData.instance.defeatedSongGolem = true;
+                        },
+                        OnExit = () =>
+                        {
+                            CacheUtils.Restore();
+                        },
+                        BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
+                        CustomSpawnPoint = new Vector2(82f, 8f)
                     }
                 }
             },
@@ -680,9 +703,9 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Peak_07", EntryGateName = "top2"},
                         BeforeEnter = () =>
                         {
-                            GameManager.instance.playerData.QuestCompletionData.SetData("Pinstress Battle", QuestCompletionData.Accepted);
+                            PlayerData.instance.QuestCompletionData.SetData("Pinstress Battle", QuestCompletionData.Accepted);
                             CacheUtils.CachePlayerDataBools(nameof(PlayerData.instance.blackThreadWorld));
-                            GameManager.instance.playerData.blackThreadWorld = true;
+                            PlayerData.instance.blackThreadWorld = true;
                         },
                         AfterEnter = () =>
                         {
@@ -1089,6 +1112,7 @@ PopLogger.Log("did grandmother changes");
                 "Lace" => true,
                 "Coral Conch Driller Giant" => true,
                 "Garmond" => true,
+                "Bone Flyer Giant" => true,
                 _ => false
             };
         }
@@ -1105,6 +1129,7 @@ PopLogger.Log("did grandmother changes");
                 "Lace" => (PlayerData.instance.defeatedLace1, PlayerData.instance.defeatedLaceTower),
                 "Coral Conch Driller Giant" => (PlayerData.instance.defeatedCoralDrillerSolo, PlayerData.instance.defeatedCoralDrillers),
                 "Garmond" => (true, PlayerData.instance.garmondBlackThreadDefeated),
+                "Bone Flyer Giant" => (PlayerData.instance.defeatedBoneFlyerGiant, PlayerData.instance.defeatedBoneFlyerGiantGolemScene),
                 _ => (false, false)
             };
         }
