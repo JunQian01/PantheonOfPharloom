@@ -344,7 +344,7 @@ namespace PantheonOfPharloom
                 }
                 else
                 {
-                    ExplorerCore.Log("skipping teleport");
+                    PopLogger.Log("skipping teleport");
                 }
 
                 if (TransitionPoint.TransitionPoints is not null)

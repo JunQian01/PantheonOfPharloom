@@ -993,7 +993,7 @@ PopLogger.Log("did grandmother changes");
                             }
                             yield return new WaitUntil(() => go.activeSelf);
                             go.LocateMyFSM("Dialogue").SetState("Battle Start");
-                            ExplorerCore.Log("set fsm to start battle");
+                            PopLogger.Log("set fsm to start battle");
                         }
                         GameManager.instance.StartCoroutine(Wait());
                     },
