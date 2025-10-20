@@ -67,7 +67,7 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => {
                             PlayerData.instance.defeatedMossMother = false;
-                            PlayerData.instance.encounteredMossMother = false;
+                            PlayerData.instance.encounteredMossMother = true;
                         },
                         AfterEnter = () =>
                         {
@@ -78,6 +78,30 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedMossMother = true;
                         },
                         BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
+
+                    },
+                    new Encounter
+                    {
+                        Name = "Moss Mother 2",
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Weave_03",
+                            EntryGateName = "right1",
+                        },
+                        BeforeEnter = () =>
+                        {
+                            if (SceneData.instance.persistentBools.scenes["Weave_03"].TryGetValue("Boss Scene", out var defeatedMothers))
+                            {
+                                defeatedMothers.Value = false;
+                            }
+                        },
+                        CustomSpawnPoint = new Vector2(15f, 21f)
+                        // AfterEnter = () =>
+                        // {
+                        //     GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject?.SetActive(true);
+                        // },
+                        // OnExit = () => {
+                        // },
+                        // BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
 
                     },
                 }
@@ -1033,6 +1057,40 @@ PopLogger.Log("did grandmother changes");
                         }, TransitionDelay = 0.0f
                     }
                 }
+            },
+            new BossInfo
+            {
+                Name = "Blue Assistant",
+                JournalRecordName = "Blue Assistant",
+                Encounters = new List<Encounter>
+                {
+                    new Encounter
+                    {
+                        Name = "Zango",
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+                            SceneName = "Crawl_10",
+                            EntryGateName = "right1"
+                        },
+                        BeforeEnter = () =>
+                        {
+                            PlayerData.instance.blackThreadWorld = true;
+                            CacheUtils.CachePlayerDataBools(
+                            nameof(PlayerData.instance.BlueScientistDead),
+                            nameof(PlayerData.instance.blackThreadWorld)
+                            );
+                            if (SceneData.instance.persistentBools.scenes["Crawl_10"].TryGetValue("Blue Assistant", out var defeatedZango))
+                            {
+                                defeatedZango.Value = false;
+                            }
+                        },
+                        OnExit = () =>
+                        {
+                           CacheUtils.Restore();
+                        },
+                        TransitionDelay = 3.0f
+                    }
+                }
             }
         };
 
@@ -1044,71 +1102,11 @@ PopLogger.Log("did grandmother changes");
 
         public static Dictionary<string, Encounter> EncounterByName = AllEncounter.ToDictionary(x => x.Name, x => x);
 
-        private static readonly string[] _pharloomBosses = new string[]
-        {
-            "Moss Mother",
-            "Skull Tyrant",
-            "Bell Beast",
-            "Fire Lace",
-            "Fourth Chorus",
-            "Savage Beastfly",
-            "Bench",
-            "Double Conchfly",
-            "Moorwing",
-            "Sister Splinter",
-            "Widow",
-            "Phantom",
-            "Last Judge"
-        };
-
-        private static readonly string[] _citadelBosses = new string[]
-        {
-            "Cogwork Dancers",
-            "Trobbio",
-            "Father of Flame",
-            "Chef Lugoli",
-            "Broodmother",
-            "Groal",
-            "Bench",
-            "Signis & Gron",
-            "Second Sentinel",
-            "Unravelled",
-            "First Sinner",
-            "Flower Lace",
-            "Grandmother"
-        };
-
-        private static readonly string[] _abyssBosses = new string[]
-        {
-            "Bell Eater",
-            "Crawfather",
-            "Gurr",
-            "Single Conchfly",
-            "Palestag",
-            "Watcher",
-            "Pinstress",
-            "Tormented Trobbio",
-            "Bench",
-            "Seth",
-            "Nyleth",
-            "Khann",
-            "Clover Dancer",
-            "Kramelita",
-            "Lost Lace"
-        };
-
-        private static readonly string[] _silksongBosses = _pharloomBosses.Concat(new[] { "Bench" }).Concat(_citadelBosses).Concat(new[] { "Bench" }).Concat(_abyssBosses).ToArray();
-
-        public static Encounter[] PharloomEncounters => _pharloomBosses.Select(x => EncounterByName[x]).ToArray();
-        public static Encounter[] CitadelEncounters => _citadelBosses.Select(x => EncounterByName[x]).ToArray();
-        public static Encounter[] AbyssEncounters => _abyssBosses.Select(x => EncounterByName[x]).ToArray();
-        public static Encounter[] SilksongEncounters => _silksongBosses.Select(x => EncounterByName[x]).ToArray();
-
         internal static bool HasSecondEncounter(string name)
         {
             return name switch
             {
-                //"Mossbone Mother" => true,
+                "Mossbone Mother" => true,
                 "Lace" => true,
                 "Coral Conch Driller Giant" => true,
                 "Garmond" => true,
@@ -1126,6 +1124,7 @@ PopLogger.Log("did grandmother changes");
             }
             return name switch
             {
+                "Mossbone Mother" => (PlayerData.instance.defeatedMossMother, true),
                 "Lace" => (PlayerData.instance.defeatedLace1, PlayerData.instance.defeatedLaceTower),
                 "Coral Conch Driller Giant" => (PlayerData.instance.defeatedCoralDrillerSolo, PlayerData.instance.defeatedCoralDrillers),
                 "Garmond" => (true, PlayerData.instance.garmondBlackThreadDefeated),

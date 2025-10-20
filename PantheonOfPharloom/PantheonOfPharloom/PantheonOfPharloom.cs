@@ -106,6 +106,7 @@ namespace PantheonOfPharloom
                 StartCoroutine(InitializeMenu());
             };
 
+            BossLists.Initialize();
         }
 
         private static bool _initialized = false;
