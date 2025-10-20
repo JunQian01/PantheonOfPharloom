@@ -3,6 +3,9 @@
 A mod that lets you re-fight bosses and take on boss rush challenges similar to Godhome.  
 It also includes useful features such as the ability to switch your nail upgrade and certain abilities directly from the mod’s UI menu.
 
+
+**NOTE: Please read the changelog for updates in newer versions.**
+
 Note: Some abilities and upgrades, such as health and silk, can’t be modified yet as this mod is still a WIP.
 
 ---
@@ -24,7 +27,118 @@ Note: Some abilities and upgrades, such as health and silk, can’t be modified 
   - Start a boss rush sequence  
   - Adjust your nail upgrades and abilities  
 
----
+## Customize Your Boss Rush [Optional]
+
+This mods allows you to **customize boss encounters** using simple text files.
+
+
+### Folder Structure
+
+Place your text files inside the `boss_list` folder under your BepInEx plugins directory:
+
+```
+BepInEx/
+├─ plugins/
+│  ├─ PantheonOfPharloom.dll
+│  └─ boss_list/
+│     ├─ act1.txt
+│     ├─ act2.txt
+│     ├─ act3.txt
+```
+
+- `act1.txt` → Bosses for 1st boss rush.
+- `act2.txt` → Bosses for 2nd boss rush.
+- `act3.txt` → Bosses for 3rd boss rush.
+
+* The final boss rush will always be the first three combined.
+* All these files are optional and the mod will just fallback to the default list if not found in that path. This allows you to just change the order of just one boss rush and keep the others as default.
+
+### Boss Rush File Format
+
+- One boss per line
+- Lines starting with `#` are ignored (comments)
+- Empty lines are ignored
+- **IMPORTANT NOTE**: The mod will break right now if specify invalid boss name or if you put a Bench at the very end of your boss rush.
+
+**Example:**
+
+```
+# Custom Act 1 Bosses
+Phantom
+Bench
+Widow
+```
+
+* This will create a boss rush: Phantom -> Bench -> Widow -> End.
+
+### Boss List [SPOILER WARNING]
+
+#### I. Judge
+
+```
+Moss Mother
+Skull Tyrant
+Bell Beast
+Savage Beastfly
+Fourth Chorus
+Fire Lace
+Bench
+Double Conchfly
+Moorwing
+Sister Splinter
+Widow
+Phantom
+Last Judge
+```
+
+#### II. Sinner
+
+```
+Garmond and Zaza
+Cogwork Dancers
+Trobbio
+Chef Lugoli
+Broodmother
+Groal
+Bench
+Moss Mother 2
+Single Conchfly
+Zango
+Voltvyrm
+Savage Beastfly 2
+Shakra
+Bench
+Father of Flame
+Signis & Gron
+Second Sentinel
+Unravelled
+Flower Lace
+First Sinner
+```
+
+#### III. Void
+
+```
+Bell Eater
+Crawfather
+Gurr
+Lost Garmond
+Pinstress
+Watcher
+Tormented Trobbio
+Bench
+Palestag
+Clover Dancer
+Seth
+Nyleth
+Khann
+Kramelita
+Bench
+Grandmother
+Lost Lace
+```
+
+* Your must use these names exactly in your custom list. `Bench` is the bench scene in bellhome.
 
 ## Important Notes
 
@@ -45,7 +159,6 @@ Planned additions:
 - Adjustable health/silk, toggle double jump
 - Additional UI polish and improvements  
 - Boss rush Stats
-- Better spawn points for bosses
 - Remove annoying gauntlets
 
 Known Issues:
