@@ -43,7 +43,7 @@ namespace PantheonOfPharloom
         {
             _old_target = Cursor.currentTarget;
             ChallengeButtonList.enabled = true;
-            ChallengeButtonList.Select(0);
+            ChallengeButtonList.Select();
             InventoryProxyFSM.enabled = false;
 
             _fightButton.SetActive(true);

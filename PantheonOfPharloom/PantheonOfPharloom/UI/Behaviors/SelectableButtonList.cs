@@ -23,6 +23,17 @@ namespace PantheonOfPharloom
                 Previous();
             }
         }
+        public void Select()
+        {
+            for (int i = 0; i < Buttons.Count; i++)
+            {
+                if (Buttons[i].activeInHierarchy)
+                {
+                    Select(i);
+                    break;
+                }
+            }
+        }
         public void Select(int index)
         {
             if (index < 0 || index >= Buttons.Count)
