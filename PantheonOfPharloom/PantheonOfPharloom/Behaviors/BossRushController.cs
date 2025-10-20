@@ -8,7 +8,6 @@ using JetBrains.Annotations;
 using MonoMod.RuntimeDetour;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityExplorer;
 
 
 namespace PantheonOfPharloom
@@ -131,6 +130,18 @@ namespace PantheonOfPharloom
 
             //lore
             "HasWhiteFlower",
+
+            // other
+            "completedTutorial",
+            "SeenBindPrompt",
+            "seenDreamNailPrompt",
+            "SeenToolGetPrompt",
+            "SeenToolWeaponGetPrompt",
+            "SeenToolEquipPrompt",
+            "SeenToolUsePrompt",
+
+            //tools
+            "LightningToolToggle"
         };
         static void PatchPlayerData()
         {
@@ -150,29 +161,29 @@ namespace PantheonOfPharloom
             if (PlayerData.instance is null) return;
             CacheUtils.Restore();
         }
-        void RestoreUserState()
+        void RestoreSpawnScene()
         {
             PlayerData.instance.respawnScene = _userState.Scene;
             PlayerData.instance.respawnMarkerName = _userState.Marker;
             PlayerData.instance.tempRespawnScene = "";
             PlayerData.instance.tempRespawnMarker = "";
-            _userState.Items.Apply(HeroController.instance);
-            PopLogger.Log($"restoring state and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
+            PopLogger.Log($"restoring scene and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
 
         void OnHornetDeath()
         {
             if (_userState is not null)
             {
-                RestoreUserState();
+                RestoreSpawnScene();
             }
-            _encounters[_encounterIndex].OnExit();
+            _encounters[_encounterIndex].OnExit?.Invoke();
             GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
 
             void Once()
             {
                 PopLogger.Log("called once...");
                 Reset();
+                _userState.Items.Apply(HeroController.instance);
                 GameManager.instance.OnFinishedEnteringScene -= Once;
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
@@ -222,7 +233,7 @@ namespace PantheonOfPharloom
             FadeSceneInHook.SetEnabled(false);
             if (_userState is not null)
             {
-                RestoreUserState();
+                RestoreSpawnScene();
             }
             GameManager.instance.GetRespawnInfo(out var scene, out var marker);
             StartTransitionWithCoroutine(new GameManager.SceneLoadInfo
@@ -251,6 +262,7 @@ namespace PantheonOfPharloom
                 {
                     _encounters[_encounterIndex - 1].AfterExit?.Invoke();
                     Reset();
+                    _userState.Items.Apply(HeroController.instance);
                     yield return null;
                     //yield return new WaitForSeconds(1f);
                     //Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
@@ -345,7 +357,7 @@ namespace PantheonOfPharloom
                         }
                         else
                         {
-                            ExplorerCore.LogError("Could not find boss to teleport to, set custom spawn point");
+                            PopLogger.LogError("Could not find boss to teleport to, set custom spawn point");
                         }
                     }
                 }
