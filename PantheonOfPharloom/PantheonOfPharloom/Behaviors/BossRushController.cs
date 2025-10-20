@@ -170,6 +170,12 @@ namespace PantheonOfPharloom
             PopLogger.Log($"restoring scene and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
 
+        void AfterDeathOrCompletion()
+        {
+            // we always do these on death or completion
+            Reset();
+            _userState.Items.Apply(HeroController.instance);
+        }
         void OnHornetDeath()
         {
             if (_userState is not null)
@@ -182,8 +188,14 @@ namespace PantheonOfPharloom
             void Once()
             {
                 PopLogger.Log("called once...");
-                Reset();
-                _userState.Items.Apply(HeroController.instance);
+                AfterDeathOrCompletion();
+                
+                //restore cocoon
+                if (!string.IsNullOrEmpty(PlayerData.instance.HeroCorpseScene))
+                {
+                    HeroController.instance.CocoonBroken();
+                    EventRegister.SendEvent(EventRegisterEvents.BreakHeroCorpse, null);
+                }
                 GameManager.instance.OnFinishedEnteringScene -= Once;
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
@@ -261,8 +273,7 @@ namespace PantheonOfPharloom
                 IEnumerator SceneAfterFinish()
                 {
                     _encounters[_encounterIndex - 1].AfterExit?.Invoke();
-                    Reset();
-                    _userState.Items.Apply(HeroController.instance);
+                    AfterDeathOrCompletion();
                     yield return null;
                     //yield return new WaitForSeconds(1f);
                     //Fireworks.CreateFirework(HeroController.instance.gameObject.transform.position, 5f, Color.red);
