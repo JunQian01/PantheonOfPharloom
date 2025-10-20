@@ -4,8 +4,8 @@ using System.Collections.Generic;
 using System.Linq;
 using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
+using TMProOld;
 using UnityEngine;
-using UnityExplorer;
 
 
 namespace PantheonOfPharloom
@@ -37,6 +37,8 @@ namespace PantheonOfPharloom
         public Vector2? CustomSpawnPoint { get; init; }
 
         public bool SkipTeleport { get; init; } = false;
+
+        public Action<HealthManager> ScaleHealth { get; init; }
     }
 
     public struct BossInfo
@@ -48,6 +50,39 @@ namespace PantheonOfPharloom
 
     public static class BossRegistry
     {
+
+        // todo move this elsewhere
+
+        enum NailType
+        {
+            Old,
+            Sharpened,
+            Shining,
+            Hivesteel,
+            Palesteel
+        };
+
+        static int GetNailDamage(NailType type)
+        {
+            return type switch
+            {
+                NailType.Old => 5,
+                NailType.Sharpened => 9,
+                NailType.Shining => 13,
+                NailType.Hivesteel => 17,
+                NailType.Palesteel => 21,
+                _ => throw new NotImplementedException()
+            };
+        }
+        static void ScaleToNail(HealthManager hm, NailType type)
+        {
+            hm.hp *= Math.Max(1, Mathf.CeilToInt(GetNailDamage(NailType.Palesteel) / GetNailDamage(type)) - 1);
+        }
+
+        static Action<HealthManager> ScaleToOldNail = (hm) => ScaleToNail(hm, NailType.Old);
+        static Action<HealthManager> ScaleToSharpenedNail = (hm) => ScaleToNail(hm, NailType.Sharpened);
+        static Action<HealthManager> ScaleToShiningNail = (hm) => ScaleToNail(hm, NailType.Shining);
+        static Action<HealthManager> ScaleToHivesteelNail = (hm) => ScaleToNail(hm, NailType.Hivesteel);
         public static List<BossInfo> BossInfos = new()
         {
             new BossInfo
@@ -67,7 +102,7 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => {
                             PlayerData.instance.defeatedMossMother = false;
-                            PlayerData.instance.encounteredMossMother = true;
+                            PlayerData.instance.encounteredMossMother = false;
                         },
                         AfterEnter = () =>
                         {
@@ -78,7 +113,7 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedMossMother = true;
                         },
                         BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
-
+                        ScaleHealth = ScaleToOldNail
                     },
                     new Encounter
                     {
@@ -94,7 +129,8 @@ namespace PantheonOfPharloom
                                 defeatedMothers.Value = false;
                             }
                         },
-                        CustomSpawnPoint = new Vector2(15f, 21f)
+                        CustomSpawnPoint = new Vector2(15f, 21f),
+                        ScaleHealth = ScaleToSharpenedNail
                     },
                 }
             },
@@ -114,6 +150,7 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Skull King" },
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -139,7 +176,8 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedBoneFlyerGiant = true;
                         },
                         BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(63f, 34.6f)
+                        CustomSpawnPoint = new Vector2(63f, 34.6f),
+                        ScaleHealth = ScaleToSharpenedNail
                     },
                     new Encounter
                     {
@@ -162,7 +200,8 @@ namespace PantheonOfPharloom
                             CacheUtils.Restore();
                         },
                         BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(82f, 8f)
+                        CustomSpawnPoint = new Vector2(82f, 8f),
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -190,7 +229,8 @@ namespace PantheonOfPharloom
                             PlayerData.instance.defeatedBellBeast = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Bone Beast" },
-                        CustomSpawnPoint = new Vector2(83f, 4f)
+                        CustomSpawnPoint = new Vector2(83f, 4f),
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -211,7 +251,8 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new string[] { "Boss Scene/Dock Guard Slasher", "Boss Scene/Dock Guard Thrower"},
-                        SpecialDeath = true, CustomSpawnPoint = new Vector2(40f, 8f)
+                        SpecialDeath = true, CustomSpawnPoint = new Vector2(40f, 8f),
+                        ScaleHealth = ScaleToHivesteelNail
                     }
                 }
             },
@@ -231,7 +272,8 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head" },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -292,6 +334,7 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
                         OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; },
                         BossPathFromRoot = new [] { "Vampire Gnat Scene/Vampire Gnat" },
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -352,7 +395,8 @@ namespace PantheonOfPharloom
                             EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -392,6 +436,7 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene Parent/Boss Scene/Splinter Queen" },
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -462,7 +507,8 @@ namespace PantheonOfPharloom
                          },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Last Judge" },
-                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(25f, 25f)
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(25f, 25f),
+                        ScaleHealth = ScaleToSharpenedNail
                     }
                 }
             },
@@ -492,7 +538,8 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(60f, 15f)
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(60f, 15f),
+                        ScaleHealth = ScaleToSharpenedNail
                     }
                 }
             },
@@ -549,7 +596,8 @@ EntryGateName = "right1"
                             SceneName = "Hang_17b", EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }, CustomSpawnPoint = new Vector2(32f, 5f)
+                        OnExit = () => { }, CustomSpawnPoint = new Vector2(32f, 5f),
+                        ScaleHealth = ScaleToHivesteelNail
                     }
                 }
             },
@@ -584,7 +632,8 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cog_Dancers", EntryGateName = "left1"},
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f,
+                        ScaleHealth = ScaleToSharpenedNail
                     }
                 }
             },
@@ -605,7 +654,8 @@ EntryGateName = "right1"
                         BeforeEnter = () => { PlayerData.instance.encounteredTrobbio = true; },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Grand Stage Scene/Boss Scene Trobbio/Trobbio" },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -766,7 +816,8 @@ EntryGateName = "right1"
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
-                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(49f, 28f)
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(49f, 28f),
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -784,7 +835,8 @@ EntryGateName = "right1"
                         {
                         },
                         OnExit = () => { }, CustomSpawnPoint = new Vector2(38f, 10f),
-TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f,
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -809,7 +861,8 @@ PopLogger.Log("repatched time scale");
                             // need this to fix slow
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Phantom" },
-                        TransitionDelay = 0.0f
+                        TransitionDelay = 0.0f,
+                        ScaleHealth = ScaleToSharpenedNail
                     }
                 }
             },
@@ -838,7 +891,8 @@ PopLogger.Log("repatched time scale");
                             PlayerData.instance.defeatedLace1 = true;
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Lace Boss1" },
-                        CustomSpawnPoint = new Vector2(86f, 8f)
+                        CustomSpawnPoint = new Vector2(86f, 8f),
+                        ScaleHealth = ScaleToOldNail
                     },
                     new Encounter
                     {
@@ -847,7 +901,8 @@ PopLogger.Log("repatched time scale");
                         BeforeEnter = () => { PlayerData.instance.encounteredLaceTower = true;  },
                         OnExit = () => { },
                         // lace has custom intro
-                        SkipTeleport = true
+                        SkipTeleport = true,
+                        ScaleHealth = ScaleToHivesteelNail
                     }
                 }
             },
@@ -863,7 +918,6 @@ PopLogger.Log("repatched time scale");
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cradle_03", EntryGateName = "right2"},
                         BeforeEnter = () =>
                         {
-                            PlayerData.instance.soulSnareReady = true;
                         },
                         OnExit = () =>
                         {
@@ -875,7 +929,8 @@ PopLogger.Log("repatched time scale");
                             PlayerData.instance.isInvincible = false;
 PopLogger.Log("did grandmother changes");
                         },
-                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(38f, 134f)
+                        TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(38f, 134f),
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },
@@ -945,7 +1000,8 @@ PopLogger.Log("did grandmother changes");
                         GameManager.instance.StartCoroutine(WaitForState());
                     },
                     SpecialDeath = true,
-                    TransitionDelay = 0.0f
+                    TransitionDelay = 0.0f,
+                    ScaleHealth = ScaleToShiningNail
                 }
             }
         },
@@ -963,7 +1019,8 @@ PopLogger.Log("did grandmother changes");
                         SceneName = "Coral_29",
                         EntryGateName = "left1"
                     },
-                    SpecialDeath = true
+                    SpecialDeath = true,
+                    ScaleHealth = ScaleToHivesteelNail
                 }
             }
         },
@@ -1002,7 +1059,8 @@ PopLogger.Log("did grandmother changes");
                         GameManager.instance.playerData.garmondInLibrary = true;
                     },
                     SpecialDeath = true,
-                    TransitionDelay = 2.0f
+                    TransitionDelay = 2.0f,
+                    ScaleHealth = ScaleToShiningNail
                 },
                 new Encounter
                 {
@@ -1066,11 +1124,11 @@ PopLogger.Log("did grandmother changes");
                         },
                         BeforeEnter = () =>
                         {
-                            PlayerData.instance.blackThreadWorld = true;
                             CacheUtils.CachePlayerDataBools(
                             nameof(PlayerData.instance.BlueScientistDead),
                             nameof(PlayerData.instance.blackThreadWorld)
                             );
+                            PlayerData.instance.blackThreadWorld = true;
                             if (SceneData.instance.persistentBools.scenes["Crawl_10"].TryGetValue("Blue Assistant", out var defeatedZango))
                             {
                                 defeatedZango.Value = false;

@@ -52,6 +52,8 @@ namespace PantheonOfPharloom
         {
 #if DEBUG
             InfiniteNailDamage();
+            PlayerData.instance.health = 999999;
+            PlayerData.instance.maxHealth = 999999;
 #endif
             if (inventoryItemNail == null)
             {

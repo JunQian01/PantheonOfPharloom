@@ -14,9 +14,9 @@ namespace PantheonOfPharloom
         "Moss Mother",
         "Skull Tyrant",
         "Bell Beast",
-        "Fire Lace",
-        "Fourth Chorus",
         "Savage Beastfly",
+        "Fourth Chorus",
+        "Fire Lace",
         "Bench",
         "Double Conchfly",
         "Moorwing",
@@ -28,19 +28,26 @@ namespace PantheonOfPharloom
 
     private static readonly string[] _defaultCitadelBosses =
     {
+        "Garmond and Zaza",
         "Cogwork Dancers",
         "Trobbio",
-        "Father of Flame",
         "Chef Lugoli",
         "Broodmother",
         "Groal",
         "Bench",
+        "Moss Mother 2",
+        "Single Conchfly",
+        "Zango",
+        "Voltvyrm",
+        "Savage Beastfly 2",
+        "Shakra",
+        "Bench",
+        "Father of Flame",
         "Signis & Gron",
         "Second Sentinel",
         "Unravelled",
-        "First Sinner",
         "Flower Lace",
-        "Grandmother"
+        "First Sinner",
     };
 
     private static readonly string[] _defaultAbyssBosses =
@@ -48,17 +55,19 @@ namespace PantheonOfPharloom
         "Bell Eater",
         "Crawfather",
         "Gurr",
-        "Single Conchfly",
-        "Palestag",
-        "Watcher",
+        "Lost Garmond",
         "Pinstress",
+        "Watcher",
         "Tormented Trobbio",
         "Bench",
+        "Palestag",
+        "Clover Dancer",
         "Seth",
         "Nyleth",
         "Khann",
-        "Clover Dancer",
         "Kramelita",
+        "Bench",
+        "Grandmother",
         "Lost Lace"
     };
 

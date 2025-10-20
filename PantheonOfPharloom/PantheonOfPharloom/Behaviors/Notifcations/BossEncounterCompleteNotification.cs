@@ -17,7 +17,7 @@ namespace PantheonOfPharloom
             if (manual_hm == null)
             {
                 PopLogger.LogError("Could not automatically find boss, set the boss path.");
-                return null;
+                return [];
             }
             PopLogger.Log($"Found boss automatically: {string.Join(",", manual_hm.Select(x => x.name))}");
             return manual_hm;

@@ -39,7 +39,12 @@ namespace PantheonOfPharloom
 
         public static IEnumerable<T> GetComponenFromPaths<T>(this IEnumerable<string> paths)
         {
-            return paths.Select(x => GameObjectUtil.FindGameObjectFromScene(x).GetComponent<T>());
+            foreach (var path in paths)
+            {
+                var obj = GameObjectUtil.FindGameObjectFromScene(path);
+                if (obj is null) continue;
+                yield return obj.GetComponent<T>();
+            }
         }
     }
 }

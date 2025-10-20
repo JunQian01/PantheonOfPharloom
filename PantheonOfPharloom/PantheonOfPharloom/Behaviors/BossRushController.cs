@@ -283,18 +283,9 @@ namespace PantheonOfPharloom
             EventRegister.SendEvent("SHOW HP");
         }
 
-        void TeleportPlayerToCustomSpawn()
+        void TeleportPlayerToCustomSpawn(Vector3 position)
         {
-            if (CurrentEncounter.CustomSpawnPoint.HasValue)
-            {
-                HeroController.instance.transform.SetPosition2D(CurrentEncounter.CustomSpawnPoint.Value);
-            }
-            else
-            {
-                var firstBoss = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).First();
-                var grond = HeroController.instance.FindGroundPoint(firstBoss.transform.position, true);
-                HeroController.instance.transform.SetPosition2D(grond);
-            }
+            HeroController.instance.transform.SetPosition2D(position);
             var pos = HeroController.instance.transform.position;
             GameManager.instance.cameraCtrl.SnapTo(pos.x, pos.y);
         }
@@ -332,6 +323,7 @@ namespace PantheonOfPharloom
             }
             else
             {
+                var bosses = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).ToArray();
                 //UIManager.instance.BlankScreen(true);
                 /*
                     TODO: This can be changed to just creating a object with TransitionPoint and then changing to
@@ -340,11 +332,33 @@ namespace PantheonOfPharloom
                 */
                 if (DO_TELEPORT && !CurrentEncounter.SkipTeleport)
                 {
-                    TeleportPlayerToCustomSpawn();
+                    if (CurrentEncounter.CustomSpawnPoint.HasValue)
+                    {
+                        TeleportPlayerToCustomSpawn(CurrentEncounter.CustomSpawnPoint.Value);
+                    }
+                    else
+                    {
+                        if (bosses.Length > 0)
+                        {
+                            var grond = HeroController.instance.FindGroundPoint(bosses[0].transform.position, true);
+                            TeleportPlayerToCustomSpawn(grond);
+                        }
+                        else
+                        {
+                            ExplorerCore.LogError("Could not find boss to teleport to, set custom spawn point");
+                        }
+                    }
                 }
                 else
                 {
                     PopLogger.Log("skipping teleport");
+                }
+
+                // apply scaling
+                foreach (var boss in bosses)
+                {
+                    CurrentEncounter.ScaleHealth?.Invoke(boss);
+                    PopLogger.LogWarning($"Scaled HP for {boss}");
                 }
 
                 if (TransitionPoint.TransitionPoints is not null)
@@ -421,12 +435,12 @@ namespace PantheonOfPharloom
             _encounterIndex = -1;
             _encounters = null;
             _isActive = false;
+            FadeSceneInHook.Unload();
             if (patch)
             {
                 RestorePlayerData();
                 HeroController.instance.OnDeath -= OnHornetDeath;
                 GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
-                FadeSceneInHook.Unload();
             }
         }
     }
