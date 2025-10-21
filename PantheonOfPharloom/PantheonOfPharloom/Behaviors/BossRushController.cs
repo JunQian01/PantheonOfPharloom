@@ -288,7 +288,7 @@ namespace PantheonOfPharloom
             encounter.BeforeEnter?.Invoke();
 
             PopLogger.Log($"Starting next boss scene: {encounter.SceneInfo}");
-            StartTransitionWithCallback(encounter.SceneInfo, _encounterIndex == 0 ? 0.0f : _encounters[_encounterIndex - 1].TransitionDelay, OnNewEncounterLoad);
+            StartTransitionWithCallback(encounter.SceneInfo, _encounterIndex == 0 ? 0.0f : _encounters[_encounterIndex - 1].TransitionDelay, OnNewEncounterLoad, predicate: () => { return CurrentEncounter.SceneInfo.SceneName == SceneManager.GetActiveScene().name; });
         }
 
         void TransitionFromBench()
@@ -409,10 +409,15 @@ namespace PantheonOfPharloom
             }
         }
 
-        void StartTransitionWithCallback(GameManager.SceneLoadInfo info, float delay = 0.0f, Action callback = null, bool doTransition = true)
+        void StartTransitionWithCallback(GameManager.SceneLoadInfo info, float delay = 0.0f, Action callback = null, bool doTransition = true, Func<bool> predicate = null)
         {
             void Wrapper()
             {
+                if (predicate is not null && !predicate())
+                {
+                    PopLogger.Log("did not satisfy condition....");
+                    return;
+                }
                 GameManager.instance.OnFinishedEnteringScene -= Wrapper;
                 callback?.Invoke();
                 HeroController.instance.acceptingInput = true;
