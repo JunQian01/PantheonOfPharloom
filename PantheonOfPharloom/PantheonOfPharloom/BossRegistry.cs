@@ -202,6 +202,54 @@ namespace PantheonOfPharloom
                         BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
                         CustomSpawnPoint = new Vector2(82f, 8f),
                         ScaleHealth = ScaleToShiningNail
+                    },
+                    new Encounter
+                    {
+                        Name = "Savage Beastfly (Void)",
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Ant_19",
+                            EntryGateName = "left1",
+                            Visualization = GameManager.SceneLoadVisualizations.Default,
+                            PreventCameraFadeOut = false
+                        },
+                        BeforeEnter = () => {
+                            CacheUtils.CachePlayerDataBools(nameof(PlayerData.instance.blackThreadWorld));
+                            PlayerData.instance.defeatedBoneFlyerGiant = false;
+                            PlayerData.instance.blackThreadWorld = true;
+                        },
+                        OnExit = () => {
+                            CacheUtils.Restore();
+                            PlayerData.instance.defeatedBoneFlyerGiant = true;
+                        },
+                        BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
+                        CustomSpawnPoint = new Vector2(63f, 34.6f),
+                        ScaleHealth = ScaleToSharpenedNail
+                    },
+                    new Encounter
+                    {
+                        Name = "Savage Beastfly 2 (Void)",
+                        SceneInfo = new GameManager.SceneLoadInfo {
+                            SceneName = "Bone_East_08",
+                            EntryGateName = "right1",
+                        },
+                        BeforeEnter = () => {
+                            PlayerData.instance.QuestCompletionData.SetData("Beastfly Hunt", QuestCompletionData.Accepted);
+                            CacheUtils.CachePlayerDataBools(
+                            nameof(PlayerData.instance.defeatedBoneFlyerGiantGolemScene),
+                            nameof(PlayerData.instance.defeatedSongGolem),
+                            nameof(PlayerData.instance.blackThreadWorld)
+                            );
+                            PlayerData.instance.defeatedBoneFlyerGiantGolemScene = false;
+                            PlayerData.instance.defeatedSongGolem = true;
+                            PlayerData.instance.blackThreadWorld = true;
+                        },
+                        OnExit = () =>
+                        {
+                            CacheUtils.Restore();
+                        },
+                        BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
+                        CustomSpawnPoint = new Vector2(82f, 8f),
+                        ScaleHealth = ScaleToShiningNail
                     }
                 }
             },

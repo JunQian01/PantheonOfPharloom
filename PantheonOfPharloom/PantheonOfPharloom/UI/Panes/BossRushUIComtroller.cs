@@ -62,6 +62,14 @@ namespace PantheonOfPharloom
                     GameManager.instance.StartCoroutine(UIUpdateWrapper(toggleAction.Toggle()));
                 }
             }
+            else if (GameManager.instance.inputHandler.inputActions.Dash.WasPressed)
+            {
+                if (Manager.CurrentSelected.TryGetComponent<ToggleAction>(out var toggleAction))
+                {
+                    acceptInput = false;
+                    GameManager.instance.StartCoroutine(UIUpdateWrapper(toggleAction.Extra()));
+                }
+            }
         }
 
         void AddPromptButtons(GameObject target, InventoryItemButtonPromptDisplayList display, GlobalEnums.HeroActionButton button, string responseText, string useText = null, bool replace = false)

@@ -28,7 +28,7 @@ namespace PantheonOfPharloom
 
         public bool TryPeekNext([MaybeNullWhen(false)] out Encounter next)
         {
-            if (_encounterIndex+1 >=_encounters.Count)
+            if (_encounterIndex + 1 >= _encounters.Count)
             {
                 next = default;
                 return false;

@@ -221,22 +221,22 @@ namespace PantheonOfPharloom
             var spool_pieces = spool_pieces_go.GetComponent<InventoryItemSpoolPieces>();
 
             // up, down, left, right
-            var comp1 = act1_button.AddComponent<InventorySeletableWithName>();
+            var comp1 = act1_button.AddComponent<PantheonSelectable>();
             comp1.displayName = "Symphony of the Judge";
             comp1.description = "Face the Judge's harsh trial";
             comp1.cursorGlow = Colors.Pharloom;
 
-            var comp2 = act2_button.AddComponent<InventorySeletableWithName>();
+            var comp2 = act2_button.AddComponent<PantheonSelectable>();
             comp2.displayName = "Symphony of the Sinner";
             comp2.description = "Walk the path of a Sinner";
             comp2.cursorGlow = Colors.Citadel;
 
-            var comp3 = act3_button.AddComponent<InventorySeletableWithName>();
+            var comp3 = act3_button.AddComponent<PantheonSelectable>();
             comp3.displayName = "Symphony of the Void";
             comp3.description = "Face what the Void has claimed";
             comp3.cursorGlow = Colors.Abyss;
 
-            var comp4 = act4_button.AddComponent<InventorySeletableWithName>();
+            var comp4 = act4_button.AddComponent<PantheonSelectable>();
             comp4.displayName = "Symphony of Silk & Song";
             comp4.description = "The final trial. Sounds of every battle wovenn into one";
             comp4.cursorGlow = Colors.Final;

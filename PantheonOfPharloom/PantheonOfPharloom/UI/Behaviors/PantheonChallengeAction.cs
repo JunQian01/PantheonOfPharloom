@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Linq;
 
@@ -14,26 +15,36 @@ namespace PantheonOfPharloom
     {
         public override bool CloseUI => true;
         public PantheonType pantheonType;
+
+
         public override IEnumerator Toggle()
         {
+            var isVoid = gameObject.GetComponent<PantheonSelectable>().IsVoid;
+
             switch (pantheonType)
             {
                 case PantheonType.Pharloom:
-                    BossRushController.SetupNewSequence(BossLists.PharloomEncounters.ToList(), true);
+                    BossRushController.SetupNewSequence(BossLists.PharloomEncounters(isVoid).ToList(), true);
                     break;
                 case PantheonType.Citadel:
-                    BossRushController.SetupNewSequence(BossLists.CitadelEncounters.ToList(), true);
+                    BossRushController.SetupNewSequence(BossLists.CitadelEncounters(isVoid).ToList(), true);
                     break;
                 case PantheonType.Abyss:
-                    BossRushController.SetupNewSequence(BossLists.AbyssEncounters.ToList(), true);
+                    BossRushController.SetupNewSequence(BossLists.AbyssEncounters(isVoid).ToList(), true);
                     break;
                 case PantheonType.Silksong:
-                    BossRushController.SetupNewSequence(BossLists.SilksongEncounters.ToList(), true);
+                    BossRushController.SetupNewSequence(BossLists.SilksongEncounters(isVoid).ToList(), true);
                     break;
                 default:
                     break;
             }
             yield return null;
+        }
+
+        public override IEnumerator Extra()
+        {
+            yield return null;
+            gameObject.GetComponent<PantheonSelectable>().ToggleVoid();
         }
     }
 }

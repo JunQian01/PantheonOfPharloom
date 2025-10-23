@@ -188,7 +188,7 @@ namespace PantheonOfPharloom
             {
                 PopLogger.Log("called once...");
                 AfterDeathOrCompletion();
-                
+
                 //restore cocoon
                 if (!string.IsNullOrEmpty(PlayerData.instance.HeroCorpseScene))
                 {
@@ -199,7 +199,7 @@ namespace PantheonOfPharloom
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
         }
-        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true)
+        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true, Action beforeEncounter = null)
         {
             if (encounters.Count == 0)
             {
@@ -226,7 +226,7 @@ namespace PantheonOfPharloom
             }
             PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
-            Instance._sequence = new BossRushSequence(encounters);
+            Instance._sequence = new BossRushSequence(encounters, beforeEncounter: beforeEncounter);
             Instance._isActive = true;
             PatchPlayerData();
             FadeSceneInHook.Init();
