@@ -8,7 +8,7 @@ namespace PantheonOfPharloom
     {
         public string abilityBoolName;
 
-        private SpriteRenderer _sprite;
+        public SpriteRenderer sprite;
         public override IEnumerator Toggle()
         {
             var enabled = !PlayerData.instance.GetBool(abilityBoolName);
@@ -23,21 +23,25 @@ namespace PantheonOfPharloom
                 "ignoretimescale", true
             ));
             yield return new WaitForSecondsRealtime(duration);
-            _sprite.color = enabled ? new Color(1.0f, 1.0f, 1.0f) : new Color(0.5f, 0.5f, 0.5f, 1.0f);
+            SetSpriteColor(enabled);
             PopLogger.Log("returning hjere");
         }
 
+        void SetSpriteColor(bool enabled)
+        {
+            sprite.color = enabled ? new Color(1.0f, 1.0f, 1.0f) : new Color(0.5f, 0.5f, 0.5f, 1.0f);
+        }
+
+        void Start()
+        {
+            if (PlayerData.instance is not null)
+            {
+                SetSpriteColor(PlayerData.instance.GetBool(abilityBoolName));
+            }
+        }
         private void ResetShakePosition(Vector3 originalPos)
         {
             transform.localPosition = originalPos;
         }
-        void Awake()
-        {
-            if (_sprite is null)
-            {
-                _sprite = gameObject.GetComponent<SpriteRenderer>();
-            }
-        }
-
     }
 }

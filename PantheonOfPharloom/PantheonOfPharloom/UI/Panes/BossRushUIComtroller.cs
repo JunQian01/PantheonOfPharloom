@@ -2,7 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Net.Http.Headers;
 using HutongGames.PlayMaker;
+using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,6 +46,28 @@ namespace PantheonOfPharloom
             yield return other;
             Manager.SetDisplay(Manager.CurrentSelected);
             acceptInput = true;
+        }
+
+
+        InventoryItemCollectable CreateCollectable(string origName, string newName, string displayname, string description, Transform parent)
+        {
+            var wood_item = CollectableItemManager.GetItemByName(origName);
+            var new_item = ScriptableObject.CreateInstance<CollectableItemBasic>();
+            new_item.name = newName;
+            new_item.icon = wood_item.GetIcon(CollectableItem.ReadSource.Inventory);
+            new_item.displayName = new LocalisedString(wood_item.GetDisplayName(CollectableItem.ReadSource.Inventory), "Hacky");
+            new_item.description = new LocalisedString(wood_item.GetDescription(CollectableItem.ReadSource.Inventory), "Hacky");
+            new_item.useResponses = [];
+            new_item.customInventoryDisplay = wood_item.customInventoryDisplay;
+            if (displayname is not null)
+                new_item.displayName = new LocalisedString(displayname, "Hacky");
+            if (description is not null)
+                new_item.description = new LocalisedString(description, "Hacky");
+            PopLogger.Log($"Cloned new item {new_item}");
+            var collectable = Instantiate(Manager.templateItem, parent);
+            collectable.name = newName;
+            collectable.Item = new_item;
+            return collectable;
         }
         void Update()
         {
@@ -95,6 +119,10 @@ namespace PantheonOfPharloom
         }
         void Awake()
         {
+            if (Manager is null)
+            {
+                Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
+            }
             var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>();
             if (Needle is null)
             {
@@ -120,10 +148,14 @@ namespace PantheonOfPharloom
                     {"Eva Heal", "HasBoundCrestUpgrader"},
                     {"Super Jump", "hasSuperJump"},
                     {"Wall Jump", "hasWalljump"},
-                    {"Needolin", "hasNeedolin"}
+                    {"Needolin", "hasNeedolin"},
+                    {
+                       "Toggle Cloak", nameof(PlayerData.instance.hasDoubleJump)
+                    },
                 };
 
                 var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
+                var big_spool = NeedleShift.transform.Find("Spool Group/Spool");
                 if (spool_group is not null)
                 {
                     PopLogger.Log("Found spool_group");
@@ -134,10 +166,42 @@ namespace PantheonOfPharloom
                         {
                             continue;
                         }
+                        if (ob_name == "Eva Heal")
+                        {
+                            Destroy(spool_item);
+                        }
+                        spool_item.SetActive(true);
                         PopLogger.Log($"Found {spool_item}");
                         var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
+                        ability_toggle_comp.sprite = spool_item.GetComponent<SpriteRenderer>();
                         ability_toggle_comp.abilityBoolName = player_data_bool;
                         AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                    }
+                    // Create faydownbloack and special curse
+                    //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
+                    // var cloak = GameObject.Find("Equipment/Toggle Cloak")?.transform;
+                    // cloak.parent = spool_group.transform;
+                    var cloak = CreateCollectable("Dresses", "Toggle Cloak", null, null, spool_group.transform);
+                    cloak.buttonPromptDisplay = null;
+                    cloak.transform.SetScale2D(new Vector2(0.75f, 0.75f));
+                    cloak.gameObject.SetActive(true);
+
+                    var action = cloak.gameObject.AddComponent<AbilityToggleAction>();
+                    action.sprite = cloak.transform.Find("Group/Parent/Icon").gameObject.GetComponent<SpriteRenderer>();
+                    action.abilityBoolName = nameof(PlayerData.instance.hasDoubleJump);
+                    AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+
+                    var curse = CreateCollectable("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
+                    curse.buttonPromptDisplay = null;
+                    curse.transform.position = big_spool.position;
+                    curse.transform.SetScale2D(new Vector2(0.90f, 0.90f));
+                    curse.gameObject.SetActive(true);
+
+                    spool_group.GetComponent<RadialLayoutUI>().UpdatePositions();
+
+                    if (big_spool is not null)
+                    {
+                        Destroy(big_spool.gameObject);
                     }
                 }
 
@@ -191,10 +255,6 @@ namespace PantheonOfPharloom
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
 
-            }
-            if (Manager is null)
-            {
-                Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
             }
 
         }

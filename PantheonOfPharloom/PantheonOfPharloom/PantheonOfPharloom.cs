@@ -271,6 +271,7 @@ namespace PantheonOfPharloom
             CloneMemoryUseMsg(display_message, item_clone);
             CloneMemoryUseMsg(display_message, journal_clone);
 
+
             item_clone.AddComponent<BossRushUIController>();
             item_clone.AddComponent<DisableInventory>();
             item_clone.name = "BossRush";
@@ -330,13 +331,17 @@ namespace PantheonOfPharloom
         [HarmonyPatch(typeof(InventoryItemCollectableManager), "GetItems")]
         internal static class PatchInventory_GetItems
         {
-
             [HarmonyPrefix]
             private static bool Prefix(InventoryItemCollectableManager __instance, ref List<CollectableItem> __result)
             {
+
                 if (__instance.gameObject.name == "BossRush")
                 {
-                    __result = new List<CollectableItem>();
+                    __result = new List<CollectableItem>()
+                    {
+                        // CreateCloneCollectable("Wood Witch Item", "Toggle Curse", "Twisted Bud", "Apply cursed bindings.", false),
+                        // CreateCloneCollectable("Dresses", "Toggle Cloak", "", "", true)
+                    };
                     return false;
                 }
                 return true;
