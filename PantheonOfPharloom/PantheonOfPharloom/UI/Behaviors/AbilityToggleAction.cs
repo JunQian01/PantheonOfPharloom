@@ -16,12 +16,7 @@ namespace PantheonOfPharloom
             PopLogger.Log($"toggled {abilityBoolName} from {enabled} to {!enabled}");
 
             float duration = 0.1f;
-            Vector3 originalPos = transform.localPosition;
-            iTween.ShakePosition(gameObject, iTween.Hash(
-                "amount", new Vector3(0.1f, 0, 0),
-                "time", duration,
-                "ignoretimescale", true
-            ));
+            AnimationUtil.Shake(gameObject, duration, new Vector3(0.1f, 0, 0));
             yield return new WaitForSecondsRealtime(duration);
             SetSpriteColor(enabled);
             PopLogger.Log("returning hjere");
@@ -29,7 +24,7 @@ namespace PantheonOfPharloom
 
         void SetSpriteColor(bool enabled)
         {
-            sprite.color = enabled ? new Color(1.0f, 1.0f, 1.0f) : new Color(0.5f, 0.5f, 0.5f, 1.0f);
+            sprite.material.color = enabled ? Color.white : Colors.Disable;
         }
 
         void Start()

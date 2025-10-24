@@ -193,6 +193,10 @@ namespace PantheonOfPharloom
 
                     var curse = CreateCollectable("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
                     curse.buttonPromptDisplay = null;
+                    curse.gameObject.AddComponent<SetCursedAction>();
+                    AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+
+                    curse.buttonPromptDisplay = null;
                     curse.transform.position = big_spool.position;
                     curse.transform.SetScale2D(new Vector2(0.90f, 0.90f));
                     curse.gameObject.SetActive(true);

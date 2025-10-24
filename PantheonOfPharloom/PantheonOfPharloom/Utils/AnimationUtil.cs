@@ -23,5 +23,14 @@ namespace PantheonOfPharloom
             old.transform.localPosition = center_pos.Value;
             PopLogger.Log("tween done");
         }
+
+        public static void Shake(GameObject gameObject, float duration, Vector3 amount)
+        {
+            iTween.ShakePosition(gameObject, iTween.Hash(
+                "amount", amount,
+                "time", duration,
+                "ignoretimescale", true
+            ));
+        }
     }
 }
