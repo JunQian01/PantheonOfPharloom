@@ -71,6 +71,9 @@
     <Reference Include="UnityEngine.ParticleSystemModule">
       <HintPath>$(GameData)/UnityEngine.ParticleSystemModule.dll</HintPath>
     </Reference>
+  <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(GameData)/UnityEngine.AudioModule.dll</HintPath>
+    </Reference>
 
     <!-- BepInEx & Harmony -->
     <Reference Include="0Harmony">

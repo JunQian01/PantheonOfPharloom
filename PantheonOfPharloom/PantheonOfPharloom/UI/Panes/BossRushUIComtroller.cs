@@ -7,6 +7,7 @@ using HutongGames.PlayMaker;
 using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityExplorer.UI.Widgets;
 
 
 namespace PantheonOfPharloom
@@ -24,7 +25,6 @@ namespace PantheonOfPharloom
         private GameObject _actButtonsParent;
 
         private InventoryItemCollectableManager Manager;
-
 
         void CreateBoundOverlay(Transform parent)
         {
@@ -49,7 +49,16 @@ namespace PantheonOfPharloom
         }
 
 
-        InventoryItemCollectable CreateCollectable(string origName, string newName, string displayname, string description, Transform parent)
+        InventoryItemCollectable CreateDressInventoryItem(string orig_name, string new_name, Transform parent)
+        {
+            var dresses = CollectableItemManager.GetItemByName(orig_name) as CollectableItemStates;
+            var new_dress = ScriptableObject.Instantiate(dresses);
+            var collectable = Instantiate(Manager.templateItem, parent);
+            collectable.name = new_name;
+            collectable.Item = new_dress;
+            return collectable;
+        }
+        InventoryItemCollectable CreateCursedInventoryItem(string origName, string newName, string displayname, string description, Transform parent)
         {
             var wood_item = CollectableItemManager.GetItemByName(origName);
             var new_item = ScriptableObject.CreateInstance<CollectableItemBasic>();
@@ -181,17 +190,15 @@ namespace PantheonOfPharloom
                     //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
                     // var cloak = GameObject.Find("Equipment/Toggle Cloak")?.transform;
                     // cloak.parent = spool_group.transform;
-                    var cloak = CreateCollectable("Dresses", "Toggle Cloak", null, null, spool_group.transform);
+                    var cloak = CreateDressInventoryItem("Dresses", "Toggle Cloak", spool_group.transform);
                     cloak.buttonPromptDisplay = null;
                     cloak.transform.SetScale2D(new Vector2(0.75f, 0.75f));
                     cloak.gameObject.SetActive(true);
 
-                    var action = cloak.gameObject.AddComponent<AbilityToggleAction>();
-                    action.sprite = cloak.transform.Find("Group/Parent/Icon").gameObject.GetComponent<SpriteRenderer>();
-                    action.abilityBoolName = nameof(PlayerData.instance.hasDoubleJump);
+                    var action = cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
                     AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
 
-                    var curse = CreateCollectable("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
+                    var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
                     curse.buttonPromptDisplay = null;
                     curse.gameObject.AddComponent<SetCursedAction>();
                     AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");

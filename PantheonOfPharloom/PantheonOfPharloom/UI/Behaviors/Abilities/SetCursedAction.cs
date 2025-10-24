@@ -8,7 +8,7 @@ namespace PantheonOfPharloom
     {
         private SpriteRenderer _sprite;
 
-        private GameObject _toggleEffect;
+        // private GameObject _toggleEffect;
 
         private bool IsCursed => PlayerData.instance.CurrentCrestID == Gameplay.CursedCrest.name;
         public override IEnumerator Toggle()
