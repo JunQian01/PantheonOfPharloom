@@ -19,9 +19,6 @@ namespace PantheonOfPharloom
         ];
 
         private InventoryItemCollectable _inventoryItemCollectable;
-
-        private SpriteRenderer _sprite;
-
         private CloakState CurrentState => (PlayerData.instance.hasBrolly, PlayerData.instance.hasDoubleJump);
 
         private bool IsDisabled => CurrentState == (false, false);
@@ -40,15 +37,11 @@ namespace PantheonOfPharloom
             float duration = 0.1f;
             AnimationUtil.Shake(gameObject, duration, new Vector3(0.3f, 0, 0));
             yield return new WaitForSecondsRealtime(duration);
-            _sprite.material.color = IsDisabled ? Colors.Disable : Color.white;
             _inventoryItemCollectable.UpdateItemDisplay();
         }
 
         void Start()
         {
-            _sprite = transform.Find("Group/Parent/Icon").GetComponent<SpriteRenderer>();
-            _sprite.material.color = IsDisabled ? Colors.Disable : Color.white;
-
             _inventoryItemCollectable = gameObject.GetComponent<InventoryItemCollectable>();
         }
     }
