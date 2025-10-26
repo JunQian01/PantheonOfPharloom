@@ -48,12 +48,20 @@ namespace PantheonOfPharloom
         }
 
 
-        InventoryItemCollectable CreateDressInventoryItem(string orig_name, string new_name, Transform parent)
+        InventoryItemCollectable CreateCollectableItemStatesClone(string orig_name, string new_name, Transform parent)
         {
             var dresses = CollectableItemManager.GetItemByName(orig_name) as CollectableItemStates;
             var new_dress = ScriptableObject.Instantiate(dresses);
             var collectable = Instantiate(Manager.templateItem, parent);
             collectable.name = new_name;
+            if (new_dress.ExtraDescriptionSection is not null)
+            {
+                new_dress.extraDescriptionSection = GameObject.Instantiate(new_dress.ExtraDescriptionSection);
+                PopLogger.Log(collectable.extraDesc);
+                PopLogger.Log(new_dress.ExtraDescriptionSection);
+                collectable.extraDesc = collectable.gameObject.GetComponent<InventoryItemExtraDescription>();
+                collectable.extraDesc.ExtraDescPrefab = new_dress.ExtraDescriptionSection;
+            }
             collectable.Item = new_dress;
             return collectable;
         }
@@ -104,11 +112,14 @@ namespace PantheonOfPharloom
             }
         }
 
-        void AddPromptButtons(GameObject target, InventoryItemButtonPromptDisplayList display, GlobalEnums.HeroActionButton button, string responseText, string useText = null, bool replace = false)
+        void AddPromptButtons(GameObject target, InventoryItemButtonPromptDisplayList display, GlobalEnums.HeroActionButton button, string responseText, string useText = null, bool replace = true)
         {
             if (replace)
             {
                 foreach (var comp in target.GetComponents<InventoryItemButtonPrompt>())
+                    Destroy(comp);
+
+                foreach (var comp in target.GetComponents<InventoryItemComboButtonPrompt>())
                     Destroy(comp);
             }
 
@@ -131,7 +142,13 @@ namespace PantheonOfPharloom
             {
                 Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
             }
+            var completion_text = transform.Find("Text Completion");
+            if (completion_text is not null)
+            {
+                Destroy(completion_text.gameObject);
+            }
             var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>();
+            button_prompts.transform.position -= new Vector3(0f, 1f, 0f);
             if (Needle is null)
             {
                 Needle = transform.Find("Inv_Items/Needle").gameObject;
@@ -189,13 +206,23 @@ namespace PantheonOfPharloom
                     //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
                     // var cloak = GameObject.Find("Equipment/Toggle Cloak")?.transform;
                     // cloak.parent = spool_group.transform;
-                    var cloak = CreateDressInventoryItem("Dresses", "Toggle Cloak", spool_group.transform);
+                    var cloak = CreateCollectableItemStatesClone("Dresses", "Toggle Cloak", spool_group.transform);
                     cloak.buttonPromptDisplay = null;
                     cloak.transform.SetScale2D(new Vector2(0.75f, 0.75f));
                     cloak.gameObject.SetActive(true);
 
-                    var action = cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
+                    cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
                     AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+
+
+                    var tools = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Toggle Tools", spool_group.transform);
+                    tools.buttonPromptDisplay = null;
+                    tools.transform.SetScale2D(new Vector2(0.75f, 0.75f));
+                    tools.gameObject.SetActive(true);
+
+                    tools.gameObject.AddComponent<ChangeToolsAction>();
+                    AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle Capacity");
+                    AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle Damage", replace: false);
 
                     var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
                     curse.buttonPromptDisplay = null;
