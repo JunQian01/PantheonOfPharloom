@@ -171,6 +171,11 @@ namespace PantheonOfPharloom
 
         void AfterDeathOrCompletion()
         {
+            if (_sequence is null)
+            {
+                PopLogger.LogError("Sequence was null here should never happen");
+            }
+            _sequence.Cleanup?.Invoke();
             // we always do these on death or completion
             Reset();
             _userState.Items.Apply(HeroController.instance);
@@ -199,7 +204,7 @@ namespace PantheonOfPharloom
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
         }
-        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true, Action beforeEncounter = null)
+        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true, Action beforeEncounter = null, Action cleanup = null)
         {
             if (encounters.Count == 0)
             {
@@ -226,7 +231,7 @@ namespace PantheonOfPharloom
             }
             PopLogger.Log($"Starting new boss sequence of length {encounters.Count}");
             HeroController.instance.OnDeath += Instance.OnHornetDeath;
-            Instance._sequence = new BossRushSequence(encounters, beforeEncounter: beforeEncounter);
+            Instance._sequence = new BossRushSequence(encounters, beforeEncounter: beforeEncounter, cleanup: cleanup);
             Instance._isActive = true;
             PatchPlayerData();
             FadeSceneInHook.Init();

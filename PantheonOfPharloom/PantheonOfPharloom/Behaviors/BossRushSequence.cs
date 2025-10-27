@@ -5,12 +5,14 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace PantheonOfPharloom
 {
-    public class BossRushSequence(IEnumerable<Encounter> encounters, Action beforeEncounter = null, Action afterEncounter = null)
+    public class BossRushSequence(IEnumerable<Encounter> encounters, Action beforeEncounter = null, Action afterEncounter = null, Action cleanup = null)
     {
         private List<Encounter> _encounters = new(encounters);
 
         public readonly Action BeforeEncounter = beforeEncounter;
         public readonly Action AfterEncounter = afterEncounter;
+
+        public readonly Action Cleanup = cleanup;
 
         private int _encounterIndex = -1;
 

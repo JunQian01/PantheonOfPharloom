@@ -38,6 +38,7 @@ namespace PantheonOfPharloom
         private GameObject _fightButton;
         private GameObject _selectButton;
         private GameObject _cancelButton;
+        private Dictionary<(string, int), ChallengeMode> _modes = new();
 
         void ActivateChallengeButtons()
         {
@@ -153,6 +154,7 @@ namespace PantheonOfPharloom
             }
         }
 
+
         void Update()
         {
             if (!BossRushController.Instance.AllowUI)
@@ -179,8 +181,7 @@ namespace PantheonOfPharloom
             {
                 OnDisable();
             }
-
-            if (GameManager.instance.inputHandler.inputActions.Jump.WasPressed)
+            else if (GameManager.instance.inputHandler.inputActions.Jump.WasPressed)
             {
                 if (_state == UIState.Challenge)
                 {
@@ -188,8 +189,9 @@ namespace PantheonOfPharloom
 
                     if (selected_button != null && SelectedBoss != null)
                     {
+                        var mode = GetModeFromBossRecord(SelectedBoss, ChallengeButtonList.SelectedIndex);
                         var boss_enounter_info = BossRegistry.BossInfoByName[SelectedBoss.Record.name];
-                        GameManager.instance.StartCoroutine(TransitionToChallenge(boss_enounter_info, ChallengeButtonList.SelectedIndex));
+                        GameManager.instance.StartCoroutine(TransitionToChallenge(boss_enounter_info, ChallengeButtonList.SelectedIndex, mode));
                         DeactivateChallengeButtons();
                         _state = UIState.BossSelection;
 
@@ -200,12 +202,52 @@ namespace PantheonOfPharloom
                     }
                 }
             }
+            else if (GameManager.instance.inputHandler.inputActions.Left.WasPressed)
+            {
+                ToggleDiffculty(false);
+            }
+            else if (GameManager.instance.inputHandler.inputActions.Right.WasPressed)
+            {
+                ToggleDiffculty(true);
+            }
         }
 
-        IEnumerator TransitionToChallenge(BossInfo info, int encounter)
+        void ToggleDiffculty(bool right)
+        {
+            if (_state == UIState.Challenge)
+            {
+                var selected_button = ChallengeButtonList.SelectedButton;
+
+                if (selected_button != null && SelectedBoss != null)
+                {
+                    var key = (SelectedBoss.Record.name, ChallengeButtonList.SelectedIndex);
+                    if (!_modes.TryGetValue(key, out var val))
+                    {
+                        val = ChallengeMode.Normal;
+                        _modes[key] = val;
+                    }
+                    _modes[key] = right ? ChallengeButton.NextDifficulty(val) : ChallengeButton.PreviousDifficulty(val);
+                    selected_button.GetComponent<ChallengeButton>().SetMode(_modes[key]);
+                }
+            }
+        }
+
+        IEnumerator TransitionToChallenge(BossInfo info, int encounter, ChallengeMode mode)
         {
             yield return new WaitForEndOfFrame();
-            BossRushController.SetupNewSequence(new() { info.Encounters[encounter] }, true);
+
+            switch (mode)
+            {
+                case ChallengeMode.Normal:
+                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true);
+                    break;
+                case ChallengeMode.DoubleDamage:
+                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: HeroControllerHooks.EnableDoubleDamage, cleanup: HeroControllerHooks.DisableDoubleDamage);
+                    break;
+                case ChallengeMode.Hitless:
+                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: HeroControllerHooks.EnableInfiniteDamage, cleanup: HeroControllerHooks.DisableInfiniteDamage);
+                    break;
+            }
         }
 
 
@@ -265,6 +307,11 @@ namespace PantheonOfPharloom
             {
                 ChallengeButtonList = GameObject.Find("Challenge Buttons(Clone)").gameObject.GetComponent<SelectableButtonList>();
                 ChallengeButtonList.InventoryCursor = Cursor;
+
+                foreach (var button in ChallengeButtonList.Buttons)
+                {
+                    button.AddComponent<ChallengeButton>();
+                }
             }
             if (InventoryProxyFSM == null)
             {
@@ -289,6 +336,18 @@ namespace PantheonOfPharloom
             //_challenge_button2 = gameObject.transform.Find("Challenge Buttons/Challenge Button 2").gameObject;
         }
 
+        private ChallengeMode GetModeFromBossRecord(JournalEntryItem item, int index)
+        {
+            var key = (item.Record.name, index);
+            if (!_modes.TryGetValue(key, out var val))
+            {
+                val = ChallengeMode.Normal;
+                _modes[key] = val;
+            }
+            return val;
+        }
+
+
         private void OnBossItemSelected(InventoryItemSelectable selectable)
         {
             if (selectable == null) return;
@@ -303,10 +362,6 @@ namespace PantheonOfPharloom
             var challenge_button1 = ChallengeButtonList.Buttons[0];
             var challenge_button2 = ChallengeButtonList.Buttons[1];
 
-            foreach (var button in ChallengeButtonList.Buttons)
-            {
-                button.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
-            }
 
             var active_val = selected_entry.Record.IsVisible;
             if (BossRegistry.HasSecondEncounter(selected_entry.Record.name))
@@ -324,7 +379,8 @@ namespace PantheonOfPharloom
                 challenge_button1.SetActive(active_val);
                 challenge_button2.SetActive(false);
             }
-
+            challenge_button1.GetComponent<ChallengeButton>().SetMode(GetModeFromBossRecord(SelectedBoss, 0));
+            challenge_button2.GetComponent<ChallengeButton>().SetMode(GetModeFromBossRecord(SelectedBoss, 1));
         }
     }
 }
