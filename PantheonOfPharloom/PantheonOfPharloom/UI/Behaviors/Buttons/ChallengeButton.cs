@@ -42,21 +42,21 @@ namespace PantheonOfPharloom
             switch (mode)
             {
                 case ChallengeMode.Normal:
-                    _icon.material.color = Colors.Bronze;
+                    // _icon.material.color = Colors.Bronze;
                     _type.color = Colors.Bronze;
                     _type.text = "ATTUNED";
                     _counter.SetCurrent(1);
                     _counter.SetColor(Colors.Bronze);
                     break;
                 case ChallengeMode.DoubleDamage:
-                    _icon.material.color = Colors.Silver;
+                    // _icon.material.color = Colors.Silver;
                     _type.color = Colors.Silver;
                     _type.text = "ASCENDED";
                     _counter.SetCurrent(2);
                     _counter.SetColor(Colors.Silver);
                     break;
                 case ChallengeMode.Hitless:
-                    _icon.material.color = Colors.Gold;
+                    // _icon.material.color = Colors.Gold;
                     _type.color = Colors.Gold;
                     _type.text = "RADIANT";
                     _counter.SetCurrent(3);
