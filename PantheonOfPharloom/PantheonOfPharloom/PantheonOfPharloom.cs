@@ -272,6 +272,7 @@ namespace PantheonOfPharloom
             CloneMemoryUseMsg(display_message, item_clone);
             CloneMemoryUseMsg(display_message, journal_clone);
 
+            AudioUtil.InitializeClips();
 
             item_clone.AddComponent<BossRushUIController>();
             item_clone.AddComponent<DisableInventory>();

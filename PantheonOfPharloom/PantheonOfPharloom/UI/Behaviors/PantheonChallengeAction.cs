@@ -19,6 +19,7 @@ namespace PantheonOfPharloom
 
         public override IEnumerator Toggle()
         {
+            AudioUtil.UIConfirm.PlayUI(transform);
             var isVoid = gameObject.GetComponent<PantheonSelectable>().IsVoid;
 
             switch (pantheonType)

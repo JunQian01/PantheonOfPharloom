@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,6 +12,8 @@ namespace PantheonOfPharloom
         public int ButtonCount => Buttons.Count;
 
         public GameObject SelectedButton => (SelectedIndex >= 0 && SelectedIndex < Buttons.Count) ? Buttons[SelectedIndex] : null;
+
+        public event Action ButtonSelected;
 
         void Update()
         {
@@ -42,6 +45,7 @@ namespace PantheonOfPharloom
             SelectedIndex = index;
             InventoryCursor.ResetClampedPos();
             InventoryCursor.SetTarget(Buttons[SelectedIndex].transform);
+            ButtonSelected?.Invoke();
         }
         public void Next()
         {

@@ -2,12 +2,18 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
+using GlobalEnums;
+using GlobalSettings;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using InControl;
+using TeamCherry.Localization;
 using TMProOld;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityExplorer;
 
 
 namespace PantheonOfPharloom
@@ -38,7 +44,11 @@ namespace PantheonOfPharloom
         private GameObject _fightButton;
         private GameObject _selectButton;
         private GameObject _cancelButton;
+
+        private GameObject _difficultyButton;
         private Dictionary<(string, int), ChallengeMode> _modes = new();
+
+        private JournalItemManager _manager;
 
         void ActivateChallengeButtons()
         {
@@ -50,6 +60,7 @@ namespace PantheonOfPharloom
             _fightButton.SetActive(true);
             _cancelButton.SetActive(true);
             _selectButton.SetActive(false);
+            _difficultyButton.SetActive(true);
         }
 
         private void DeactivateChallengeButtons()
@@ -62,10 +73,19 @@ namespace PantheonOfPharloom
 
             _fightButton.SetActive(false);
             _cancelButton.SetActive(false);
+            _difficultyButton.SetActive(false);
             _selectButton.SetActive(true);
         }
 
+        void PlayMoveSound()
+        {
+            _manager.PlayMoveSound();
+        }
 
+        void PlayConfirm()
+        {
+            AudioUtil.UIConfirm.PlayUI(transform);
+        }
         public static void DumpAllFsms(PlayMakerFSM fsm)
         {
             PopLogger.Log($"--- FSM: {fsm.FsmName} on {fsm.gameObject.name} ---");
@@ -189,6 +209,7 @@ namespace PantheonOfPharloom
 
                     if (selected_button != null && SelectedBoss != null)
                     {
+                        PlayConfirm();
                         var mode = GetModeFromBossRecord(SelectedBoss, ChallengeButtonList.SelectedIndex);
                         var boss_enounter_info = BossRegistry.BossInfoByName[SelectedBoss.Record.name];
                         GameManager.instance.StartCoroutine(TransitionToChallenge(boss_enounter_info, ChallengeButtonList.SelectedIndex, mode));
@@ -220,6 +241,7 @@ namespace PantheonOfPharloom
 
                 if (selected_button != null && SelectedBoss != null)
                 {
+                    PlayMoveSound();
                     var key = (SelectedBoss.Record.name, ChallengeButtonList.SelectedIndex);
                     if (!_modes.TryGetValue(key, out var val))
                     {
@@ -295,8 +317,29 @@ namespace PantheonOfPharloom
             return new_ui_button;
         }
 
+        void CustomShow(InventoryItemComboButtonPromptDisplay display, HeroActionButton action1, HeroActionButton action2, LocalisedString text)
+        {
+            display.parentWithModifier.SetActive(true);
+            display.parentWithModifier.transform.Find("Plus Text").gameObject.SetActive(false);
+            display.parentWithoutModifier.SetActive(true);
+            display.modifierUp.SetActive(false);
+            display.modifierDown.SetActive(false);
+
+            display.actionButtonWithoutModifier.SetAction(action1);
+            display.actionButtonWithModifier.SetAction(action2);
+
+            var comp = display.modifierHoldPrompt.GetComponent<SetTextMeshProGameText>();
+            if (comp is not null)
+            {
+                comp.Text = text;
+            }
+            display.modifierHoldPrompt.transform.position += new Vector3(0.5f, 0, 0);
+            display.promptText.gameObject.SetActive(false);
+        }
+
         void Awake()
         {
+            _manager = gameObject.GetComponent<JournalItemManager>();
             if (Cursor == null)
             {
                 var cursor_go = transform.Find("Cursor").gameObject;
@@ -312,6 +355,8 @@ namespace PantheonOfPharloom
                 {
                     button.AddComponent<ChallengeButton>();
                 }
+
+                ChallengeButtonList.ButtonSelected += () => { PlayMoveSound(); };
             }
             if (InventoryProxyFSM == null)
             {
@@ -326,6 +371,15 @@ namespace PantheonOfPharloom
             _fightButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.Submit, "Fight");
             _cancelButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.None, "Back");
 
+            var combo_template = Resources.FindObjectsOfTypeAll<InventoryItemButtonPromptDisplayList>().FirstOrDefault();
+            if (combo_template is not null)
+            {
+                // TODO; figure out why tf this dont work
+                _difficultyButton = GameObject.Instantiate(combo_template.promptTemplateCombo.gameObject, horizontal_group.transform.parent);
+                _difficultyButton.transform.position = horizontal_group.transform.position + new Vector3(6f, -9.8f);
+                var combo_prompt = _difficultyButton.GetComponent<InventoryItemComboButtonPromptDisplay>();
+                CustomShow(combo_prompt, HeroActionButton.LEFT, HeroActionButton.RIGHT, new LocalisedString("Difficulty", "Hacky"));
+            }
             _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Extra, "Select", button_template.transform.position);
             horizontal_group.GetComponent<ChildArranger>().ArrangeChildrenHorizontal();
 
