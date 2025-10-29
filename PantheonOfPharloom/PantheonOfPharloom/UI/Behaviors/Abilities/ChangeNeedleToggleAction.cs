@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using GlobalSettings;
 using HarmonyLib;
 using MonoMod.RuntimeDetour;
 using TMProOld;
@@ -26,6 +27,7 @@ namespace PantheonOfPharloom
             var old_obj = displayStates[old_nail].DisplayObject;
             var new_obj = displayStates[new_nail].DisplayObject;
 
+            Audio.InventorySelectionMoveSound.PlayUI(transform);
             yield return AnimationUtil.TweenHorizontal(old_obj, new_obj, true, 0.2f, 1f);
             inventoryItemNail.UpdateState();
         }

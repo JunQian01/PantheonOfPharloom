@@ -89,6 +89,7 @@ namespace PantheonOfPharloom
                 ActiveInventory.Root.SetActive(true);
                 oldInventory.SetupFSMDisable();
 
+                AudioUtil.UIChangePane.PlayUI(transform);
                 yield return AnimationUtil.TweenHorizontal(oldInventory.Root, ActiveInventory.Root, toRight, 0.45f, 31f);
 
                 oldInventory.Disable();

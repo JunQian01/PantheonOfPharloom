@@ -16,10 +16,12 @@ namespace PantheonOfPharloom
             if (IsCursed)
             {
                 CrestUtil.Restore();
+                AudioUtil.UIUncursed.PlayUI(transform);
             }
             else
             {
                 CrestUtil.Cursed();
+                AudioUtil.UICursed.PlayUI(transform);
             }
             // _toggleEffect.SetActive(true);
             PopLogger.Log($"before set color");

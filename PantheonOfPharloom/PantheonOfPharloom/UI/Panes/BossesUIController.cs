@@ -241,7 +241,7 @@ namespace PantheonOfPharloom
 
                 if (selected_button != null && SelectedBoss != null)
                 {
-                    PlayMoveSound();
+                    AudioUtil.UISimpleToggle.PlayUI(transform);
                     var key = (SelectedBoss.Record.name, ChallengeButtonList.SelectedIndex);
                     if (!_modes.TryGetValue(key, out var val))
                     {
