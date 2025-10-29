@@ -136,6 +136,74 @@ namespace PantheonOfPharloom
                 new_prompt.data.UseText = new TeamCherry.Localization.LocalisedString(useText, "Hacky");
             new_prompt.display = display;
         }
+
+        GameObject CreateBoundOverlay()
+        {
+            var go = new GameObject("bound_overlay");
+            var chain_sprite = Resources.FindObjectsOfTypeAll<Sprite>().First(x => x.name == "elev_chain");
+            go.AddComponent<SpriteRenderer>().sprite = chain_sprite;
+            return go;
+        }
+
+
+        Texture2D ExtractRepeatingSpriteTexture(Sprite sprite)
+        {
+            var src = sprite.texture;
+            var rect = sprite.textureRect;
+            
+            // use RGBA32 to avoid BC7/4x4 block restrictions
+            var tex = new Texture2D((int)rect.width, (int)rect.height, TextureFormat.RGBA32, false);
+
+            var pixels = src.GetPixels(
+                (int)rect.x,
+                (int)rect.y,
+                (int)rect.width,
+                (int)rect.height
+            );
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+
+            tex.wrapMode = TextureWrapMode.Repeat;
+            return tex;
+        }
+
+        Sprite RepeatableSprite(Sprite original)
+        {
+            var tex = ExtractRepeatingSpriteTexture(original);
+            var new_sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), original.pixelsPerUnit);
+            return new_sprite;
+        }
+
+        GameObject CreateBoundChain(GameObject renderer_object, Transform parent, float length, float rotation)
+        {
+            var chain_sprite = Resources.FindObjectsOfTypeAll<Sprite>().First(x => x.name == "elev_chain");
+            var chain_overlay = GameObject.Instantiate(renderer_object, parent);
+            chain_overlay.name = "chain";
+            chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
+            var sr = chain_overlay.GetComponent<SpriteRenderer>();
+            sr.sprite = chain_sprite;
+            sr.sortingOrder = 10;
+            sr.drawMode = SpriteDrawMode.Tiled;
+            float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
+            sr.size = new Vector2(originalWidth, length);
+
+            chain_overlay.AddComponent<ScrollTexture>();
+            chain_overlay.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
+            return chain_overlay;
+        }
+
+        GameObject CreateBoundOverlay(GameObject renderer_object, Transform parent, float angle)
+        {
+            var go = new GameObject("bound_overlay");
+            go.transform.position = parent.position;
+            go.transform.parent = parent;
+            var left_chain = CreateBoundChain(renderer_object, go.transform, 10f, angle);
+            var right_chain = CreateBoundChain(renderer_object, go.transform, 10f, -angle);
+            left_chain.transform.SetScale2D(new Vector2(1f, 1f));
+            right_chain.transform.SetScale2D(new Vector2(1f, 1f));
+            return go;
+        }
         void Awake()
         {
             if (Manager is null)
@@ -157,6 +225,15 @@ namespace PantheonOfPharloom
                 AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
 
                 Needle.SetActive(true);
+
+                var nail5 = Needle.transform.Find("Nail5").gameObject;
+
+                CreateBoundOverlay(nail5, Needle.transform, 7.5f);
+                // sr.drawMode = SpriteDrawMode.Tiled;
+                // sr.size = new Vector2(sr.size.x, 10f);
+                // GameObject bound_overlay = CreateBoundOverlay();
+                // bound_overlay.transform.SetParent(Needle.transform);
+
 
                 PopLogger.Log($"Patched needle {Needle}");
 
