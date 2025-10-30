@@ -25,9 +25,7 @@ namespace PantheonOfPharloom
             }
             // _toggleEffect.SetActive(true);
             PopLogger.Log($"before set color");
-            float duration = 0.1f;
-            AnimationUtil.Shake(gameObject, duration, new Vector3(0.3f, 0, 0));
-            yield return new WaitForSecondsRealtime(duration);
+            yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));
             _sprite.material.color = !IsCursed ? Colors.Disable : Color.white;
             PopLogger.Log($"set color to {_sprite.material.color}");
         }

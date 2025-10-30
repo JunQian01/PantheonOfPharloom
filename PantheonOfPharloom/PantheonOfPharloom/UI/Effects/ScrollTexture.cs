@@ -10,7 +10,7 @@ namespace PantheonOfPharloom
 
         void Start()
         {
-            rend = GetComponent<Renderer> ();
+            rend = GetComponent<Renderer>();
         }
 
         void Update()

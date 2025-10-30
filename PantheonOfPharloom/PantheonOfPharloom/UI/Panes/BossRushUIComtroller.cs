@@ -150,7 +150,7 @@ namespace PantheonOfPharloom
         {
             var src = sprite.texture;
             var rect = sprite.textureRect;
-            
+
             // use RGBA32 to avoid BC7/4x4 block restrictions
             var tex = new Texture2D((int)rect.width, (int)rect.height, TextureFormat.RGBA32, false);
 
@@ -187,29 +187,28 @@ namespace PantheonOfPharloom
             sr.drawMode = SpriteDrawMode.Tiled;
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
-
+            chain_overlay.AddComponent<FlashingSprite>();
             chain_overlay.AddComponent<ScrollTexture>();
             chain_overlay.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
+            chain_overlay.SetActive(true);
             return chain_overlay;
         }
 
-        GameObject CreateBoundOverlay(GameObject renderer_object, Transform parent, float angle)
+        GameObject CreateBoundOverlay(GameObject renderer_object, Transform parent, float angle, float length)
         {
             var go = new GameObject("bound_overlay");
             go.transform.position = parent.position;
             go.transform.parent = parent;
-            var left_chain = CreateBoundChain(renderer_object, go.transform, 10f, angle);
-            var right_chain = CreateBoundChain(renderer_object, go.transform, 10f, -angle);
+            var left_chain = CreateBoundChain(renderer_object, go.transform, length, angle);
+            var right_chain = CreateBoundChain(renderer_object, go.transform, length, -angle);
             left_chain.transform.SetScale2D(new Vector2(1f, 1f));
             right_chain.transform.SetScale2D(new Vector2(1f, 1f));
+            go.SetActive(false);
             return go;
         }
-        void Awake()
+        void Start()
         {
-            if (Manager is null)
-            {
-                Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
-            }
+            Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
             var completion_text = transform.Find("Text Completion");
             if (completion_text is not null)
             {
@@ -217,160 +216,139 @@ namespace PantheonOfPharloom
             }
             var button_prompts = gameObject.transform.Find("Button Prompts").gameObject.GetComponent<InventoryItemButtonPromptDisplayList>();
             button_prompts.transform.position -= new Vector3(0f, 1f, 0f);
-            if (Needle is null)
+
+            Needle = transform.Find("Inv_Items/Needle").gameObject;
+            Needle.SetActive(false);
+            Needle.AddComponent<ChangeNeedleToggleAction>();
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            Needle.SetActive(true);
+            var nail5 = Needle.transform.Find("Nail5").gameObject;
+            CreateBoundOverlay(nail5, Needle.transform, 7.5f, 10f);
+
+            PopLogger.Log($"Patched needle {Needle}");
+
+
+
+            NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
+            NeedleShift.SetActive(false);
+
+            Destroy(NeedleShift.transform.Find("Shards").gameObject);
+            Destroy(NeedleShift.transform.Find("Geo").gameObject);
+
+            var health = NeedleShift.transform.Find("Heart Pieces").gameObject;
+            AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            CreateBoundOverlay(nail5, health.transform, 30f, 3.8f);
+            health.AddComponent<HealthToggleAction>();
+
+            var spool = NeedleShift.transform.Find("Spool Pieces").gameObject;
+            AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            CreateBoundOverlay(nail5, spool.transform, 30f, 3f);
+            spool.AddComponent<SilkToggleAction>();
+
+
+
+            Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
             {
-                Needle = transform.Find("Inv_Items/Needle").gameObject;
-                Needle.SetActive(false);
-                Needle.AddComponent<ChangeNeedleToggleAction>();
-                AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
-
-                Needle.SetActive(true);
-
-                var nail5 = Needle.transform.Find("Nail5").gameObject;
-
-                CreateBoundOverlay(nail5, Needle.transform, 7.5f);
-                // sr.drawMode = SpriteDrawMode.Tiled;
-                // sr.size = new Vector2(sr.size.x, 10f);
-                // GameObject bound_overlay = CreateBoundOverlay();
-                // bound_overlay.transform.SetParent(Needle.transform);
-
-
-                PopLogger.Log($"Patched needle {Needle}");
-
-                NeedleShift = transform.Find("Inv_Items/Needle Shift").gameObject;
-                NeedleShift.SetActive(false);
-
-                Destroy(NeedleShift.transform.Find("Shards").gameObject);
-                Destroy(NeedleShift.transform.Find("Geo").gameObject);
-
-                Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
+                {"Sprint", "hasDash"},
+                {"Harpoon Dash", "hasHarpoonDash"},
+                {"Eva Heal", "HasBoundCrestUpgrader"},
+                {"Super Jump", "hasSuperJump"},
+                {"Wall Jump", "hasWalljump"},
+                {"Needolin", "hasNeedolin"},
                 {
-                    {"Sprint", "hasDash"},
-                    {"Harpoon Dash", "hasHarpoonDash"},
-                    {"Eva Heal", "HasBoundCrestUpgrader"},
-                    {"Super Jump", "hasSuperJump"},
-                    {"Wall Jump", "hasWalljump"},
-                    {"Needolin", "hasNeedolin"},
-                    {
-                       "Toggle Cloak", nameof(PlayerData.instance.hasDoubleJump)
-                    },
-                };
+                    "Toggle Cloak", nameof(PlayerData.instance.hasDoubleJump)
+                },
+            };
 
-                var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
-                var big_spool = NeedleShift.transform.Find("Spool Group/Spool");
-                if (spool_group is not null)
+            var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
+            var big_spool = NeedleShift.transform.Find("Spool Group/Spool");
+            if (spool_group is not null)
+            {
+                spool_group.transform.parent.transform.position -= new Vector3(0f, 2f, 0f);
+                PopLogger.Log("Found spool_group");
+                foreach (var (ob_name, player_data_bool) in display_to_playerBool)
                 {
-                    PopLogger.Log("Found spool_group");
-                    foreach (var (ob_name, player_data_bool) in display_to_playerBool)
+                    var spool_item = spool_group.transform.Find(ob_name)?.gameObject;
+                    if (spool_item is null)
                     {
-                        var spool_item = spool_group.transform.Find(ob_name)?.gameObject;
-                        if (spool_item is null)
-                        {
-                            continue;
-                        }
-                        if (ob_name == "Eva Heal")
-                        {
-                            Destroy(spool_item);
-                        }
-                        spool_item.SetActive(true);
-                        PopLogger.Log($"Found {spool_item}");
-                        var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
-                        ability_toggle_comp.sprite = spool_item.GetComponent<SpriteRenderer>();
-                        ability_toggle_comp.abilityBoolName = player_data_bool;
-                        AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                        continue;
                     }
-                    // Create faydownbloack and special curse
-                    //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
-                    // var cloak = GameObject.Find("Equipment/Toggle Cloak")?.transform;
-                    // cloak.parent = spool_group.transform;
-                    var cloak = CreateCollectableItemStatesClone("Dresses", "Toggle Cloak", spool_group.transform);
-                    cloak.buttonPromptDisplay = null;
-                    cloak.transform.SetScale2D(new Vector2(0.75f, 0.75f));
-                    cloak.gameObject.SetActive(true);
-
-                    cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
-                    AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
-
-
-                    var tools = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Toggle Tools", spool_group.transform);
-                    tools.buttonPromptDisplay = null;
-                    tools.transform.SetScale2D(new Vector2(0.75f, 0.75f));
-                    tools.gameObject.SetActive(true);
-
-                    tools.gameObject.AddComponent<ChangeToolsAction>();
-                    AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle Capacity");
-                    AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle Damage", replace: false);
-
-                    var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
-                    curse.buttonPromptDisplay = null;
-                    curse.gameObject.AddComponent<SetCursedAction>();
-                    AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
-
-                    curse.buttonPromptDisplay = null;
-                    curse.transform.position = big_spool.position;
-                    curse.transform.SetScale2D(new Vector2(0.90f, 0.90f));
-                    curse.gameObject.SetActive(true);
-
-                    spool_group.GetComponent<RadialLayoutUI>().UpdatePositions();
-
-                    if (big_spool is not null)
+                    if (ob_name == "Eva Heal")
                     {
-                        Destroy(big_spool.gameObject);
+                        Destroy(spool_item);
                     }
+                    spool_item.SetActive(true);
+                    PopLogger.Log($"Found {spool_item}");
+                    var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
+                    ability_toggle_comp.sprite = spool_item.GetComponent<SpriteRenderer>();
+                    ability_toggle_comp.abilityBoolName = player_data_bool;
+                    AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
                 }
+                // Create faydownbloack and special curse
+                //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
+                // var cloak = GameObject.Find("Equipment/Toggle Cloak")?.transform;
+                // cloak.parent = spool_group.transform;
+                var cloak = CreateCollectableItemStatesClone("Dresses", "Toggle Cloak", spool_group.transform);
+                cloak.buttonPromptDisplay = null;
+                cloak.transform.SetScale2D(new Vector2(0.75f, 0.75f));
+                cloak.gameObject.SetActive(true);
 
-                PopLogger.Log($"Patched needle shift {NeedleShift}");
-                NeedleShift.SetActive(true);
+                cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
+                AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
 
-                // var spine_coil = PantheonOfPharloom.PreloadedObjects["black_thread"];
-                // if (spine_coil != null)
-                // {
 
-                //     var spine_coil_instance = GameObject.Instantiate(spine_coil);
-                //     DontDestroyOnLoad(spine_coil_instance);
-                //     //int layer = LayerMask.NameToLayer("UI");
-                //     //SetLayerRecursively(spine_coil_instance, layer); 
-                //     //Destroy(spine_coil_instance.GetComponent<BlackThreadStrand>());
-                //     // var animator = spine_coil_instance.GetComponent<Animator>();
-                //     // animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-                //     // spine_coil.transform.localPosition = Vector3.zero;
-                //     // spine_coil_instance.transform.SetScaleY(1);
-                //     // spine_coil_instance.SetActive(true);
-                //     // animator.Play(BlackThreadStrand._rageStartAnim, 0, 0f);
+                var tools = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Toggle Tools", spool_group.transform);
+                tools.buttonPromptDisplay = null;
+                tools.transform.SetScale2D(new Vector2(0.75f, 0.75f));
+                tools.gameObject.SetActive(true);
 
-                // }
+                tools.gameObject.AddComponent<ChangeToolsAction>();
+                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle Capacity");
+                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle Damage", replace: false);
+
+                var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
+                curse.buttonPromptDisplay = null;
+                curse.gameObject.AddComponent<SetCursedAction>();
+                AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+
+                curse.buttonPromptDisplay = null;
+                curse.transform.position = big_spool.position;
+                curse.transform.SetScale2D(new Vector2(0.90f, 0.90f));
+                curse.gameObject.SetActive(true);
+
+                var radial = spool_group.GetComponent<RadialLayoutUI>();
+                radial.counterClockwise = true;
+                radial.UpdatePositions();
+
+                if (big_spool is not null)
+                {
+                    Destroy(big_spool.gameObject);
+                }
             }
 
-            if (_actButtonsParent is null)
-            {
-                _actButtonsParent = transform.Find("Act Buttons(Clone)").gameObject;
+            PopLogger.Log($"Patched needle shift {NeedleShift}");
+            NeedleShift.SetActive(true);
 
-                for (int i = 0; i < _actButtonsParent.transform.childCount; i++)
-                {
-                    var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
-                    child_go.SetActive(false);
-                    child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
-                    AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Begin");
-                    PopLogger.Log($"Added component to {child_go}");
-                    child_go.SetActive(true);
-                }
+            _actButtonsParent = transform.Find("Act Buttons(Clone)").gameObject;
+
+            for (int i = 0; i < _actButtonsParent.transform.childCount; i++)
+            {
+                var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
+                child_go.SetActive(false);
+                child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
+                AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Begin");
+                PopLogger.Log($"Added component to {child_go}");
+                child_go.SetActive(true);
             }
             // add shit to the button
 
+            var cursor_go = transform.Find("Cursor").gameObject;
+            cursor_go.SetActive(true);
+            Cursor = cursor_go.GetComponent<InventoryCursor>();
 
-            if (Cursor is null)
-            {
-                var cursor_go = transform.Find("Cursor").gameObject;
-                cursor_go.SetActive(true);
-                Cursor = cursor_go.GetComponent<InventoryCursor>();
-            }
-            if (InventoryProxyFSM is null)
-            {
-                InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
-                PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
-
-            }
-
+            InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
+            PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
         }
 
         void OnEnable()

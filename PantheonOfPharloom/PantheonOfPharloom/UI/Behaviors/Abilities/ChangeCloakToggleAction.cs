@@ -34,9 +34,7 @@ namespace PantheonOfPharloom
             var new_state = _state[(prev_state + 1) % _state.Length];
             PopLogger.Log($"{prev_state} -> {new_state}");
             AssignNewState(new_state);
-            float duration = 0.1f;
-            AnimationUtil.Shake(gameObject, duration, new Vector3(0.3f, 0, 0));
-            yield return new WaitForSecondsRealtime(duration);
+            yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));
             _inventoryItemCollectable.UpdateItemDisplay();
         }
 
