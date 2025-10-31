@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http.Headers;
 using HutongGames.PlayMaker;
+using HutongGames.PlayMaker.Actions;
 using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.UI;
@@ -170,7 +171,7 @@ namespace PantheonOfPharloom
 
         Sprite RepeatableSprite(Sprite original)
         {
-            var tex = ExtractRepeatingSpriteTexture(original).ShiftHue(0.45f, 1.5f);
+            var tex = ExtractRepeatingSpriteTexture(original).ShiftHue(0.47f, 1.2f);
             var new_sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), original.pixelsPerUnit);
             return new_sprite;
         }
@@ -185,13 +186,14 @@ namespace PantheonOfPharloom
             chain_overlay.name = "chain";
             chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
             var sr = chain_overlay.GetComponent<SpriteRenderer>();
+            sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Custom/ScrollTexture"));
             sr.sprite = new_chain_sprite;
             sr.sortingOrder = 10;
             sr.drawMode = SpriteDrawMode.Tiled;
-            sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
+            // sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
-            chain_overlay.AddComponent<FlashingSprite>();
+            sr.material.mainTextureOffset = new Vector2(0.349f, 0f);
             chain_overlay.AddComponent<ScrollTexture>();
             chain_overlay.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
             chain_overlay.SetActive(true);

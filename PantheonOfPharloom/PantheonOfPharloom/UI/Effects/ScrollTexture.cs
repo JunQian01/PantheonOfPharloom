@@ -5,18 +5,22 @@ namespace PantheonOfPharloom
     public class ScrollTexture : MonoBehaviour
     {
         // Scroll main texture based on time
-        float scrollSpeed = 0.2f;
-        Renderer rend;
+        public float scrollSpeed = 0.2f;
 
+        public int direction = -1;
+        SpriteRenderer rend;
+
+        private float offsetX;
         void Start()
         {
-            rend = GetComponent<Renderer>();
+            rend = GetComponent<SpriteRenderer>();
+            offsetX = rend.material.mainTextureOffset.x;
         }
 
         void Update()
         {
             float offset = Time.unscaledTime * scrollSpeed;
-            rend.material.SetTextureOffset("_MainTex", new Vector2(0, -offset));
+            rend.material.mainTextureOffset = new Vector2(offsetX, offset * direction);
         }
     }
 }
