@@ -4,6 +4,7 @@ using GlobalSettings;
 using HarmonyLib;
 using MonoMod.RuntimeDetour;
 using TMProOld;
+using UnityEngine;
 
 
 namespace PantheonOfPharloom
@@ -15,6 +16,8 @@ namespace PantheonOfPharloom
         private InventoryItemNail inventoryItemNail;
 
         private InventoryItemCollectableManager manager;
+
+        private GameObject _boundOverlay;
 
         public override IEnumerator Toggle()
         {
@@ -35,7 +38,12 @@ namespace PantheonOfPharloom
 
         public override IEnumerator Extra()
         {
-            yield return null;
+            if (_boundOverlay.activeSelf)
+                AudioUtil.UIBarbedBraceletUnequip.PlayUI(transform);
+            else
+                AudioUtil.UIBarbedBraceletEquip.PlayUI(transform);
+            yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));
+            _boundOverlay.SetActive(!_boundOverlay.activeSelf);
         }
 
         void InfiniteNailDamage()
@@ -50,23 +58,18 @@ namespace PantheonOfPharloom
             ).Apply();
         }
 
-        void Awake()
+        void Start()
         {
 #if DEBUG
             InfiniteNailDamage();
             // PlayerData.instance.health = 999999;
             // PlayerData.instance.maxHealth = 999999;
 #endif
-            if (inventoryItemNail == null)
-            {
-                PopLogger.Log("trying to find nail");
-                inventoryItemNail = gameObject.GetComponent<InventoryItemNail>();
-                PopLogger.Log($"{inventoryItemNail} to find nail");
-            }
-            if (manager == null)
-            {
-                manager = gameObject.GetComponentInParent<InventoryItemCollectableManager>();
-            }
+            _boundOverlay = transform.Find("bound_overlay")?.gameObject;
+            PopLogger.Log("trying to find nail");
+            inventoryItemNail = gameObject.GetComponent<InventoryItemNail>();
+            PopLogger.Log($"{inventoryItemNail} to find nail");
+            manager = gameObject.GetComponentInParent<InventoryItemCollectableManager>();
         }
     }
 }

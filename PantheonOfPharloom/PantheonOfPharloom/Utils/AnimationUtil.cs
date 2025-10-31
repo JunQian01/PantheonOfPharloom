@@ -24,13 +24,14 @@ namespace PantheonOfPharloom
             PopLogger.Log("tween done");
         }
 
-        public static void Shake(GameObject gameObject, float duration, Vector3 amount)
+        public static IEnumerator Shake(GameObject gameObject, float duration, Vector3 amount)
         {
             iTween.ShakePosition(gameObject, iTween.Hash(
                 "amount", amount,
                 "time", duration,
                 "ignoretimescale", true
             ));
+            yield return new WaitForSecondsRealtime(duration);
         }
     }
 }

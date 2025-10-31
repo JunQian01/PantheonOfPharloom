@@ -34,9 +34,7 @@ namespace PantheonOfPharloom
             else
                 PlaySound(_disableSound);
 
-            float duration = 0.1f;
-            AnimationUtil.Shake(gameObject, duration, new Vector3(0.1f, 0, 0));
-            yield return new WaitForSecondsRealtime(duration);
+            yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.1f, 0, 0));
             SetSpriteColor(enabled);
             PopLogger.Log("returning hjere");
         }

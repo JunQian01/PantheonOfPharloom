@@ -22,9 +22,7 @@ namespace PantheonOfPharloom
         private GameObject _descPane;
         IEnumerator DoUpdateEffect()
         {
-            float duration = 0.1f;
-            AnimationUtil.Shake(gameObject, duration, new Vector3(0.3f, 0, 0));
-            yield return new WaitForSecondsRealtime(duration);
+            yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));
             _inventoryItemCollectable.UpdateItemDisplay();
             _desc_go?.SetActive(false);
             _desc_go?.SetActive(true);
