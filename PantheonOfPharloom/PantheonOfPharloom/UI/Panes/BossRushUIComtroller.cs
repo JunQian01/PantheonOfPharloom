@@ -148,7 +148,7 @@ namespace PantheonOfPharloom
 
         Texture2D ExtractRepeatingSpriteTexture(Sprite sprite)
         {
-            var src = sprite.texture;
+            var src = sprite.texture.CopyTexture();
             var rect = sprite.textureRect;
 
             // use RGBA32 to avoid BC7/4x4 block restrictions
@@ -170,7 +170,7 @@ namespace PantheonOfPharloom
 
         Sprite RepeatableSprite(Sprite original)
         {
-            var tex = ExtractRepeatingSpriteTexture(original);
+            var tex = ExtractRepeatingSpriteTexture(original).ShiftHue(0.45f, 1.5f);
             var new_sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), original.pixelsPerUnit);
             return new_sprite;
         }
@@ -178,13 +178,17 @@ namespace PantheonOfPharloom
         GameObject CreateBoundChain(GameObject renderer_object, Transform parent, float length, float rotation)
         {
             var chain_sprite = Resources.FindObjectsOfTypeAll<Sprite>().First(x => x.name == "elev_chain");
+
+            var new_chain_sprite = RepeatableSprite(chain_sprite);
+
             var chain_overlay = GameObject.Instantiate(renderer_object, parent);
             chain_overlay.name = "chain";
             chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
             var sr = chain_overlay.GetComponent<SpriteRenderer>();
-            sr.sprite = chain_sprite;
+            sr.sprite = new_chain_sprite;
             sr.sortingOrder = 10;
             sr.drawMode = SpriteDrawMode.Tiled;
+            sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
             chain_overlay.AddComponent<FlashingSprite>();
