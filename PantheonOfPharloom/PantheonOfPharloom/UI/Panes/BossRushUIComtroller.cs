@@ -147,54 +147,22 @@ namespace PantheonOfPharloom
         }
 
 
-        Texture2D ExtractRepeatingSpriteTexture(Sprite sprite)
-        {
-            var src = sprite.texture.CopyTexture();
-            var rect = sprite.textureRect;
-
-            // use RGBA32 to avoid BC7/4x4 block restrictions
-            var tex = new Texture2D((int)rect.width, (int)rect.height, TextureFormat.RGBA32, false);
-
-            var pixels = src.GetPixels(
-                (int)rect.x,
-                (int)rect.y,
-                (int)rect.width,
-                (int)rect.height
-            );
-
-            tex.SetPixels(pixels);
-            tex.Apply();
-
-            tex.wrapMode = TextureWrapMode.Repeat;
-            return tex;
-        }
-
-        Sprite RepeatableSprite(Sprite original)
-        {
-            var tex = ExtractRepeatingSpriteTexture(original).ShiftHue(0.47f, 1.2f);
-            var new_sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), original.pixelsPerUnit);
-            return new_sprite;
-        }
-
         GameObject CreateBoundChain(GameObject renderer_object, Transform parent, float length, float rotation)
         {
-            var chain_sprite = Resources.FindObjectsOfTypeAll<Sprite>().First(x => x.name == "elev_chain");
-
-            var new_chain_sprite = RepeatableSprite(chain_sprite);
-
             var chain_overlay = GameObject.Instantiate(renderer_object, parent);
             chain_overlay.name = "chain";
             chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
             var sr = chain_overlay.GetComponent<SpriteRenderer>();
             sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Custom/ScrollTexture"));
-            sr.sprite = new_chain_sprite;
+            sr.sprite = SpriteUtil.ChainSprite;
             sr.sortingOrder = 10;
             sr.drawMode = SpriteDrawMode.Tiled;
             // sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
-            sr.material.mainTextureOffset = new Vector2(0.349f, 0f);
             chain_overlay.AddComponent<ScrollTexture>();
+            sr.material.SetColor("_Color", Colors.Gold);
+            sr.material.SetFloat("_SpeedX", 0f);
             chain_overlay.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
             chain_overlay.SetActive(true);
             return chain_overlay;

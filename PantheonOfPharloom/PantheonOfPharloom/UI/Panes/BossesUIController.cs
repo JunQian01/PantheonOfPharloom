@@ -13,7 +13,6 @@ using TeamCherry.Localization;
 using TMProOld;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityExplorer;
 
 
 namespace PantheonOfPharloom
