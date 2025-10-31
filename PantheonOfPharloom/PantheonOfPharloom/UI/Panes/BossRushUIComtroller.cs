@@ -147,9 +147,12 @@ namespace PantheonOfPharloom
         }
 
 
-        GameObject CreateBoundChain(GameObject renderer_object, Transform parent, float length, float rotation)
+        GameObject CreateBoundChain(Transform parent, float length, float rotation)
         {
-            var chain_overlay = GameObject.Instantiate(renderer_object, parent);
+            var chain_overlay = new GameObject("chain_overlay",typeof(SpriteRenderer));
+            chain_overlay.transform.position = parent.position;
+            SetLayerRecursively(chain_overlay, LayerMask.NameToLayer("UI"));
+            chain_overlay.transform.parent = parent;
             chain_overlay.name = "chain";
             chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
             var sr = chain_overlay.GetComponent<SpriteRenderer>();
@@ -157,6 +160,7 @@ namespace PantheonOfPharloom
             sr.sprite = SpriteUtil.ChainSprite;
             sr.sortingOrder = 10;
             sr.drawMode = SpriteDrawMode.Tiled;
+            sr.sortingLayerName = "Inventory";
             // sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
@@ -168,18 +172,19 @@ namespace PantheonOfPharloom
             return chain_overlay;
         }
 
-        GameObject CreateBoundOverlay(GameObject renderer_object, Transform parent, float angle, float length)
+        GameObject CreateBoundOverlay(Transform parent, float angle, float length)
         {
             var go = new GameObject("bound_overlay");
             go.transform.position = parent.position;
             go.transform.parent = parent;
-            var left_chain = CreateBoundChain(renderer_object, go.transform, length, angle);
-            var right_chain = CreateBoundChain(renderer_object, go.transform, length, -angle);
+            var left_chain = CreateBoundChain(go.transform, length, angle);
+            var right_chain = CreateBoundChain(go.transform, length, -angle);
             left_chain.transform.SetScale2D(new Vector2(1f, 1f));
             right_chain.transform.SetScale2D(new Vector2(1f, 1f));
             go.SetActive(false);
             return go;
         }
+
         void Start()
         {
             Manager = gameObject.GetComponent<InventoryItemCollectableManager>();
@@ -197,8 +202,7 @@ namespace PantheonOfPharloom
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
             Needle.SetActive(true);
-            var nail5 = Needle.transform.Find("Nail5").gameObject;
-            CreateBoundOverlay(nail5, Needle.transform, 7.5f, 10f);
+            CreateBoundOverlay(Needle.transform, 7.5f, 10f);
 
             PopLogger.Log($"Patched needle {Needle}");
 
@@ -212,12 +216,12 @@ namespace PantheonOfPharloom
 
             var health = NeedleShift.transform.Find("Heart Pieces").gameObject;
             AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
-            CreateBoundOverlay(nail5, health.transform, 30f, 3.8f);
+            CreateBoundOverlay(health.transform, 30f, 3.8f);
             health.AddComponent<HealthToggleAction>();
 
             var spool = NeedleShift.transform.Find("Spool Pieces").gameObject;
             AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
-            CreateBoundOverlay(nail5, spool.transform, 30f, 3f);
+            CreateBoundOverlay(spool.transform, 30f, 3f);
             spool.AddComponent<SilkToggleAction>();
 
 
