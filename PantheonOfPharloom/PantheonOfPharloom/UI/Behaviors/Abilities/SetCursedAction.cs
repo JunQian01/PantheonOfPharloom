@@ -1,5 +1,6 @@
 using System.Collections;
 using GlobalSettings;
+using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
 namespace PantheonOfPharloom
@@ -23,6 +24,8 @@ namespace PantheonOfPharloom
                 CrestUtil.Cursed();
                 AudioUtil.UICursed.PlayUI(transform);
             }
+
+
             // _toggleEffect.SetActive(true);
             PopLogger.Log($"before set color");
             yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));

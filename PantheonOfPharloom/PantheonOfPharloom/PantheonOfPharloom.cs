@@ -56,7 +56,7 @@ namespace PantheonOfPharloom
             Harmony harmony = new("patcher");
             harmony.PatchAll();
 
-            HeroControllerHooks.Initialize();
+            Hooks.Initialize();
 
             PantheonOfPharloom.Instance = this;
 

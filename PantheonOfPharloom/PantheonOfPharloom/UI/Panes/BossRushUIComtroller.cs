@@ -150,7 +150,7 @@ namespace PantheonOfPharloom
 
         GameObject CreateBoundChain(Transform parent, float length, float rotation, string sortingLayer = "Inventory", int sortingOrder = 10, Color? color = null)
         {
-            var chain_overlay = new GameObject("chain_overlay",typeof(SpriteRenderer));
+            var chain_overlay = new GameObject("chain_overlay", typeof(SpriteRenderer));
             chain_overlay.transform.position = parent.position;
             chain_overlay.transform.parent = parent;
             chain_overlay.name = "chain";
