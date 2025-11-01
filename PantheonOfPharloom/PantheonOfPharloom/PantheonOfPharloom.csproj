@@ -48,7 +48,9 @@
     <Reference Include="TeamCherry.NestedFadeGroup">
       <HintPath>$(GameData)/TeamCherry.NestedFadeGroup.dll</HintPath>
     </Reference>
-
+    <Reference Include="TeamCherry.TK2D">
+      <HintPath>$(GameData)/TeamCherry.TK2D.dll</HintPath>
+    </Reference>
     <!-- UnityEngine modules -->
     <Reference Include="UnityEngine">
       <HintPath>$(GameData)/UnityEngine.dll</HintPath>

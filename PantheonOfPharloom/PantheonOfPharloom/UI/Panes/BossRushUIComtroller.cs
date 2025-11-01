@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Net.Http.Headers;
+using HarmonyLib;
 using HutongGames.PlayMaker;
 using HutongGames.PlayMaker.Actions;
 using TeamCherry.Localization;
@@ -147,42 +148,61 @@ namespace PantheonOfPharloom
         }
 
 
-        GameObject CreateBoundChain(Transform parent, float length, float rotation)
+        GameObject CreateBoundChain(Transform parent, float length, float rotation, string sortingLayer = "Inventory", int sortingOrder = 10, Color? color = null)
         {
             var chain_overlay = new GameObject("chain_overlay",typeof(SpriteRenderer));
             chain_overlay.transform.position = parent.position;
-            SetLayerRecursively(chain_overlay, LayerMask.NameToLayer("UI"));
             chain_overlay.transform.parent = parent;
             chain_overlay.name = "chain";
             chain_overlay.transform.SetScale2D(new Vector2(1f, 1f));
             var sr = chain_overlay.GetComponent<SpriteRenderer>();
             sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Custom/ScrollTexture"));
             sr.sprite = SpriteUtil.ChainSprite;
-            sr.sortingOrder = 10;
+            sr.sortingOrder = sortingOrder;
             sr.drawMode = SpriteDrawMode.Tiled;
-            sr.sortingLayerName = "Inventory";
+            sr.sortingLayerName = sortingLayer;
             // sr.material = new Material(Resources.FindObjectsOfTypeAll<Shader>().First(x => x.name == "Legacy Shaders/Particles/Alpha Blended Premultiply"));
             float originalWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
             sr.size = new Vector2(originalWidth, length);
             chain_overlay.AddComponent<ScrollTexture>();
-            sr.material.SetColor("_Color", Colors.Gold);
+            if (color.HasValue)
+            {
+                sr.color = color.Value;
+            }
             sr.material.SetFloat("_SpeedX", 0f);
             chain_overlay.transform.localRotation = Quaternion.Euler(0f, 0f, rotation);
             chain_overlay.SetActive(true);
             return chain_overlay;
         }
 
-        GameObject CreateBoundOverlay(Transform parent, float angle, float length)
+        GameObject CreateBoundOverlay(Transform parent, float angle, float length, string sortingLayer = "Inventory", int sortingOrder = 10, Color? color = null)
         {
             var go = new GameObject("bound_overlay");
             go.transform.position = parent.position;
             go.transform.parent = parent;
-            var left_chain = CreateBoundChain(go.transform, length, angle);
-            var right_chain = CreateBoundChain(go.transform, length, -angle);
+            var left_chain = CreateBoundChain(go.transform, length, angle, sortingLayer, sortingOrder, color);
+            var right_chain = CreateBoundChain(go.transform, length, -angle, sortingLayer, sortingOrder, color);
             left_chain.transform.SetScale2D(new Vector2(1f, 1f));
             right_chain.transform.SetScale2D(new Vector2(1f, 1f));
             go.SetActive(false);
+            SetLayerRecursively(go, LayerMask.NameToLayer("UI"));
             return go;
+        }
+
+        void CreateHudBoundOverlay()
+        {
+            var hud = GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas");
+            var health = hud.Find("Health").gameObject;
+
+            PopLogger.Log($"Found health {health}");
+            foreach (var fsm in Enumerable.Range(0, health.transform.childCount).Select(i => health.transform.GetChild(i).gameObject.LocateMyFSM("health_display")))
+            {
+                if (fsm is null) continue;
+                var go = fsm.gameObject;
+                var overlay = CreateBoundOverlay(go.transform, 30f, 2f, "Over", color: Color.red);
+                overlay.SetActive(false);
+                overlay.transform.SetScale2D(new Vector2(0.5f, 0.5f));
+            }
         }
 
         void Start()
@@ -224,7 +244,7 @@ namespace PantheonOfPharloom
             CreateBoundOverlay(spool.transform, 30f, 3f);
             spool.AddComponent<SilkToggleAction>();
 
-
+            CreateHudBoundOverlay();
 
             Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
             {
