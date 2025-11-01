@@ -7,10 +7,10 @@ namespace PantheonOfPharloom
     {
         private static string _previousCrest = null;
 
-        static void ChangeWithHudEffects(string name)
+        public static void ChangeWithHudEffects(string name, bool removeTools = false)
         {
             BindOrbHudFrame.ForceNextInstant = true;
-            ToolItemManager.AutoEquip(ToolItemManager.Instance.crestList.First(x => x.name == name), true, false);
+            ToolItemManager.AutoEquip(ToolItemManager.Instance.crestList.First(x => x.name == name), true, removeTools);
             BindOrbHudFrame.ForceNextInstant = false;
         }
         public static void Cursed()

@@ -9,6 +9,7 @@ using HutongGames.PlayMaker.Actions;
 using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.UI;
+using static InventoryItemManager.SelectionDirection;
 
 
 namespace PantheonOfPharloom
@@ -50,13 +51,25 @@ namespace PantheonOfPharloom
         }
 
 
-        InventoryItemCollectable CreateCollectableItemStatesClone(string orig_name, string new_name, Transform parent)
+        InventoryItemCollectable CreateCollectableItemStatesClone(string orig_name, string new_name, Transform parent, string display_name = null, string description = null, bool addExtraDesc = true)
         {
             var dresses = CollectableItemManager.GetItemByName(orig_name) as CollectableItemStates;
             var new_dress = ScriptableObject.Instantiate(dresses);
             var collectable = Instantiate(Manager.templateItem, parent);
             collectable.name = new_name;
-            if (new_dress.ExtraDescriptionSection is not null)
+
+            if (display_name is not null && new_dress.states is not null)
+            {
+                // Use an indexed loop to modify the elements directly (foreach iteration variables are read-only)
+                for (int i = 0; i < new_dress.states.Length; i++)
+                {
+                    if (display_name is not null)
+                        new_dress.states[i].DisplayName = new LocalisedString(display_name, "Hacky");
+                    if (description is not null)
+                        new_dress.states[i].Description = new LocalisedString(description, "Hacky");
+                }
+            }
+            if (addExtraDesc && new_dress.ExtraDescriptionSection is not null)
             {
                 new_dress.extraDescriptionSection = GameObject.Instantiate(new_dress.ExtraDescriptionSection);
                 PopLogger.Log(collectable.extraDesc);
@@ -180,8 +193,8 @@ namespace PantheonOfPharloom
             var go = new GameObject("bound_overlay");
             go.transform.position = parent.position;
             go.transform.parent = parent;
-            var left_chain = CreateBoundChain(go.transform, length, angle, sortingLayer, sortingOrder, color);
-            var right_chain = CreateBoundChain(go.transform, length, -angle, sortingLayer, sortingOrder, color);
+            var left_chain = CreateBoundChain(go.transform, length, angle, sortingLayer, sortingOrder, color ?? Colors.Bronze);
+            var right_chain = CreateBoundChain(go.transform, length, -angle, sortingLayer, sortingOrder, color ?? Colors.Bronze);
             left_chain.transform.SetScale2D(new Vector2(1f, 1f));
             right_chain.transform.SetScale2D(new Vector2(1f, 1f));
             go.SetActive(false);
@@ -203,6 +216,25 @@ namespace PantheonOfPharloom
                 overlay.SetActive(false);
                 overlay.transform.SetScale2D(new Vector2(0.5f, 0.5f));
             }
+        }
+
+        GameObject CreateSkillSelectable(Transform parent)
+        {
+            var go = new GameObject("Skill Selectable", typeof(InventorySeletableWithName));
+            go.transform.parent = parent;
+            var selectable = go.GetComponent<InventorySeletableWithName>();
+            selectable.cursorGlow = Color.white;
+            selectable.name = "Skill";
+            selectable.displayName = "Skill";
+            selectable.description = "Bind skills.";
+            var renderer = go.AddComponent<SpriteRenderer>();
+            SetLayerRecursively(go, LayerMask.NameToLayer("UI"));
+            renderer.sortingLayerName = "Inventory";
+            renderer.sprite = Resources.FindObjectsOfTypeAll<Sprite>().First(x => x.name == "S_needle_throw");
+
+            var rect_transform = go.AddComponent<BoxCollider2D>();
+            rect_transform.size = renderer.sprite.bounds.size + new Vector3(0.5f, 0.5f, 0f);
+            return go;
         }
 
         void Start()
@@ -246,6 +278,47 @@ namespace PantheonOfPharloom
 
             CreateHudBoundOverlay();
 
+
+
+            var tools_and_skills = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Bind Tools and Skills", spool.transform.parent, "Tools and Skills", "Bind tools and skills", false);
+            (tools_and_skills.Item as CollectableItemStates).states[1].Test.TestGroups = [];
+            tools_and_skills.transform.position = spool.transform.position - new Vector3(0f, 3.0f, 0f);
+            tools_and_skills.buttonPromptDisplay = null;
+            tools_and_skills.gameObject.SetActive(true);
+            AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
+            CreateBoundOverlay(tools_and_skills.transform, 30f, 1.8f);
+            tools_and_skills.gameObject.AddComponent<ToolsToggleAction>();
+
+
+            var tools_and_skills_selectable = tools_and_skills.GetComponent<InventoryItemSelectableDirectional>();
+
+            var spool_selectable = spool.GetComponent<InventoryItemSelectableDirectional>();
+
+            tools_and_skills_selectable.Selectables = [.. spool_selectable.Selectables];
+            tools_and_skills_selectable.Selectables[(int) Up] = spool_selectable;
+
+            spool_selectable.Selectables[(int)Down] = tools_and_skills_selectable;
+
+            var health_selectable = health.GetComponent<InventoryItemSelectableDirectional>();
+
+            var skill_selectable = CreateSkillSelectable(health.transform.parent);
+            AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
+            CreateBoundOverlay(skill_selectable.transform, 30f, 1.8f);
+            skill_selectable.AddComponent<SkillToggleAction>();
+
+
+            skill_selectable.transform.SetScale2D(new Vector2(1.2f, 1.2f));
+            skill_selectable.transform.position = health.transform.position - new Vector3(0f, 3.0f, 0f);
+            var skill_selectable_component = skill_selectable.GetComponent<InventorySeletableWithName>();
+            skill_selectable_component.Selectables[(int)Left] = Needle.GetComponent<InventoryItemSelectableDirectional>();
+            skill_selectable_component.Selectables[(int)Down] = spool_selectable;
+            skill_selectable_component.Selectables[(int)Right] = tools_and_skills_selectable;
+            skill_selectable_component.Selectables[(int)Up] = health_selectable;
+
+            health_selectable.Selectables[(int)Down] = skill_selectable_component;
+
+            tools_and_skills_selectable.Selectables[(int) Left] = skill_selectable_component;
+
             Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
             {
                 {"Sprint", "hasDash"},
@@ -260,10 +333,14 @@ namespace PantheonOfPharloom
             };
 
             var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
+
+            var spool_group_selectable = spool_group.transform.parent.GetComponent<InventoryItemSelectableDirectional>();
+            spool_group_selectable.Selectables[(int)Up] = skill_selectable_component;
+
             var big_spool = NeedleShift.transform.Find("Spool Group/Spool");
             if (spool_group is not null)
             {
-                spool_group.transform.parent.transform.position -= new Vector3(0f, 2f, 0f);
+                spool_group.transform.parent.transform.position -= new Vector3(0f, 2.8f, 0f);
                 PopLogger.Log("Found spool_group");
                 foreach (var (ob_name, player_data_bool) in display_to_playerBool)
                 {

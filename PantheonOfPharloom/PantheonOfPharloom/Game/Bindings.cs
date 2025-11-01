@@ -156,11 +156,52 @@ namespace PantheonOfPharloom
             Active = false;
         }
     }
+
+    public class SkillBindings : IBindings
+    {
+        public bool Active { get; private set; } = false;
+
+        public void ApplyBindings()
+        {
+            Active = true;
+            PlayerData.instance.disableSilkAbilities = true;
+        }
+
+        public void RestoreBindings()
+        {
+            Active = false;
+            PlayerData.instance.disableSilkAbilities = false;
+        }
+    }
+
+    public class ToolBindings : IBindings
+    {
+        public bool Active { get; private set; } = false;
+
+        private List<ToolItem> _removedTools = new();
+        public void ApplyBindings()
+        {
+            Active = true;
+            _removedTools = ToolItemManager.GetEquippedToolsForCrest(PlayerData.instance.CurrentCrestID) ?? [];
+            ToolItemManager.SetEquippedTools(PlayerData.instance.CurrentCrestID, []);
+            // todo modify inventory
+        }
+
+        public void RestoreBindings()
+        {
+            Active = false;
+            ToolItemManager.SetEquippedTools(PlayerData.instance.CurrentCrestID, [.. _removedTools.Select(t => t.name)]);
+        }
+    }
     public static class Bindings
     {
         public static readonly HealthBindings HealthBindings = new(4);
         public static readonly SilkBindings SilkBindings = new(9);
         public static readonly NailBindings NailBindings = new(0.6f);
+
+        public static readonly SkillBindings SkillBindings = new();
+
+        public static readonly ToolBindings ToolBindings = new();
         public static Transform HudCanvas => GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas");
     }
 }
