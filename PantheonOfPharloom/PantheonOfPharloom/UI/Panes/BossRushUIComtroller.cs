@@ -193,8 +193,8 @@ namespace PantheonOfPharloom
             var go = new GameObject("bound_overlay");
             go.transform.position = parent.position;
             go.transform.parent = parent;
-            var left_chain = CreateBoundChain(go.transform, length, angle, sortingLayer, sortingOrder, color ?? Colors.Bronze);
-            var right_chain = CreateBoundChain(go.transform, length, -angle, sortingLayer, sortingOrder, color ?? Colors.Bronze);
+            var left_chain = CreateBoundChain(go.transform, length, angle, sortingLayer, sortingOrder, color ?? Color.white);
+            var right_chain = CreateBoundChain(go.transform, length, -angle, sortingLayer, sortingOrder, color ?? Color.white);
             left_chain.transform.SetScale2D(new Vector2(1f, 1f));
             right_chain.transform.SetScale2D(new Vector2(1f, 1f));
             go.SetActive(false);
@@ -254,7 +254,7 @@ namespace PantheonOfPharloom
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
             Needle.SetActive(true);
-            CreateBoundOverlay(Needle.transform, 7.5f, 10f);
+            CreateBoundOverlay(Needle.transform, 7.5f, 15f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
 
             PopLogger.Log($"Patched needle {Needle}");
 
@@ -268,12 +268,12 @@ namespace PantheonOfPharloom
 
             var health = NeedleShift.transform.Find("Heart Pieces").gameObject;
             AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
-            CreateBoundOverlay(health.transform, 30f, 3.8f);
+            CreateBoundOverlay(health.transform, 30f, 5.7f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             health.AddComponent<HealthToggleAction>();
 
             var spool = NeedleShift.transform.Find("Spool Pieces").gameObject;
             AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
-            CreateBoundOverlay(spool.transform, 30f, 3f);
+            CreateBoundOverlay(spool.transform, 30f, 4.5f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             spool.AddComponent<SilkToggleAction>();
 
             CreateHudBoundOverlay();
@@ -286,7 +286,7 @@ namespace PantheonOfPharloom
             tools_and_skills.buttonPromptDisplay = null;
             tools_and_skills.gameObject.SetActive(true);
             AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
-            CreateBoundOverlay(tools_and_skills.transform, 30f, 1.8f);
+            CreateBoundOverlay(tools_and_skills.transform, 30f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             tools_and_skills.gameObject.AddComponent<ToolsToggleAction>();
 
 
@@ -303,7 +303,7 @@ namespace PantheonOfPharloom
 
             var skill_selectable = CreateSkillSelectable(health.transform.parent);
             AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
-            CreateBoundOverlay(skill_selectable.transform, 30f, 1.8f);
+            CreateBoundOverlay(skill_selectable.transform, 45f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             skill_selectable.AddComponent<SkillToggleAction>();
 
 
