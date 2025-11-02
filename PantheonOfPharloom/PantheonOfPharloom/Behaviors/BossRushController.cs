@@ -166,7 +166,7 @@ namespace PantheonOfPharloom
             PlayerData.instance.respawnMarkerName = _userState.Marker;
             PlayerData.instance.tempRespawnScene = "";
             PlayerData.instance.tempRespawnMarker = "";
-            PopLogger.Log($"restoring scene and stuff: {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
+            PopLogger.Log($"restoring scene and stuff: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}, {PlayerData.instance.tempRespawnScene}, {PlayerData.instance.tempRespawnMarker}");
         }
 
         void AfterDeathOrCompletion()
@@ -178,6 +178,11 @@ namespace PantheonOfPharloom
             _sequence.Cleanup?.Invoke();
             // we always do these on death or completion
             Reset();
+            // for some reason you need to do this again.....
+            PlayerData.instance.respawnScene = _userState.Scene;
+            PlayerData.instance.respawnMarkerName = _userState.Marker;
+
+            PopLogger.Log($"Setting after death or completion: {PlayerData.instance.respawnScene}, {PlayerData.instance.respawnMarkerName}");
             _userState.Items.Apply(HeroController.instance);
         }
         void OnHornetDeath()
