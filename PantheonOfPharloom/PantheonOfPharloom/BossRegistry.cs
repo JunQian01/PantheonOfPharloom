@@ -321,7 +321,7 @@ namespace PantheonOfPharloom
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/song_golem/Song_Butt/SG_waist/Torso/SG_head" },
                         SpecialDeath = true,
-                        ScaleHealth = ScaleToOldNail
+                        ScaleHealth = ScaleToHivesteelNail
                     }
                 }
             },
