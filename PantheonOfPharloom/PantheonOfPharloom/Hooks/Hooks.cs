@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using HutongGames.PlayMaker.Actions;
 using MonoMod.RuntimeDetour;
 using UnityEngine;
 
@@ -13,7 +14,9 @@ namespace PantheonOfPharloom
         {
             DoubleDamage,
             InfiniteDamage,
-            BoundNail
+            BoundNail,
+
+            PreventToolUse
         }
 
         private static readonly Dictionary<HookBehavior, ToggleableHook> _hooks = new Dictionary<HookBehavior, ToggleableHook>();
@@ -35,11 +38,33 @@ namespace PantheonOfPharloom
             }
             orig(self, hit);
         }
+
+        static bool InventoryToolSlotHook(Func<InventoryItemTool, bool> orig, InventoryItemTool self)
+        {
+            if (self.ToolType == ToolItemType.Skill)
+            {
+                if (Bindings.SkillBindings.Active)
+                {
+                    PopLogger.Log($"Preventing tool use for {self.name}");
+                    return false;
+                }
+            }
+            else
+            {
+                if (Bindings.ToolBindings.Active)
+                {
+                    PopLogger.Log($"Preventing tool use for {self.name}");
+                    return false;
+                }
+            }
+            return orig(self);
+        }
         public static void Initialize()
         {
             _hooks[HookBehavior.DoubleDamage] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(2, false));
             _hooks[HookBehavior.InfiniteDamage] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(56, true));
             _hooks[HookBehavior.BoundNail] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(HealthManager), nameof(HealthManager.TakeDamage)), BindNailDamageHook);
+            _hooks[HookBehavior.PreventToolUse] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(InventoryItemTool), nameof(InventoryItemTool.Submit)), InventoryToolSlotHook);
         }
 
         public static void EnableDoubleDamage()
@@ -69,6 +94,16 @@ namespace PantheonOfPharloom
         public static void DisableBoundNail()
         {
             _hooks[HookBehavior.BoundNail].Disable();
+        }
+        public static void EnablePreventToolUse()
+        {
+            _hooks[HookBehavior.PreventToolUse].Enable();
+        }
+
+        public static void DisablePreventToolUse()
+        {
+            if (Bindings.SkillBindings.Active || Bindings.ToolBindings.Active) return;
+            _hooks[HookBehavior.PreventToolUse].Disable();
         }
     }
 }

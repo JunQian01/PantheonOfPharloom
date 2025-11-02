@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using HutongGames.PlayMaker.Actions;
+using Unity.Jobs;
 using UnityEngine;
 
 namespace PantheonOfPharloom
@@ -127,6 +128,7 @@ namespace PantheonOfPharloom
         {
             _prevSilk = PlayerData.instance.silkMax;
             PlayerData.instance.silkMax = maxSilk;
+            PlayerData.instance.silk = Mathf.Min(maxSilk, PlayerData.instance.silk);
             ApplyUI();
             Active = true;
         }
@@ -161,16 +163,20 @@ namespace PantheonOfPharloom
     {
         public bool Active { get; private set; } = false;
 
+        private Dictionary<string, List<string>> _removedTools = new();
+
         public void ApplyBindings()
         {
             Active = true;
-            PlayerData.instance.disableSilkAbilities = true;
+            _removedTools = CrestUtil.RemoveAllTools(x => x != ToolItemType.Skill);
+            Hooks.EnablePreventToolUse();
         }
 
         public void RestoreBindings()
         {
             Active = false;
-            PlayerData.instance.disableSilkAbilities = false;
+            CrestUtil.RestoreAllTools(_removedTools, x => x != ToolItemType.Skill);
+            Hooks.DisablePreventToolUse();
         }
     }
 
@@ -178,30 +184,42 @@ namespace PantheonOfPharloom
     {
         public bool Active { get; private set; } = false;
 
-        private List<ToolItem> _removedTools = new();
+        private Dictionary<string, List<string>> _removedTools = new();
+
+
+
         public void ApplyBindings()
         {
             Active = true;
-            _removedTools = ToolItemManager.GetEquippedToolsForCrest(PlayerData.instance.CurrentCrestID) ?? [];
-            ToolItemManager.SetEquippedTools(PlayerData.instance.CurrentCrestID, []);
-            // todo modify inventory
+            _removedTools = CrestUtil.RemoveAllTools(x => x == ToolItemType.Skill);
+            Hooks.EnablePreventToolUse();
         }
 
         public void RestoreBindings()
         {
             Active = false;
-            ToolItemManager.SetEquippedTools(PlayerData.instance.CurrentCrestID, [.. _removedTools.Select(t => t.name)]);
+            CrestUtil.RestoreAllTools(_removedTools, x => x == ToolItemType.Skill);
+            Hooks.DisablePreventToolUse();
         }
     }
     public static class Bindings
     {
-        public static readonly HealthBindings HealthBindings = new(4);
-        public static readonly SilkBindings SilkBindings = new(9);
-        public static readonly NailBindings NailBindings = new(0.6f);
+        public static HealthBindings HealthBindings = new(4);
+        public static SilkBindings SilkBindings = new(9);
+        public static NailBindings NailBindings = new(0.6f);
 
-        public static readonly SkillBindings SkillBindings = new();
+        public static SkillBindings SkillBindings = new();
 
-        public static readonly ToolBindings ToolBindings = new();
+        public static ToolBindings ToolBindings = new();
         public static Transform HudCanvas => GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas");
+
+        static void Reset()
+        {
+            HealthBindings = new(4);
+            SilkBindings = new(9);
+            NailBindings = new(0.6f);
+            SkillBindings = new();
+            ToolBindings = new();
+        }
     }
 }

@@ -295,7 +295,7 @@ namespace PantheonOfPharloom
             var spool_selectable = spool.GetComponent<InventoryItemSelectableDirectional>();
 
             tools_and_skills_selectable.Selectables = [.. spool_selectable.Selectables];
-            tools_and_skills_selectable.Selectables[(int) Up] = spool_selectable;
+            tools_and_skills_selectable.Selectables[(int)Up] = spool_selectable;
 
             spool_selectable.Selectables[(int)Down] = tools_and_skills_selectable;
 
@@ -317,7 +317,7 @@ namespace PantheonOfPharloom
 
             health_selectable.Selectables[(int)Down] = skill_selectable_component;
 
-            tools_and_skills_selectable.Selectables[(int) Left] = skill_selectable_component;
+            tools_and_skills_selectable.Selectables[(int)Left] = skill_selectable_component;
 
             Dictionary<string, string> display_to_playerBool = new Dictionary<string, string>()
             {

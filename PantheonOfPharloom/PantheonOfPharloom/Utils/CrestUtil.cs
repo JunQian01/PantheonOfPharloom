@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using GlobalSettings;
 
@@ -22,6 +24,71 @@ namespace PantheonOfPharloom
         public static void Restore()
         {
             ChangeWithHudEffects(PlayerData.instance.PreviousCrestID);
+        }
+
+        public static Dictionary<string, List<string>> RemoveAllTools(Func<ToolItemType, bool> skip)
+        {
+            var removedTools = new Dictionary<string, List<string>>();
+            foreach (var crest in ToolItemManager.GetAllCrests())
+            {
+                removedTools[crest.name] = new();
+                var new_info = new List<string>();
+                var slots = PlayerData.instance.ToolEquips.GetData(crest.name).Slots;
+                PopLogger.Log($"Slots: {crest.name}, {string.Join(", ", slots.Select(x => x.EquippedTool ?? "Empty tool"))}");
+                foreach (var slot in slots)
+                {
+                    var tool = ToolItemManager.GetToolByName(slot.EquippedTool);
+                    if (tool is null || skip(tool.type))
+                    {
+                        new_info.Add(tool?.name ?? string.Empty);
+                    }
+                    else
+                    {
+                        new_info.Add(string.Empty);
+                    }
+                    removedTools[crest.name].Add(tool?.name ?? string.Empty);
+                }
+                PopLogger.Log($"New info for crest: {crest.name}, {new_info.Count}, {string.Join(", ", new_info)}");
+                ToolItemManager.SetEquippedTools(crest.name, new_info);
+            }
+            return removedTools;
+        }
+
+        public static void RestoreAllTools(Dictionary<string, List<string>> removedTools, Func<ToolItemType, bool> skip)
+        {
+            foreach (var crest in ToolItemManager.GetAllCrests())
+            {
+                var old_info = removedTools[crest.name];
+                var new_info = new List<string>();
+                var slots = PlayerData.instance.ToolEquips.GetData(crest.name).Slots;
+
+                if (slots.Count != old_info.Count)
+                {
+                    PopLogger.LogError("Tool equip data doesn't match..");
+                }
+                for (int i = 0; i < slots.Count; i++)
+                {
+                    var slot = slots[i];
+                    var tool = ToolItemManager.GetToolByName(old_info[i]);
+                    if (tool is null)
+                    {
+                        new_info.Add(slot.EquippedTool);
+                    }
+                    else
+                    {
+                        if (skip(tool.type))
+                        {
+                            new_info.Add(slot.EquippedTool);
+                        }
+                        else
+                        {
+                            new_info.Add(tool.name);
+                        }
+                    }
+                }
+                PopLogger.Log($"New info for {crest.name}: {string.Join(", ", new_info)}");
+                ToolItemManager.SetEquippedTools(crest.name, new_info);
+            }
         }
     }
 }
