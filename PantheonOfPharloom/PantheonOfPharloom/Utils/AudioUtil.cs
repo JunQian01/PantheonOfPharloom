@@ -25,7 +25,7 @@ namespace PantheonOfPharloom
 
         public static void InitializeClips()
         {
-            var all_clips = Resources.FindObjectsOfTypeAll<AudioClip>().Where(x => x.name.ToLower().Contains("ui")).ToDictionary(x => x.name, x => x);
+            var all_clips = Resources.FindObjectsOfTypeAll<AudioClip>().Where(x => x.name.ToLower().Contains("ui")).ToDistinctDictionary(x => x.name);
             void CreateAndAssign(string name, ref AudioEvent evnt, float pitchMin = 1f, float pitchMax = 1f, float volume = 1f)
             {
                 if (all_clips.TryGetValue(name, out var clip))

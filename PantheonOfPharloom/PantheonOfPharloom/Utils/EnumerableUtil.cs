@@ -1,6 +1,7 @@
 ﻿using JetBrains.Annotations;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace PantheonOfPharloom
@@ -56,5 +57,29 @@ namespace PantheonOfPharloom
             if (i == index)
                 yield return elem;
         }
+
+
+         public static Dictionary<TKey, TSource> ToDistinctDictionary<TSource, TKey>(
+        this IEnumerable<TSource> source,
+        Func<TSource, TKey> keySelector)
+        {
+            return source
+                .GroupBy(keySelector)
+                .Select(g => g.First())
+                .ToDictionary(keySelector, x => x);
+        }
+
+        // Overload with custom equality comparer
+        public static Dictionary<TKey, TSource> ToDistinctDictionary<TSource, TKey>(
+            this IEnumerable<TSource> source,
+            Func<TSource, TKey> keySelector,
+            IEqualityComparer<TKey> comparer)
+        {
+            return source
+                .GroupBy(keySelector, comparer)
+                .Select(g => g.First())
+                .ToDictionary(keySelector, x => x, comparer);
+        }
+
     }
 }

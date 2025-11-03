@@ -32,7 +32,7 @@ namespace PantheonOfPharloom
 
         public static void InitializeSprites()
         {
-            var sprites = Resources.FindObjectsOfTypeAll<Sprite>().GroupBy(x => x.name).Select(g => g.First()).ToDictionary(x => x.name, x => x);
+            var sprites = Resources.FindObjectsOfTypeAll<Sprite>().ToDistinctDictionary(x => x.name);
             void CreateAndAssign(string name, ref Sprite sprite, bool copyTexture = true)
             {
                 if (sprites.TryGetValue(name, out var val))
