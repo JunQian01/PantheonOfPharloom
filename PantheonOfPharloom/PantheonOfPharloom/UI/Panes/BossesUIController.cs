@@ -336,7 +336,7 @@ namespace PantheonOfPharloom
             display.promptText.gameObject.SetActive(false);
         }
 
-        void Awake()
+        void Start()
         {
             _manager = gameObject.GetComponent<JournalItemManager>();
             if (Cursor == null)

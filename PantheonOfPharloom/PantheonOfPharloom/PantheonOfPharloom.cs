@@ -404,6 +404,7 @@ namespace PantheonOfPharloom
             }
         }
 
+
         // [HarmonyPatch(typeof(BeginSceneTransition), "OnEnter")]
         // internal static class Patch_BeingSceneTransition
         // {

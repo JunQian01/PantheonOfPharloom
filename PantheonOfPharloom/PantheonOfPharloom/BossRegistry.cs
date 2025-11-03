@@ -611,7 +611,7 @@ namespace PantheonOfPharloom
                             EntryGateName = "left1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { },  CustomSpawnPoint = new Vector2(20f, 34f)
+                        OnExit = () => { },  CustomSpawnPoint = new Vector2(20f, 34f),
                     },
                 }
             },

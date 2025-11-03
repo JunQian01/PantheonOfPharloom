@@ -13,6 +13,7 @@ namespace PantheonOfPharloom
             {"Phantom", typeof(PhantomDeadNotification)},
             {"Last Judge", typeof(LastJudgeDeadNotification)},
             {"Cogwork Dancers", typeof(CogworkDancersDeadNotification)},
+            {"Single Conchfly", typeof(SingleConchflyDeadNotification)},
             {"Double Conchfly", typeof(ConchflyDeadNotification)},
             {"Unravelled", typeof(UnravelledDeadNotification)},
             {"First Sinner", typeof(FirstSinnerDeadNotification)},
