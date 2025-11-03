@@ -28,4 +28,26 @@ namespace PantheonOfPharloom
             }
         }
     }
+
+    public static class CacheStack<T>
+    {
+        private static Stack<T> _cache = new();
+
+
+        public static void Cache(params T[] vals)
+        {
+            foreach (var val in vals)
+                _cache.Push(val);
+        }
+
+        public static T Get()
+        {
+            if (_cache.Count == 0)
+            {
+                PopLogger.Log("could not restore from cache");
+                return default;
+            }
+            return _cache.Pop();
+        }
+    }
 }

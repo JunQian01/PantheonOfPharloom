@@ -1101,6 +1101,10 @@ PopLogger.Log("did grandmother changes");
                     {
                         PlayerData.instance.mapperMentorConvo = true;
                         PlayerData.instance.mapperSparIntro = true;
+
+                        var completion = PlayerData.instance.QuestCompletionData.GetData("Shakra Final Quest");
+                        CacheStack<QuestCompletionData.Completion>.Cache(completion);
+                        PlayerData.instance.QuestCompletionData.SetData("Shakra Final Quest", QuestCompletionData.Completed);
                     },
                     AfterEnter =  () =>
                     {
@@ -1119,6 +1123,11 @@ PopLogger.Log("did grandmother changes");
                             fsm.SetState("Start Battle");
                         }
                         GameManager.instance.StartCoroutine(WaitForState());
+                    },
+                    OnExit = () =>
+                    {
+                        var prev_completion = CacheStack<QuestCompletionData.Completion>.Get();
+                        PlayerData.instance.QuestCompletionData.SetData("Shakra Final Quest", prev_completion);
                     },
                     SpecialDeath = true,
                     TransitionDelay = 0.0f,
