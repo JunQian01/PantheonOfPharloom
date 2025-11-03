@@ -129,9 +129,13 @@ namespace PantheonOfPharloom
                         },
                         BeforeEnter = () =>
                         {
-                            if (SceneData.instance.persistentBools.scenes["Weave_03"].TryGetValue("Boss Scene", out var defeatedMothers))
+
+                            if (SceneData.instance.persistentBools.scenes.TryGetValue("Weave_03", out var scene_data))
                             {
-                                defeatedMothers.Value = false;
+                                if (scene_data.TryGetValue("Boss Scene", out var defeatedMothers))
+                                {
+                                    defeatedMothers.Value = false;
+                                }
                             }
                         },
                         CustomSpawnPoint = new Vector2(15f, 21f),
@@ -572,9 +576,13 @@ namespace PantheonOfPharloom
                             GameManager.instance.playerData.bellShrineBoneForest = true;
                             GameManager.instance.playerData.encounteredLastJudge = true;
                             GameManager.instance.playerData.defeatedLastJudge = false;
-                            if (SceneData.instance.persistentBools.scenes["Coral_Judge_Arena"].TryGetValue("Last Judge", out var defeatedJudge))
+                            
+                            if (SceneData.instance.persistentBools.scenes.TryGetValue("Coral_Judge_Arena", out var scene_data))
                             {
-                                defeatedJudge.Value = false;
+                                if (scene_data.TryGetValue("Last Judge", out var defeatedJudge))
+                                {
+                                    defeatedJudge.Value = false;
+                                }
                             }
                          },
                         OnExit = () => { },
@@ -820,9 +828,12 @@ EntryGateName = "right1"
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Clover_10", EntryGateName = "left1"},
                         BeforeEnter = () =>
                         {
-                            if (SceneData.instance.persistentBools.scenes["Clover_10"].TryGetValue("Dancer A", out var defeatedJudge))
+                            if (SceneData.instance.persistentBools.scenes.TryGetValue("Clover_10", out var scene_data))
                             {
-                                defeatedJudge.Value = false;
+                                if (scene_data.TryGetValue("Dancer A", out var defeatedJudge))
+                                {
+                                    defeatedJudge.Value = false;
+                                }
                             }
                         },
                         OnExit = () => { }, TransitionDelay = 0.0f, BossPathFromRoot = new [] { "Boss Scene/Dancer Control/Dancer A"},
@@ -896,10 +907,14 @@ EntryGateName = "right1"
                         {
                             PlayerData.instance.encounteredSpinner = true;
                             PlayerData.instance.bellShrineBellhart = false;
-                            if (SceneData.instance.persistentInts.scenes["Belltown_Shrine"].TryGetValue("Bellshrine Sequence Bellhart", out var state))
+                            if (SceneData.instance.persistentInts.scenes.TryGetValue("Belltown_Shrine", out var scene_data))
                             {
-                                state.Value = 0;
+                                if (scene_data.TryGetValue("Bellshrine Sequence Bellhart", out var state))
+                                {
+                                    state.Value = 0;
+                                }
                             }
+                            
                         },
                         AfterEnter = () =>
                         {
@@ -1235,9 +1250,12 @@ PopLogger.Log("did grandmother changes");
                             nameof(PlayerData.instance.blackThreadWorld)
                             );
                             PlayerData.instance.blackThreadWorld = true;
-                            if (SceneData.instance.persistentBools.scenes["Crawl_10"].TryGetValue("Blue Assistant", out var defeatedZango))
+                            if (SceneData.instance.persistentBools.scenes.TryGetValue("Crawl_10", out var scene_data))
                             {
-                                defeatedZango.Value = false;
+                                if (scene_data.TryGetValue("Blue Assistant", out var defeatedZango))
+                                {
+                                    defeatedZango.Value = false;
+                                }
                             }
                         },
                         OnExit = () =>
