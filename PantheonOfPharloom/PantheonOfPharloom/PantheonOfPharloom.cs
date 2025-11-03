@@ -325,10 +325,10 @@ namespace PantheonOfPharloom
                 if (__instance.gameObject.name == "Bosses")
                 {
                     List<EnemyJournalRecord> list = [];
-                    foreach(var record in EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)))
+                    foreach (var record in EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)))
                     {
                         // some custom handling
-                        if (record.name == "Shakra")
+                        if (record.name == "Shakra" || record.name == "Blue Assistant")
                         {
                             if (PlayerData.instance.blackThreadWorld)
                             {
