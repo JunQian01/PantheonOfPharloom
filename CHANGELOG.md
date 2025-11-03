@@ -6,6 +6,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.0] - 2025-11-03
+
+## Added
+
+* Added ability to set cursed, toggle float/faydown cloak, and change tools' capacity/damage.
+* Added bindings for nail, mask, silk, skills, and tools.
+* Added attuned, ascended (2x damage), and radiant (no-hit) difficulty modes for bosses.
+
+## Fixed
+
+* Fixed bug where hazard respawing right before transition would cause boss rush to break.
+* Fixed bad HP scaling for Fourth Chorus.
+* Fixed HP scaling and phase transitions point for these bosses.
+    - Lace, Widow, Moorwing, Double Mossmother, Bell Beast, Signis & Gron, Sister Splinter, Last Judge, Cogwork Dancers,
+    Trobbio, First Sinner, and Flower Lace.
+* Fixed Shakra not spawning in her boss room.
+* Fixed input mapping for boss selection.
+* Fixed big area title showing up in boss encounters.
+* Fixed being transitioned to Cogworks Dancers room instead of last spawnpoint after beating them.
+* UI visual and audio improvements.
+
 ## [1.2.0] - 2025-10-20
 
 ## Added

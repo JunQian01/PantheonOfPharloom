@@ -6,11 +6,11 @@ It also includes useful features such as the ability to switch your nail upgrade
 
 **NOTE: Please read the changelog for updates in newer versions.**
 
-Note: Some abilities and upgrades, such as health and silk, can’t be modified yet as this mod is still a WIP.
+If you run into any issues, easiest way to reach out would be to join the [Hollow Knight Modding](https://discord.com/servers/hollow-knight-modding-879125729936298015) discord server and look for the "Pantheon of Pharloom" thread.
 
 ---
 
-## Installation
+## Manual Installation
 
 1. Install [BepInEx](https://docs.bepinex.dev/articles/user_guide/installation/index.html#installing-bepinex-1).
 2. Download **Pantheon of Pharloom** from **Thunderstore**.  
@@ -25,7 +25,23 @@ Note: Some abilities and upgrades, such as health and silk, can’t be modified 
 - From the menu, you can:
   - Select and re-fight individual bosses  
   - Start a boss rush sequence  
-  - Adjust your nail upgrades and abilities  
+  - Adjust your nail upgrades and abilities
+  - Bind nail, health, silk, skill, and tools.
+      - Nail binding: Reduces nail damage by 40%.
+      - Health binding: Reduces health to just 4 masks.
+      - Silk binding: Reduces total silk to 9. (Enough for one bind)
+      - Skill binding: Prevents skill use.
+      - Tools binding: Prevents tool use.
+
+## Important Notes
+
+- I patch the save game routine to do nothing while the mod is active to prevent players from accidently messing up the save file (because the boss fights set a lot of flags/triggers). Therefore, you won't be do normal progression while mod is active for now.
+    - **NOTE:** I'd still highly recommend making  a backup of your save file, just in case.
+- For the best experience, use a **100% save file** (or one where you’ve already fought all bosses). 
+  - You can’t currently re-fight bosses you haven’t defeated yet, but the boss rush should still be functional regardless if you've fought the boss already or not.
+  - A 100% save file is included in the mod's zip file if manually downloaded.
+
+---
 
 ## Customize Your Boss Rush [Optional]
 
@@ -140,15 +156,6 @@ Lost Lace
 
 * Your must use these names exactly in your custom list. `Bench` is the bench scene in bellhome.
 
-## Important Notes
-
-- I patch the save game routine to do nothing while the mod is active to prevent players from accidently messing up the save file (because the boss fights set a lot of flags/triggers). Therefore, you won't be do normal progression while mod is active for now.
-    - **NOTE:** I'd still highly recommend making  a backup of your save file, just in case.
-- For the best experience, use a **100% save file** (or one where you’ve already fought all bosses). 
-  - You can’t currently re-fight bosses you haven’t defeated yet, but the boss rush should still be functional regardless if you've fought the boss already or not.
-
----
-
 ## Screenshots and Videos
 
 [Quick Demo](https://youtu.be/ABDr8a4e1rc)
@@ -156,14 +163,10 @@ Lost Lace
 ## Status
 
 Planned additions:
-- Adjustable health/silk, toggle double jump
 - Additional UI polish and improvements  
 - Boss rush Stats
-- Remove annoying gauntlets
-
-Known Issues:
-
-- Janky transition after defeating Act 2 Final Boss.
+- HUD display to show bindings
+- Void version of fights in the final pantheon
 
 ---
 
