@@ -67,9 +67,9 @@ namespace PantheonOfPharloom
         void Start()
         {
 #if DEBUG
-            // InfiniteNailDamage();
-            // PlayerData.instance.health = 999999;
-            // PlayerData.instance.maxHealth = 999999;
+            InfiniteNailDamage();
+            PlayerData.instance.health = 999999;
+            PlayerData.instance.maxHealth = 999999;
 #endif
             _boundOverlay = transform.Find("bound_overlay")?.gameObject;
             PopLogger.Log("trying to find nail");

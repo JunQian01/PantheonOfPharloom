@@ -332,6 +332,7 @@ namespace PantheonOfPharloom
             };
 
             var spool_group = NeedleShift.transform.Find("Spool Group/Radial Layout")?.gameObject;
+            Destroy(spool_group.GetComponent<PlayerDataTestResponse>());
 
             var spool_group_selectable = spool_group.transform.parent.GetComponent<InventoryItemSelectableDirectional>();
             spool_group_selectable.Selectables[(int)Up] = skill_selectable_component;
