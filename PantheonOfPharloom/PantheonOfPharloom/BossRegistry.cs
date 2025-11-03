@@ -74,9 +74,14 @@ namespace PantheonOfPharloom
                 _ => throw new NotImplementedException()
             };
         }
+        
+        static int GetMultiplier(NailType type)
+        {
+            return Math.Max(1, Mathf.CeilToInt(GetNailDamage(NailType.Palesteel) / GetNailDamage(type)) - 1);
+        }
         static void ScaleToNail(HealthManager hm, NailType type)
         {
-            hm.hp *= Math.Max(1, Mathf.CeilToInt(GetNailDamage(NailType.Palesteel) / GetNailDamage(type)) - 1);
+            hm.hp *= GetMultiplier(type);
         }
 
         static Action<HealthManager> ScaleToOldNail = (hm) => ScaleToNail(hm, NailType.Old);
@@ -380,6 +385,12 @@ namespace PantheonOfPharloom
                             PreventCameraFadeOut = true
                         },
                         BeforeEnter = () => { PlayerData.instance.defeatedVampireGnatBoss = false; },
+                        AfterEnter = () =>
+                        {
+                            var boss = GameObjectUtil.FindGameObjectFromScene("Vampire Gnat Scene/Vampire Gnat");
+                            boss.LocateMyFSM("Control").FsmVariables.GetFsmInt("P2 HP").Value *= GetMultiplier(NailType.Old);
+                            PopLogger.Log("patched p2 hp for moowing");
+                        },
                         OnExit = () => { PlayerData.instance.defeatedVampireGnatBoss = true; },
                         BossPathFromRoot = new [] { "Vampire Gnat Scene/Vampire Gnat" },
                         ScaleHealth = ScaleToOldNail
@@ -482,9 +493,21 @@ namespace PantheonOfPharloom
                             EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
+                        AfterEnter = () =>
+                        {
+                            var boss = GameObjectUtil.FindGameObjectFromScene("Boss Scene Parent/Boss Scene/Splinter Queen");
+                            if (boss is not null)
+                            {
+                                var fsm_vars = boss.LocateMyFSM("Control").FsmVariables;
+                                var mul = GetMultiplier(NailType.Sharpened);
+                                fsm_vars.GetFsmInt("HP").Value *= mul;
+                                fsm_vars.GetFsmInt("P2 HP").Value *= mul;
+                                fsm_vars.GetFsmInt("P3 HP").Value *= mul;
+                            }
+                        },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene Parent/Boss Scene/Splinter Queen" },
-                        ScaleHealth = ScaleToOldNail
+                        ScaleHealth = ScaleToSharpenedNail
                     }
                 }
             },
@@ -503,7 +526,8 @@ namespace PantheonOfPharloom
                             EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
-                        OnExit = () => { }
+                        OnExit = () => { },
+                        CustomSpawnPoint = new Vector2(121f, 7f),
                     }
                 }
             },
@@ -556,7 +580,7 @@ namespace PantheonOfPharloom
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Boss Scene/Last Judge" },
                         TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(25f, 25f),
-                        ScaleHealth = ScaleToSharpenedNail
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -568,17 +592,6 @@ namespace PantheonOfPharloom
                 {
                     new Encounter
                     {
-                        Name = "Single Conchfly",
-                        SceneInfo = new GameManager.SceneLoadInfo
-                        {
-                            SceneName = "Coral_27",
-                            EntryGateName = "left1"
-                        },
-                        BeforeEnter = () => { },
-                        OnExit = () => { },  CustomSpawnPoint = new Vector2(20f, 34f)
-                    },
-                    new Encounter
-                    {
                         Name = "Double Conchfly",
                         SceneInfo = new GameManager.SceneLoadInfo {
                       SceneName = "Coral_11",
@@ -588,7 +601,18 @@ namespace PantheonOfPharloom
                         OnExit = () => { },
                         TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(60f, 15f),
                         ScaleHealth = ScaleToSharpenedNail
-                    }
+                    },
+                    new Encounter
+                    {
+                        Name = "Single Conchfly",
+                        SceneInfo = new GameManager.SceneLoadInfo
+                        {
+                            SceneName = "Coral_27",
+                            EntryGateName = "left1"
+                        },
+                        BeforeEnter = () => { },
+                        OnExit = () => { },  CustomSpawnPoint = new Vector2(20f, 34f)
+                    },
                 }
             },
             new BossInfo
@@ -626,7 +650,8 @@ EntryGateName = "right1"
                         },
                         BeforeEnter = () => { },
                         OnExit = () => { },
-                        SpecialDeath = true
+                        SpecialDeath = true,
+                        CustomSpawnPoint = new Vector2(35f, 360f)
                     }
                 }
             },
@@ -679,9 +704,26 @@ EntryGateName = "right1"
                         Name = "Cogwork Dancers",
                         SceneInfo = new GameManager.SceneLoadInfo { SceneName = "Cog_Dancers", EntryGateName = "left1"},
                         BeforeEnter = () => { },
+                        AfterEnter = () =>
+                        {
+                            var dancer_control = GameObjectUtil.FindGameObjectFromScene("Dancer Control")?.LocateMyFSM("Control");
+                            if (dancer_control is null)
+                            {
+                                PopLogger.LogError("Could not find dancer control to modify HP");
+                                return;
+                            }
+
+                            var mul = GetMultiplier(NailType.Old);
+                            dancer_control.FsmVariables.GetFsmInt("Phase 1 HP").Value *= mul;
+                            dancer_control.FsmVariables.GetFsmInt("Phase 2 HP").Value *= mul;
+                            dancer_control.FsmVariables.GetFsmInt("Phase 3 HP").Value *= mul;
+                            dancer_control.FsmVariables.GetFsmInt("Phase 4 HP").Value *= mul;
+
+                            PopLogger.Log("Modified dancers hp");
+                        },
                         OnExit = () => { },
                         TransitionDelay = 0.0f,
-                        ScaleHealth = ScaleToSharpenedNail
+                        ScaleHealth = ScaleToOldNail
                     }
                 }
             },
@@ -861,6 +903,22 @@ EntryGateName = "right1"
                         },
                         AfterEnter = () =>
                         {
+                            var boss = GameObjectUtil.FindGameObjectFromScene("Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss");
+                            if (boss is not null)
+                            {
+                                var boss_control = boss.LocateMyFSM("Control");
+                                var fake_control = boss.LocateMyFSM("Fake Death");
+                                var p2_hp = boss_control.FsmVariables.GetFsmInt("P2 HP");
+                                var p3_hp = boss_control.FsmVariables.GetFsmInt("P3 HP");
+
+                                var mul = GetMultiplier(NailType.Old);
+                                p2_hp.Value *= mul;
+                                p3_hp.Value *= mul;
+
+                                fake_control.FsmVariables.GetFsmInt("P3 HP").Value = p3_hp.Value;
+                                PopLogger.Log($"widow p2 and p3 hp: {p2_hp.Value}, {p3_hp.Value}");
+                            }
+
                         },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
@@ -1186,7 +1244,8 @@ PopLogger.Log("did grandmother changes");
                         {
                            CacheUtils.Restore();
                         },
-                        TransitionDelay = 3.0f
+                        TransitionDelay = 3.0f,
+                        CustomSpawnPoint = new Vector2(32f, 8f)
                     }
                 }
             }
