@@ -324,7 +324,20 @@ namespace PantheonOfPharloom
             {
                 if (__instance.gameObject.name == "Bosses")
                 {
-                    __result = EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)).ToList();
+                    List<EnemyJournalRecord> list = [];
+                    foreach(var record in EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)))
+                    {
+                        // some custom handling
+                        if (record.name == "Shakra")
+                        {
+                            if (PlayerData.instance.blackThreadWorld)
+                            {
+                                record.isAlwaysUnlocked = true;
+                            }
+                        }
+                        list.Add(record);
+                    }
+                    __result = list;
                     return false;
                 }
                 return true;
