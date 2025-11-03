@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.1] - 2025-11-03
+
+## Fixed
+
+* Fixed Lace not existing in her room.
+
 ## [1.3.0] - 2025-11-03
 
 ## Added
