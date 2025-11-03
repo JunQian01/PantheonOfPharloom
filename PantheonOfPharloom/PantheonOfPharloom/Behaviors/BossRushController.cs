@@ -150,7 +150,7 @@ namespace PantheonOfPharloom
             CacheUtils.CachePlayerDataBools(bool_names);
             foreach (var name in bool_names)
             {
-                if (name.StartsWith("visited")) continue;
+                if (name == nameof(PlayerData.visitedGreymoor) || name == nameof(PlayerData.visitedCoral)) continue;
                 _playerDataBools[name] = PlayerData.instance.GetBool(name);
                 PlayerData.instance.SetBool(name, name.StartsWith("encountered", StringComparison.InvariantCulture));
             }
