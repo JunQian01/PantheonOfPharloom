@@ -8,12 +8,8 @@ namespace PantheonOfPharloom
     {
         private GameObject _boundOverlay;
 
-        public override IEnumerator Toggle()
-        {
-            yield return null;
-        }
 
-        public override IEnumerator Extra()
+        public override IEnumerator Toggle()
         {
             if (_boundOverlay.activeSelf)
             {

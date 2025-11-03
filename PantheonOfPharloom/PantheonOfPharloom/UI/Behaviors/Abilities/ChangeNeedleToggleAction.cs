@@ -19,7 +19,7 @@ namespace PantheonOfPharloom
 
         private GameObject _boundOverlay;
 
-        public override IEnumerator Toggle()
+        public override IEnumerator Extra()
         {
             var old_nail = PlayerData.instance.nailUpgrades;
             var new_nail = (old_nail + 1) % TOTAL_NAILS;
@@ -36,7 +36,7 @@ namespace PantheonOfPharloom
         }
 
 
-        public override IEnumerator Extra()
+        public override IEnumerator Toggle()
         {
             if (_boundOverlay.activeSelf)
             {

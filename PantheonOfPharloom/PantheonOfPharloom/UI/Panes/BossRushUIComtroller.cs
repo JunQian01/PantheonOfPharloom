@@ -111,7 +111,7 @@ namespace PantheonOfPharloom
                     if (toggleAction.CloseUI)
                     {
                         gameObject.transform.parent.gameObject.GetComponent<InventoryUIController>().DisableUI();
-                        GameManager.instance.inputHandler.inputActions.Jump.ClearInputState();
+                        GameManager.instance.inputHandler.inputActions.MenuSubmit.ClearInputState();
                     }
                     acceptInput = false;
                     GameManager.instance.StartCoroutine(UIUpdateWrapper(toggleAction.Toggle()));
@@ -251,8 +251,8 @@ namespace PantheonOfPharloom
             Needle = transform.Find("Inv_Items/Needle").gameObject;
             Needle.SetActive(false);
             Needle.AddComponent<ChangeNeedleToggleAction>();
-            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle", replace: true);
-            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle", replace: true);
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
             Needle.SetActive(true);
             CreateBoundOverlay(Needle.transform, 7.5f, 15f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
 
@@ -267,12 +267,12 @@ namespace PantheonOfPharloom
             Destroy(NeedleShift.transform.Find("Geo").gameObject);
 
             var health = NeedleShift.transform.Find("Heart Pieces").gameObject;
-            AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
             CreateBoundOverlay(health.transform, 30f, 5.7f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             health.AddComponent<HealthToggleAction>();
 
             var spool = NeedleShift.transform.Find("Spool Pieces").gameObject;
-            AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: false);
+            AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
             CreateBoundOverlay(spool.transform, 30f, 4.5f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             spool.AddComponent<SilkToggleAction>();
 
@@ -285,7 +285,7 @@ namespace PantheonOfPharloom
             tools_and_skills.transform.position = spool.transform.position - new Vector3(0f, 3.0f, 0f);
             tools_and_skills.buttonPromptDisplay = null;
             tools_and_skills.gameObject.SetActive(true);
-            AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
+            AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: true);
             CreateBoundOverlay(tools_and_skills.transform, 30f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             tools_and_skills.gameObject.AddComponent<ToolsToggleAction>();
 
@@ -302,7 +302,7 @@ namespace PantheonOfPharloom
             var health_selectable = health.GetComponent<InventoryItemSelectableDirectional>();
 
             var skill_selectable = CreateSkillSelectable(health.transform.parent);
-            AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.DASH, "Bind", replace: true);
+            AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: true);
             CreateBoundOverlay(skill_selectable.transform, 45f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             skill_selectable.AddComponent<SkillToggleAction>();
 
@@ -311,7 +311,6 @@ namespace PantheonOfPharloom
             skill_selectable.transform.position = health.transform.position - new Vector3(0f, 3.0f, 0f);
             var skill_selectable_component = skill_selectable.GetComponent<InventorySeletableWithName>();
             skill_selectable_component.Selectables[(int)Left] = Needle.GetComponent<InventoryItemSelectableDirectional>();
-            skill_selectable_component.Selectables[(int)Down] = spool_selectable;
             skill_selectable_component.Selectables[(int)Right] = tools_and_skills_selectable;
             skill_selectable_component.Selectables[(int)Up] = health_selectable;
 
@@ -336,6 +335,8 @@ namespace PantheonOfPharloom
 
             var spool_group_selectable = spool_group.transform.parent.GetComponent<InventoryItemSelectableDirectional>();
             spool_group_selectable.Selectables[(int)Up] = skill_selectable_component;
+
+            skill_selectable_component.Selectables[(int)Down] = spool_group_selectable;
 
             var big_spool = NeedleShift.transform.Find("Spool Group/Spool");
             if (spool_group is not null)

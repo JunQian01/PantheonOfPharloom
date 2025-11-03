@@ -31,9 +31,11 @@ namespace PantheonOfPharloom
             var removedTools = new Dictionary<string, List<string>>();
             foreach (var crest in ToolItemManager.GetAllCrests())
             {
+                if (crest is null) continue;
+                var slots = PlayerData.instance.ToolEquips.GetData(crest.name).Slots;
+                if (slots is null) continue;
                 removedTools[crest.name] = new();
                 var new_info = new List<string>();
-                var slots = PlayerData.instance.ToolEquips.GetData(crest.name).Slots;
                 PopLogger.Log($"Slots: {crest.name}, {string.Join(", ", slots.Select(x => x.EquippedTool ?? "Empty tool"))}");
                 foreach (var slot in slots)
                 {
@@ -58,6 +60,8 @@ namespace PantheonOfPharloom
         {
             foreach (var crest in ToolItemManager.GetAllCrests())
             {
+                if (crest is null) continue;
+                if (!removedTools.ContainsKey(crest.name)) continue;
                 var old_info = removedTools[crest.name];
                 var new_info = new List<string>();
                 var slots = PlayerData.instance.ToolEquips.GetData(crest.name).Slots;

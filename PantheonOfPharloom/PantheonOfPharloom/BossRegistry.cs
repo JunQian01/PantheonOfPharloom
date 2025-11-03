@@ -74,7 +74,7 @@ namespace PantheonOfPharloom
                 _ => throw new NotImplementedException()
             };
         }
-        
+
         static int GetMultiplier(NailType type)
         {
             return Math.Max(1, Mathf.CeilToInt(GetNailDamage(NailType.Palesteel) / GetNailDamage(type)) - 1);

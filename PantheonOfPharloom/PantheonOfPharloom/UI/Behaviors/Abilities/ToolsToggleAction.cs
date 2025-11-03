@@ -7,7 +7,7 @@ namespace PantheonOfPharloom
     {
         private GameObject _boundOverlay;
 
-        public override IEnumerator Extra()
+        public override IEnumerator Toggle()
         {
             if (_boundOverlay.activeSelf)
             {
@@ -21,11 +21,6 @@ namespace PantheonOfPharloom
             }
             yield return AnimationUtil.Shake(gameObject, 0.1f, new Vector3(0.3f, 0, 0));
             _boundOverlay.SetActive(!_boundOverlay.activeSelf);
-        }
-
-        public override IEnumerator Toggle()
-        {
-            yield return null;
         }
 
         void Start()

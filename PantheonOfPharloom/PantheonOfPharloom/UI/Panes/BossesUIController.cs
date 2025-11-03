@@ -173,6 +173,18 @@ namespace PantheonOfPharloom
             }
         }
 
+        void BossConfirmed()
+        {
+            switch (_state)
+            {
+                case UIState.BossSelection:
+                    if (SelectedBoss?.Record?.IsVisible is false) return;
+                    ActivateChallengeButtons();
+                    _state = UIState.Challenge;
+                    break;
+            }
+        }
+
 
         void Update()
         {
@@ -181,22 +193,7 @@ namespace PantheonOfPharloom
                 return;
             }
 
-            if (GameManager.instance.inputHandler.inputActions.Dash.WasPressed)
-            {
-                switch (_state)
-                {
-                    case UIState.BossSelection:
-                        if (SelectedBoss?.Record?.IsVisible is false) return;
-                        ActivateChallengeButtons();
-                        _state = UIState.Challenge;
-                        break;
-                    case UIState.Challenge:
-                        DeactivateChallengeButtons();
-                        _state = UIState.BossSelection;
-                        break;
-                }
-            }
-            else if (GameManager.instance.inputHandler.inputActions.MenuCancel.WasPressed)
+            if (GameManager.instance.inputHandler.inputActions.MenuCancel.WasPressed)
             {
                 OnDisable();
             }
@@ -361,6 +358,11 @@ namespace PantheonOfPharloom
             {
                 InventoryProxyFSM = gameObject.LocateMyFSM("Inventory Proxy");
                 PantheonOfPharloom.PatchInventoryProxy(transform.parent.gameObject.GetComponent<InventoryUIController>(), InventoryProxyFSM);
+
+                var confirm_state = InventoryProxyFSM.GetState("CONFIRM");
+                confirm_state.Actions = [];
+                confirm_state.InsertMethod(0, BossConfirmed);
+                InventoryProxyFSM.GetState("Confirm Released").Actions = [];
             }
 
             var button_template = transform.Find("Next Action").gameObject;
@@ -379,7 +381,7 @@ namespace PantheonOfPharloom
                 var combo_prompt = _difficultyButton.GetComponent<InventoryItemComboButtonPromptDisplay>();
                 CustomShow(combo_prompt, HeroActionButton.LEFT, HeroActionButton.RIGHT, new LocalisedString("Difficulty", "Hacky"));
             }
-            _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Extra, "Select", button_template.transform.position);
+            _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Submit, "Select", button_template.transform.position);
             horizontal_group.GetComponent<ChildArranger>().ArrangeChildrenHorizontal();
 
             _selectButton.SetActive(true);
@@ -425,12 +427,19 @@ namespace PantheonOfPharloom
                 var (completed1, completed2) = BossRegistry.GetMultipleEncounterInfo(selected_entry.Record.name);
                 challenge_button1.SetActive(completed1);
                 challenge_button2.SetActive(completed2);
+#if DEBUG
+                challenge_button1.SetActive(true);
+                challenge_button2.SetActive(true);
+#endif
             }
             else
             {
                 challenge_button1.transform.Find(TEXT_PATH).gameObject.GetComponent<TextMeshPro>().SetText($"{selected_entry.DisplayName}");
                 challenge_button1.SetActive(active_val);
                 challenge_button2.SetActive(false);
+#if DEBUG
+                challenge_button1.SetActive(true);
+#endif
             }
             challenge_button1.GetComponent<ChallengeButton>().SetMode(GetModeFromBossRecord(SelectedBoss, 0));
             challenge_button2.GetComponent<ChallengeButton>().SetMode(GetModeFromBossRecord(SelectedBoss, 1));
