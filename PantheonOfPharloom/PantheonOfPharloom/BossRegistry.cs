@@ -973,6 +973,10 @@ EntryGateName = "right1"
                             ScaleTransitionHP(boss_path, "Fake Death", NailType.Old, "P3 HP");
 
                         },
+                        AfterExit = () =>
+                        {
+                            GameManager.instance.StartCoroutine(HeroController.instance.Respawn(HeroController.instance.transform));
+                        },
                         OnExit = () => { },
                         BossPathFromRoot = new [] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" },
                         TransitionDelay = 0.0f, CustomSpawnPoint = new Vector2(49f, 28f),
@@ -1022,6 +1026,10 @@ EntryGateName = "right1"
                         {
 PopLogger.Log("repatched time scale");
                             // need this to fix slow
+                        },
+                        AfterExit = () =>
+                        {
+                            GameManager.instance.StartCoroutine(HeroController.instance.Respawn(HeroController.instance.transform));
                         },
                         BossPathFromRoot = new [] { "Boss Scene/Phantom" },
                         TransitionDelay = 0.0f,
