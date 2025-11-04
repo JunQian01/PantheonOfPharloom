@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.2] - 2025-11-03
+
+## Changed
+
+* Restored compatibility with Knight in Silksong mod.
+    * Added some fixes for Widow/Phantom causing knight to disappear.
+* Fixed hornet visual glitch after beating LL.
+
 ## [1.3.1] - 2025-11-03
 
 ## Fixed
