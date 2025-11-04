@@ -1068,6 +1068,12 @@ PopLogger.Log("repatched time scale");
                         AfterEnter = () =>
                         {
                             ScaleTransitionHP("Boss Scene/Lace Boss2 New", "Control", NailType.Shining, "P2 HP", "P3 HP");
+                            // hacky patch for knight mod
+                            var fsm = GameObject.Find("Boss Scene/Lace Boss2 New")?.LocateMyFSM("Control");
+                            if (fsm is not null)
+                            {
+                                fsm.SendEvent("BATTLE START REFIGHT");
+                            }
                         },
                         BeforeEnter = () => { PlayerData.instance.encounteredLaceTower = true;  },
                         OnExit = () => { },
@@ -1137,7 +1143,14 @@ PopLogger.Log("did grandmother changes");
                         },
                         OnExit = () =>
                         {
-                            HeroController.instance.transform.Find("Hornet Dummy")?.gameObject?.SetActive(false);
+                            GameObject.Find("Hornet Dummy")?.SetActive(false);
+                        },
+                        AfterExit = () =>
+                        {
+                            CoroutineUtil.WaitAndExecute(0.1f, () =>
+                            {
+                                GameObject.Find("Hornet Dummy")?.SetActive(false);
+                            });
                         },
                         TransitionDelay = 0.0f
                     }
