@@ -197,6 +197,7 @@ namespace PantheonOfPharloom
 
             void Once()
             {
+                GameManager.instance.OnFinishedEnteringScene -= Once;
                 PopLogger.Log("called once...");
                 AfterDeathOrCompletion();
 
@@ -206,7 +207,6 @@ namespace PantheonOfPharloom
                     HeroController.instance.CocoonBroken();
                     EventRegister.SendEvent(EventRegisterEvents.BreakHeroCorpse, null);
                 }
-                GameManager.instance.OnFinishedEnteringScene -= Once;
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
         }
