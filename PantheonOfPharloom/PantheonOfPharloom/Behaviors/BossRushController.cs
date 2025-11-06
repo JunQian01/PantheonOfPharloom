@@ -160,6 +160,7 @@ namespace PantheonOfPharloom
         {
             if (PlayerData.instance is null) return;
             CacheUtils.Restore();
+            PopLogger.Log("Restored player data");
         }
         void RestoreSpawnScene()
         {
@@ -195,6 +196,7 @@ namespace PantheonOfPharloom
             CurrentEncounter.OnExit?.Invoke();
             GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
 
+            RestorePlayerData();
             void Once()
             {
                 GameManager.instance.OnFinishedEnteringScene -= Once;
@@ -253,6 +255,8 @@ namespace PantheonOfPharloom
         {
             PopLogger.Log("end reached");
             PopLogger.Log("Completed boss rush!");
+            
+            RestorePlayerData();
 
             IEnumerator SceneAfterFinish()
             {
@@ -488,7 +492,6 @@ namespace PantheonOfPharloom
             FadeSceneInHook.Unload();
             if (patch)
             {
-                RestorePlayerData();
                 HeroController.instance.OnDeath -= OnHornetDeath;
                 GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
             }
