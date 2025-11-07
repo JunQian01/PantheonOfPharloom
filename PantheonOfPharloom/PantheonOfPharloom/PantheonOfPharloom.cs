@@ -108,7 +108,7 @@ namespace PantheonOfPharloom
                             GameManager.instance.OnFinishedSceneTransition -= Once;
                             // hacky fix for now, maybe will revisit
                             CoroutineUtil.WaitAndExecute(0.5f, () => { ForceDisableUI = false; });
-                        PopLogger.Log("enabled input;");
+                            PopLogger.Log("enabled input;");
                         }
                         ForceDisableUI = true;
                         PopLogger.Log("disabled input;");

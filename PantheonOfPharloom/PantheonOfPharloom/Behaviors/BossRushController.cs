@@ -305,7 +305,10 @@ namespace PantheonOfPharloom
             newEncounter.BeforeEnter?.Invoke();
 
             PopLogger.Log($"Starting next boss scene: {newEncounter.SceneInfo}");
-            StartTransitionWithCallback(newEncounter.SceneInfo, _sequence.IsFirstInSequence ? 0.0f : _sequence.Previous().TransitionDelay, OnNewEncounterLoad, predicate: () => { return CurrentEncounter.SceneInfo.SceneName == SceneManager.GetActiveScene().name; });
+            StartTransitionWithCallback(newEncounter.SceneInfo, _sequence.IsFirstInSequence ? 0.0f : _sequence.Previous().TransitionDelay, OnNewEncounterLoad, predicate: () =>
+            {
+                return CurrentEncounter.SceneInfo.SceneName == SceneManager.GetActiveScene().name;
+            });
         }
 
         void TransitionFromBench()
@@ -474,10 +477,16 @@ namespace PantheonOfPharloom
             yield return new WaitForSeconds(delay);
             ScreenFaderUtils.Fade(ScreenFaderUtils.GetColour(), Color.black, 1.5f);
             yield return new WaitForSeconds(1.5f);
-            yield return new WaitUntil(() => !GameManager.instance.IsInSceneTransition && !GameManager.instance.IsLoadingSceneTransition);
             HeroController.instance.acceptingInput = false;
+            PopLogger.Log("fade is black");
             beforeTransition?.Invoke();
-            GameManager.instance.BeginSceneTransition(info);
+            yield return new WaitUntil(() => !GameManager.instance.IsInSceneTransition && !GameManager.instance.IsLoadingSceneTransition
+            && !HeroController.instance.cState.hazardRespawning && !HeroController.instance.cState.hazardDeath);
+
+            if (!HeroController.instance.cState.dead && !HeroController.instance.cState.transitioning)
+            {
+                GameManager.instance.BeginSceneTransition(info);
+            }
         }
 
         void OnDestroy()
