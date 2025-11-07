@@ -1,4 +1,5 @@
 ﻿using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using HutongGames.PlayMaker;
@@ -32,6 +33,7 @@ namespace PantheonOfPharloom
     [BepInPlugin("momochi003.pop", "Pantheon of Pharloom", "1.3.2")]
     public sealed class PantheonOfPharloom : BaseUnityPlugin
     {
+        public ConfigEntry<bool> SaveGame;
         public bool CusorEnabled { get; set; } = false;
 
         public event Action GameLoaded;
@@ -39,8 +41,13 @@ namespace PantheonOfPharloom
         public static PantheonOfPharloom Instance { get; private set; }
 
         public static Dictionary<string, GameObject> PreloadedObjects { get; } = new Dictionary<string, GameObject>();
+        public static bool ForceDisableUI { get; private set; }
 
 
+        void BindConfigs()
+        {
+            SaveGame = Config.Bind("Settings", "Enable save game", false, "Enable saving game while mod is active");
+        }
         GameObject CreatePrefab(GameObject original)
         {
             var clone = GameObject.Instantiate(original);
@@ -53,6 +60,8 @@ namespace PantheonOfPharloom
         private static bool _initializingMenu = false;
         private void Awake()
         {
+            BindConfigs();
+
             Harmony harmony = new("patcher");
             harmony.PatchAll();
 
@@ -91,8 +100,22 @@ namespace PantheonOfPharloom
                         })
                     );
                     hook2.Apply();
+
+                    GameManager.instance.OnBeforeFinishedSceneTransition += () =>
+                    {
+                        static void Once()
+                        {
+                            GameManager.instance.OnFinishedSceneTransition -= Once;
+                            ForceDisableUI = false;
+                            PopLogger.Log("enabled input;");
+                        }
+                        ForceDisableUI = true;
+                        PopLogger.Log("disabled input;");
+                        GameManager.instance.OnFinishedSceneTransition += Once;
+                    };
                     _initialized = true;
                 }
+
             };
             GameLoaded += () =>
             {
@@ -412,24 +435,14 @@ namespace PantheonOfPharloom
         {
             private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
             {
+                if (Instance.SaveGame.Value)
+                {
+                    return true;
+                }
                 ogCallback?.Invoke(true);
                 return false;
             }
         }
 
-
-        // [HarmonyPatch(typeof(BeginSceneTransition), "OnEnter")]
-        // internal static class Patch_BeingSceneTransition
-        // {
-        //     private static bool Prefix(BeginSceneTransition __instance)
-        //     {
-        //         if (__instance.sceneName.Value == "Clover_01")
-        //         {
-        // PopLogger.Log(new StackTrace().ToString());
-        // PopLogger.Log($"found owner fsm: {__instance.Owner?.gameObject}");
-        //         }
-        //         return true;
-        //     }
-        // }
     }
 }

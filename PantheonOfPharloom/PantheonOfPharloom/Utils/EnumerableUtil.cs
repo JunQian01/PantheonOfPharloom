@@ -59,9 +59,9 @@ namespace PantheonOfPharloom
         }
 
 
-         public static Dictionary<TKey, TSource> ToDistinctDictionary<TSource, TKey>(
-        this IEnumerable<TSource> source,
-        Func<TSource, TKey> keySelector)
+        public static Dictionary<TKey, TSource> ToDistinctDictionary<TSource, TKey>(
+       this IEnumerable<TSource> source,
+       Func<TSource, TKey> keySelector)
         {
             return source
                 .GroupBy(keySelector)

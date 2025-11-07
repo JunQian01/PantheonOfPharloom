@@ -255,7 +255,7 @@ namespace PantheonOfPharloom
         {
             PopLogger.Log("end reached");
             PopLogger.Log("Completed boss rush!");
-            
+
             RestorePlayerData();
 
             IEnumerator SceneAfterFinish()

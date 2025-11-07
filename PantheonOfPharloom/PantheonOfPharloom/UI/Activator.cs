@@ -26,6 +26,7 @@ namespace PantheonOfPharloom
 
         void Update()
         {
+            if (PantheonOfPharloom.ForceDisableUI) return;
             if (PlayerData.instance.isInventoryOpen && !_activated)
             {
                 return;
