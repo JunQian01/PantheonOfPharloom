@@ -932,6 +932,7 @@ EntryGateName = "right1"
                         },
                         OnExit = () =>
                         {
+                            PopLogger.Log("called on exit");
                             CacheUtils.Restore();
                         },
                         SpecialDeath = true,
