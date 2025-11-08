@@ -34,6 +34,8 @@ namespace PantheonOfPharloom
     public sealed class PantheonOfPharloom : BaseUnityPlugin
     {
         public ConfigEntry<bool> SaveGame;
+
+        public ConfigEntry<bool> IgnoreGauntlets;
         public bool CusorEnabled { get; set; } = false;
 
         public event Action GameLoaded;
@@ -47,6 +49,7 @@ namespace PantheonOfPharloom
         void BindConfigs()
         {
             SaveGame = Config.Bind("Settings", "Enable save game", false, "Enable saving game while mod is active");
+            IgnoreGauntlets = Config.Bind("Settings", "Disable gauntlets", false, "Disable fight guantlets");
         }
         GameObject CreatePrefab(GameObject original)
         {

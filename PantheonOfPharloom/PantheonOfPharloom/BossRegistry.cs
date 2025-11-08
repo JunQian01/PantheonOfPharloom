@@ -84,6 +84,7 @@ namespace PantheonOfPharloom
         {
             hm.hp = Mathf.CeilToInt(GetMultiplier(type) * hm.hp);
             hm.initHp = hm.hp;
+            hm.AddHP(hm.hp, hm.hp);
             PopLogger.Log($"Scaled health for {hm.gameObject} to {hm.hp}");
         }
 
@@ -424,6 +425,23 @@ namespace PantheonOfPharloom
                             PreventCameraFadeOut = false
                         },
                         BeforeEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
+                        AfterEnter = () =>
+                        {
+                            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+                            {
+
+                                var battle_scene = GameObject.Find("Boss Scene/Battle Scene")?.gameObject?.GetComponent<BattleScene>();
+
+                                if (battle_scene is null) return;
+                                IEnumerator WaitForChallenge()
+                                {
+                                    yield return new WaitUntil(() => battle_scene.started);
+                                    battle_scene.BattleCompleted();
+                                    battle_scene.DoEndBattle();
+                                }
+                                GameManager.instance.StartCoroutine(WaitForChallenge());
+                            }
+                        },
                         OnExit = () => { PlayerData.instance.defeatedAntQueen = true; },
                     }
                 }
