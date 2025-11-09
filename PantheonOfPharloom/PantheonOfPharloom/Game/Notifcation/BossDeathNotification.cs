@@ -8,14 +8,12 @@ namespace PantheonOfPharloom
 {
     public class BossDeathNotification : BossEncounterCompleteNotification
     {
-
         private int _bossesLeft;
 
         void Start()
         {
-            var hms = GetHealthManagers(bossPaths).ToArray();
-            _bossesLeft = hms.Length;
-            foreach (var hm in hms)
+            _bossesLeft = Bosses.Length;
+            foreach (var hm in Bosses)
             {
                 hm.OnDeath += () =>
                 {

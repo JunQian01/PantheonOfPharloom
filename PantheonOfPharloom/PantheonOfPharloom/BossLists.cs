@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using PantheonOfPharloom.Game;
 
 namespace PantheonOfPharloom
 {
@@ -90,14 +91,14 @@ namespace PantheonOfPharloom
                 .ToArray();
         }
 
-        static Encounter GetEncounterByName(string name, bool is_void)
+        static EncounterDefinition GetEncounterByName(string name, bool is_void)
         {
-            if (is_void && BossRegistry.EncounterByName.TryGetValue(name + " (Void)", out Encounter encounter))
+            if (is_void && BossRegistry.EncounterDefinitionByName.TryGetValue(name + " (Void)", out var definition))
             {
-                return encounter;
+                return definition;
             }
 
-            return BossRegistry.EncounterByName[name];
+            return BossRegistry.GetEncounterByName(name);
         }
 
         private static string[] LoadBossList(string fileName, string[] fallback)
@@ -122,9 +123,9 @@ namespace PantheonOfPharloom
             }
         }
 
-        public static Encounter[] PharloomEncounters(bool is_void) => PharloomBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static Encounter[] CitadelEncounters(bool is_void) => CitadelBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static Encounter[] AbyssEncounters(bool is_void) => AbyssBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static Encounter[] SilksongEncounters(bool is_void) => SilksongBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] PharloomEncounters(bool is_void) => PharloomBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] CitadelEncounters(bool is_void) => CitadelBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] AbyssEncounters(bool is_void) => AbyssBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] SilksongEncounters(bool is_void) => SilksongBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
     }
 }

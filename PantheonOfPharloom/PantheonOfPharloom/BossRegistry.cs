@@ -4,6 +4,9 @@ using System.Collections.Generic;
 using System.Linq;
 using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
+using PantheonOfPharloom.Game;
+using PantheonOfPharloom.Game.Encounters;
+using PantheonOfPharloom.Game.Encounters.Bosses;
 using TMProOld;
 using UnityEngine;
 
@@ -43,9 +46,8 @@ namespace PantheonOfPharloom
 
     public struct BossInfo
     {
-        public string Name { get; init; }
         public string JournalRecordName { get; init; }
-        public List<Encounter> Encounters { get; init; }
+        public List<EncounterDefinition> Encounters { get; init; }
     }
 
     public static class BossRegistry
@@ -62,246 +64,213 @@ namespace PantheonOfPharloom
             Palesteel
         };
 
-        static float GetNailDamage(NailType type)
+        public static List<BossInfo> BossInfosV2 = new()
         {
-            return type switch
+            new BossInfo
             {
-                NailType.Old => 5f,
-                NailType.Sharpened => 9f,
-                NailType.Shining => 13f,
-                NailType.Hivesteel => 17f,
-                NailType.Palesteel => 21f,
-                _ => throw new NotImplementedException()
-            };
-        }
-
-        static float GetMultiplier(NailType type)
-        {
-            var ratio = GetNailDamage(NailType.Palesteel) / GetNailDamage(type);
-            return Mathf.Max(1f, ratio);
-        }
-        static void ScaleToNail(HealthManager hm, NailType type)
-        {
-            hm.hp = Mathf.CeilToInt(GetMultiplier(type) * hm.hp);
-            hm.initHp = hm.hp;
-            hm.AddHP(hm.hp, hm.hp);
-            PopLogger.Log($"Scaled health for {hm.gameObject} to {hm.hp}");
-        }
-
-        static void ScaleTransitionHP(string boss_path, string fsm_name, NailType type, params string[] variables)
-        {
-            var boss = GameObject.Find(boss_path) ?? GameObjectUtil.FindGameObjectFromScene(boss_path);
-            if (boss is null)
+                JournalRecordName = "Mossbone Mother",
+                Encounters =
+                [
+                    MossMother1.Definition,
+                    MossMother2.Definition
+                ]
+            },
+            new BossInfo
             {
-                PopLogger.Log("Could not find boss to scale HP");
-                return;
+                JournalRecordName = "Bone Beast",
+                Encounters = [ BellBeast.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Dock Guard Thrower",
+                Encounters = [ SignisAndGron.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Song Golem",
+                Encounters = [ FourthChorus.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Bone Hunter Trapper",
+                Encounters = [ Gurr.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Hunter Queen",
+                Encounters = [ Kramelita.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Vampire Gnat",
+                Encounters = [ Moorwing.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Wisp Pyre Effigy",
+                Encounters = [ FatherOfFlame.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Crawfather",
+                Encounters = [ Crawfather.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Roachkeeper Chef",
+                Encounters = [ ChefLugoli.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Swamp Shaman",
+                Encounters = [ Groal.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Splinter Queen",
+                Encounters = [ SisterSplinter.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Seth",
+                Encounters = [ Seth.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Flower Queen",
+                Encounters = [ Nyleth.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Last Judge",
+                Encounters = [ LastJudge.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Coral Conch Driller Giant",
+                Encounters = [ DoubleConchfly.Definition, SingleConchfly.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Coral Warrior Grey",
+                Encounters = [ Watcher.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Coral King",
+                Encounters = [ Khann.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Song Knight",
+                Encounters = [ SecondSentinel.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Conductor Boss",
+                Encounters = [ Unravelled.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Clockwork Dancer",
+                Encounters = [ CogworkDancers.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Trobbio",
+                Encounters = [ Trobbio.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Tormented Trobbio",
+                Encounters = [ TormentedTrobbio.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Slab Fly Broodmother",
+                Encounters = [ Broodmother.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Cloverstag White",
+                Encounters = [ Palestag.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Clover Dancer",
+                Encounters = [ CloverDancer.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Giant Centipede",
+                Encounters = [ BellEater.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Pinstress Boss",
+                Encounters = [ Pinstress.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Spinner Boss",
+                Encounters = [ Widow.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "First Weaver",
+                Encounters = [ FirstSinner.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Phantom",
+                Encounters = [ Phantom.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Lace",
+                Encounters = [ FireLace.Definition, FlowerLace.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Silk Boss",
+                Encounters = [ Grandmother.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Lost Lace",
+                Encounters = [ LostLace.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Shakra",
+                Encounters = [ Shakra.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Zap Core Enemy",
+                Encounters = [ Voltvyrm.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Garmond",
+                Encounters = [ GarmondAndZaza.Definition, LostGarmond.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Bench",
+                Encounters = [ Bench.Definition ]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Blue Assistant",
+                Encounters = [ Zango.Definition ]
             }
-
-            var fsm = boss.LocateMyFSM(fsm_name);
-
-            if (fsm is null)
-            {
-                PopLogger.Log("could not find fsm for scaling");
-                return;
-            }
-
-            foreach (var var_name in variables)
-            {
-                var fsm_int = fsm.FsmVariables.GetFsmInt(var_name);
-                if (fsm_int is null)
-                {
-                    PopLogger.Log($"Could not find fsm int: {var_name}");
-                    continue;
-                }
-                fsm_int.Value = Mathf.CeilToInt(fsm_int.Value * GetMultiplier(type));
-                PopLogger.Log($"Setting {var_name} to {fsm_int.Value}");
-            }
-
-            PopLogger.Log($"Patched transition hps for {boss}");
-        }
-
-        static Action<HealthManager> ScaleToOldNail = (hm) => ScaleToNail(hm, NailType.Old);
-        static Action<HealthManager> ScaleToSharpenedNail = (hm) => ScaleToNail(hm, NailType.Sharpened);
-        static Action<HealthManager> ScaleToShiningNail = (hm) => ScaleToNail(hm, NailType.Shining);
-        static Action<HealthManager> ScaleToHivesteelNail = (hm) => ScaleToNail(hm, NailType.Hivesteel);
+        };
+        
+        // OLD BossInfos list - DEPRECATED - Use BossInfosV2 instead
+        /*
         public static List<BossInfo> BossInfos = new()
         {
-            new BossInfo
-            {
-                Name = "Mossbone Mother",
-                JournalRecordName = "Mossbone Mother",
-                Encounters = new List<Encounter>
-                {
-                    new Encounter
-                    {
-                        Name = "Moss Mother",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Tut_03",
-                            EntryGateName = "right1",
-                            Visualization = GameManager.SceneLoadVisualizations.ThreadMemory,
-                            PreventCameraFadeOut = false,
-                        },
-                        BeforeEnter = () => {
-                            PlayerData.instance.defeatedMossMother = false;
-                            PlayerData.instance.encounteredMossMother = false;
-                        },
-                        AfterEnter = () =>
-                        {
-                            GameObjectUtil.FindGameObjectFromScene("Black Thread States/Normal World/Battle Scene/Wave 1")?.gameObject?.SetActive(true);
-                        },
-                        OnExit = () => {
-                            PlayerData.instance.encounteredMossMother = true;
-                            PlayerData.instance.defeatedMossMother = true;
-                        },
-                        BossPathFromRoot = new [] { "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" },
-                        ScaleHealth = ScaleToOldNail
-                    },
-                    new Encounter
-                    {
-                        Name = "Moss Mother 2",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Weave_03",
-                            EntryGateName = "right1",
-                        },
-                        BeforeEnter = () =>
-                        {
-
-                            if (SceneData.instance.persistentBools.scenes.TryGetValue("Weave_03", out var scene_data))
-                            {
-                                if (scene_data.TryGetValue("Boss Scene", out var defeatedMothers))
-                                {
-                                    defeatedMothers.Value = false;
-                                }
-                            }
-                        },
-                        AfterEnter = () =>
-                        {
-                            ScaleTransitionHP("Mossbone Mother A", "Control", NailType.Sharpened, "HP P2", "HP Call Buddy", "HP Half");
-                        },
-                        CustomSpawnPoint = new Vector2(15f, 21f),
-                        ScaleHealth = ScaleToSharpenedNail
-                    },
-                }
-            },
-            new BossInfo
-            {
-                Name = "Skull King",
-                JournalRecordName = "Skull King",
-                Encounters = new List<Encounter>
-                {
-                    new Encounter
-                    {
-                        Name = "Skull Tyrant",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Bone_15",
-                            EntryGateName = "left1"
-                        },
-                        BeforeEnter = () => { },
-                        OnExit = () => { },
-                        BossPathFromRoot = new [] { "Boss Scene/Skull King" },
-                        ScaleHealth = ScaleToShiningNail
-                    }
-                }
-            },
-            new BossInfo
-            {
-                Name = "Bone Flyer Giant",
-                JournalRecordName = "Bone Flyer Giant",
-                Encounters = new List<Encounter>
-                {
-                    new Encounter
-                    {
-                        Name = "Savage Beastfly",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Ant_19",
-                            EntryGateName = "left1",
-                            Visualization = GameManager.SceneLoadVisualizations.Default,
-                            PreventCameraFadeOut = false
-                        },
-                        BeforeEnter = () => {
-                            PlayerData.instance.defeatedBoneFlyerGiant = false;
-                        },
-                        OnExit = () => {
-                            PlayerData.instance.defeatedBoneFlyerGiant = true;
-                        },
-                        BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(63f, 34.6f),
-                        ScaleHealth = ScaleToHivesteelNail
-                    },
-                    new Encounter
-                    {
-                        Name = "Savage Beastfly 2",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Bone_East_08",
-                            EntryGateName = "right1",
-                        },
-                        BeforeEnter = () => {
-                            PlayerData.instance.QuestCompletionData.SetData("Beastfly Hunt", QuestCompletionData.Accepted);
-                            CacheUtils.CachePlayerDataBools(
-                            nameof(PlayerData.instance.defeatedBoneFlyerGiantGolemScene),
-                            nameof(PlayerData.instance.defeatedSongGolem)
-                            );
-                            PlayerData.instance.defeatedBoneFlyerGiantGolemScene = false;
-                            PlayerData.instance.defeatedSongGolem = true;
-                        },
-                        OnExit = () =>
-                        {
-                            CacheUtils.Restore();
-                        },
-                        BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(82f, 8f),
-                        ScaleHealth = ScaleToHivesteelNail
-                    },
-                    new Encounter
-                    {
-                        Name = "Savage Beastfly (Void)",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Ant_19",
-                            EntryGateName = "left1",
-                            Visualization = GameManager.SceneLoadVisualizations.Default,
-                            PreventCameraFadeOut = false
-                        },
-                        BeforeEnter = () => {
-                            CacheUtils.CachePlayerDataBools(nameof(PlayerData.instance.blackThreadWorld));
-                            PlayerData.instance.defeatedBoneFlyerGiant = false;
-                            PlayerData.instance.blackThreadWorld = true;
-                        },
-                        OnExit = () => {
-                            CacheUtils.Restore();
-                            PlayerData.instance.defeatedBoneFlyerGiant = true;
-                        },
-                        BossPathFromRoot = new [] { "Boss Control/Boss Scene/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(63f, 34.6f),
-                        // no sacling
-                    },
-                    new Encounter
-                    {
-                        Name = "Savage Beastfly 2 (Void)",
-                        SceneInfo = new GameManager.SceneLoadInfo {
-                            SceneName = "Bone_East_08",
-                            EntryGateName = "right1",
-                        },
-                        BeforeEnter = () => {
-                            PlayerData.instance.QuestCompletionData.SetData("Beastfly Hunt", QuestCompletionData.Accepted);
-                            CacheUtils.CachePlayerDataBools(
-                            nameof(PlayerData.instance.defeatedBoneFlyerGiantGolemScene),
-                            nameof(PlayerData.instance.defeatedSongGolem),
-                            nameof(PlayerData.instance.blackThreadWorld)
-                            );
-                            PlayerData.instance.defeatedBoneFlyerGiantGolemScene = false;
-                            PlayerData.instance.defeatedSongGolem = true;
-                            PlayerData.instance.blackThreadWorld = true;
-                        },
-                        OnExit = () =>
-                        {
-                            CacheUtils.Restore();
-                        },
-                        BossPathFromRoot = new [] { "Boss Scene Beastfly/Beastfly States/Active/Bone Flyer Giant" },
-                        CustomSpawnPoint = new Vector2(82f, 8f),
-                        ScaleHealth = ScaleToShiningNail
-                    }
-                }
-            },
             new BossInfo
             {
                 Name = "Bone Beast",
@@ -1378,14 +1347,46 @@ PopLogger.Log("did grandmother changes");
                 }
             }
         };
+        */
 
-        public static Dictionary<string, BossInfo> BossInfoByName = BossInfos.ToDictionary(x => x.Name, x => x);
+        public static List<BossInfo> BossInfos => BossInfosV2;
 
-        public static HashSet<string> ValidRecords => BossInfos.Select(x => x.JournalRecordName).ToHashSet();
+        public static Dictionary<string, BossInfo> BossInfoByName => BossInfosV2.ToDictionary(x => x.JournalRecordName, x => x);
 
-        public static List<Encounter> AllEncounter => BossInfos.SelectMany(x => x.Encounters).ToList();
+        public static HashSet<string> ValidRecords => BossInfosV2.Select(x => x.JournalRecordName).ToHashSet();
 
-        public static Dictionary<string, Encounter> EncounterByName = AllEncounter.ToDictionary(x => x.Name, x => x);
+        // Note: AllEncounter and EncounterByName are deprecated with the new V2 system
+        // Use BossInfosV2 directly to get Type information for encounters
+
+        private static Dictionary<string, EncounterDefinition> _encounterDefinitionCache;
+
+        public static Dictionary<string, EncounterDefinition> EncounterDefinitionByName
+        {
+            get
+            {
+                if (_encounterDefinitionCache == null)
+                {
+                    _encounterDefinitionCache = new Dictionary<string, EncounterDefinition>();
+                    foreach (var bossInfo in BossInfosV2)
+                    {
+                        foreach (var encounterDefinition in bossInfo.Encounters)
+                        {
+                            _encounterDefinitionCache[encounterDefinition.Name] = encounterDefinition;
+                        }
+                    }
+                }
+                return _encounterDefinitionCache;
+            }
+        }
+
+        public static EncounterDefinition GetEncounterByName(string name)
+        {
+            if (!EncounterDefinitionByName.TryGetValue(name, out var definition))
+            {
+                throw new KeyNotFoundException($"No encounter found with name: {name}");
+            }
+            return definition;
+        }
 
         internal static bool HasSecondEncounter(string name)
         {

@@ -7,6 +7,8 @@ using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
 using JetBrains.Annotations;
 using MonoMod.RuntimeDetour;
+using PantheonOfPharloom.Game;
+using PantheonOfPharloom.Game.Encounters;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -70,9 +72,9 @@ namespace PantheonOfPharloom
     {
 
         // maybe make this a config later...
-        static readonly bool DO_TELEPORT = true;
 
         private BossRushSequence _sequence;
+        private EncounterBase _currentEncounterComponent;
 
 
         private bool _isActive = false;
@@ -90,7 +92,7 @@ namespace PantheonOfPharloom
 
         private UserState _userState = null;
 
-        public Encounter CurrentEncounter => _sequence.Current();
+        public EncounterDefinition CurrentEncounter => _sequence.Current();
 
         void Awake()
         {
@@ -193,7 +195,7 @@ namespace PantheonOfPharloom
             {
                 RestoreSpawnScene();
             }
-            CurrentEncounter.OnExit?.Invoke();
+            _currentEncounterComponent?.OnPlayerExit();
             GameManager.instance.OnFinishedEnteringScene -= OnNewEncounterLoad;
 
             RestorePlayerData();
@@ -212,7 +214,7 @@ namespace PantheonOfPharloom
             }
             GameManager.instance.OnFinishedEnteringScene += Once;
         }
-        public static void SetupNewSequence(List<Encounter> encounters, bool transition, bool recordState = true, Action beforeEncounter = null, Action cleanup = null)
+        public static void SetupNewSequence(List<EncounterDefinition> encounters, bool transition, bool recordState = true, Action beforeEncounter = null, Action cleanup = null)
         {
             if (encounters.Count == 0)
             {
@@ -256,12 +258,12 @@ namespace PantheonOfPharloom
             PopLogger.Log("end reached");
             PopLogger.Log("Completed boss rush!");
 
-            _sequence.Previous().OnExit?.Invoke();
+            _currentEncounterComponent?.OnPlayerExit();
             RestorePlayerData();
 
             IEnumerator SceneAfterFinish()
             {
-                _sequence.Previous().AfterExit?.Invoke();
+                _sequence.Previous().TeardownAfterExit?.Invoke();
                 AfterDeathOrCompletion();
                 yield return null;
                 //yield return new WaitForSeconds(1f);
@@ -298,17 +300,24 @@ namespace PantheonOfPharloom
 
             if (!_sequence.IsFirstInSequence)
             {
-                _sequence.Previous().OnExit?.Invoke();
+                _currentEncounterComponent?.OnPlayerExit();
                 _sequence.AfterEncounter?.Invoke();
             }
             _sequence.BeforeEncounter?.Invoke();
             // Before encounter
-            newEncounter.BeforeEnter?.Invoke();
+            newEncounter.SetupBeforeEnter?.Invoke();
 
-            PopLogger.Log($"Starting next boss scene: {newEncounter.SceneInfo}");
-            StartTransitionWithCallback(newEncounter.SceneInfo, _sequence.IsFirstInSequence ? 0.0f : _sequence.Previous().TransitionDelay, OnNewEncounterLoad, predicate: () =>
+            PopLogger.Log($"Starting next boss scene: {newEncounter.Scene} at {newEncounter.Marker}");
+            var sceneInfo = new GameManager.SceneLoadInfo
             {
-                return CurrentEncounter.SceneInfo.SceneName == SceneManager.GetActiveScene().name;
+                SceneName = newEncounter.Scene,
+                EntryGateName = newEncounter.Marker,
+                PreventCameraFadeOut = true,
+                AlwaysUnloadUnusedAssets = true
+            };
+            StartTransitionWithCallback(sceneInfo, _sequence.IsFirstInSequence ? 0.0f : _sequence.Previous().TransitionDelay, OnNewEncounterLoad, predicate: () =>
+            {
+                return CurrentEncounter.Scene == SceneManager.GetActiveScene().name;
             });
         }
 
@@ -322,10 +331,17 @@ namespace PantheonOfPharloom
 
             if (!_sequence.IsFirstInSequence)
             {
-                _sequence.Previous().OnExit?.Invoke();
+                _currentEncounterComponent?.OnPlayerExit();
             }
-            newEncounter.BeforeEnter?.Invoke();
-            StartTransitionWithCallback(newEncounter.SceneInfo, doTransition: false, callback: OnNewEncounterLoad);
+            newEncounter.SetupBeforeEnter?.Invoke();
+            var sceneInfo = new GameManager.SceneLoadInfo
+            {
+                SceneName = newEncounter.Scene,
+                EntryGateName = newEncounter.Marker,
+                PreventCameraFadeOut = true,
+                AlwaysUnloadUnusedAssets = true
+            };
+            StartTransitionWithCallback(sceneInfo, doTransition: false, callback: OnNewEncounterLoad);
         }
         void PatchBadStates()
         {
@@ -334,110 +350,55 @@ namespace PantheonOfPharloom
             EventRegister.SendEvent("SHOW HP");
         }
 
-        void TeleportPlayerToCustomSpawn(Vector3 position)
-        {
-            HeroController.instance.transform.SetPosition2D(position);
-            var pos = HeroController.instance.transform.position;
-            GameManager.instance.cameraCtrl.SnapTo(pos.x, pos.y);
-        }
         void OnNewEncounterLoad()
         {
             PopLogger.Log("Encounter loaded...");
             if (!_sequence.IsFirstInSequence)
             {
-                _sequence.Previous().AfterExit?.Invoke();
+                _sequence.Previous().TeardownAfterExit?.Invoke();
             }
-            CurrentEncounter.AfterEnter?.Invoke();
 
             // patch timescale
             PatchBadStates();
-            GameObject root_go = Instantiate(new GameObject("BossRushController"));
-            IEncounterCompletedNotification notification = EncounterCompletionRegistry.AddEncounterCompletion(root_go, CurrentEncounter);
-
-            static IEnumerator WaitThenFade(float delay)
-            {
-                yield return new WaitForSeconds(delay);
-                FadeSceneInHook.ForceCall();
-            }
-
-
+            GameObject root_go = Instantiate(new GameObject("EncounterRoot"));
+            
+            // Instantiate the component using ComponentType from Definition
+            _currentEncounterComponent = (EncounterBase)root_go.AddComponent(CurrentEncounter.ComponentType);
+            
+            _currentEncounterComponent.OnPlayerEnter();
+            // Set up completion handling from the component
+            var notification = _currentEncounterComponent.SetupCompletionNotification();
+            
+            // Special handling for bench transitions
             if (notification is BenchTransitionNotification bench_notif)
             {
                 if (_sequence.TryPeekNext(out var nextEncounter))
                 {
-                    bench_notif.nextScene = nextEncounter.SceneInfo.SceneName;
-                    bench_notif.nextGate = nextEncounter.SceneInfo.EntryGateName;
-                    notification.OnEncounterCompleted += () =>
+                    bench_notif.nextScene = nextEncounter.Scene;
+                    bench_notif.nextGate = nextEncounter.Marker;
+                    _currentEncounterComponent.EncounterCompleted += (_) =>
                     {
                         PopLogger.Log("Transitioning from bench....");
                         TransitionFromBench();
                     };
                 }
-                GameManager.instance.StartCoroutine(WaitThenFade(0.1f));
+                CoroutineUtil.WaitAndExecute(0.1f, () =>
+                {
+                    FadeSceneInHook.ForceCall();
+                });
+                return;
             }
-            else
+            _currentEncounterComponent.EncounterCompleted += (_) =>
             {
-                var bosses = BossEncounterCompleteNotification.GetHealthManagers(CurrentEncounter.BossPathFromRoot).ToArray();
-                //UIManager.instance.BlankScreen(true);
-                /*
-                    TODO: This can be changed to just creating a object with TransitionPoint and then changing to
-                    using OnBeforeFinishedTransition hook then specify the custom entry point name.
-                    OnBeforeFinishedTransition gets called before EnterHero which is where the transition gate is found.
-                */
-                if (DO_TELEPORT && !CurrentEncounter.SkipTeleport)
-                {
-                    if (CurrentEncounter.CustomSpawnPoint.HasValue)
-                    {
-                        TeleportPlayerToCustomSpawn(CurrentEncounter.CustomSpawnPoint.Value);
-                    }
-                    else
-                    {
-                        if (bosses.Length > 0)
-                        {
-                            var grond = HeroController.instance.FindGroundPoint(bosses[0].transform.position, true);
-                            TeleportPlayerToCustomSpawn(grond);
-                        }
-                        else
-                        {
-                            PopLogger.LogError("Could not find boss to teleport to, set custom spawn point");
-                        }
-                    }
-                }
-                else
-                {
-                    PopLogger.Log("skipping teleport");
-                }
+                PopLogger.Log("Encounter completed, moving to next...");
+                NextBoss();
+            };
 
-                // apply scaling
-                foreach (var boss in bosses)
-                {
-                    CurrentEncounter.ScaleHealth?.Invoke(boss);
-                    PopLogger.LogWarning($"Scaled HP for {boss}");
-                }
-
-                if (TransitionPoint.TransitionPoints is not null)
-                {
-                    foreach (var point in TransitionPoint.TransitionPoints)
-                    {
-                        if (point is null) continue;
-                        // To prevent lace's weird platform from being activated
-                        if (point.name.Contains("door")) continue;
-                        point.activated = false;
-                        if (point.collider is not null)
-                        {
-                            point.collider.isTrigger = false;
-                        }
-                        PopLogger.Log($"patched transition: {point}");
-                    }
-                }
-                var points = TransitionPoint.TransitionPoints ?? [];
-                notification.OnEncounterCompleted += () =>
-                {
-                    PopLogger.Log("calling current encounte exit....");
-                    NextBoss();
-                };
-                GameManager.instance.StartCoroutine(WaitThenFade(0.3f));
-            }
+            
+            CoroutineUtil.WaitAndExecute(0.3f, () =>
+            {
+                FadeSceneInHook.ForceCall();
+            });
         }
 
         void StartTransitionWithCallback(GameManager.SceneLoadInfo info, float delay = 0.0f, Action callback = null, bool doTransition = true, Func<bool> predicate = null)

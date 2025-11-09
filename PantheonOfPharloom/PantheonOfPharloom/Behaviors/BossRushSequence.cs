@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using PantheonOfPharloom.Game;
 
 namespace PantheonOfPharloom
 {
-    public class BossRushSequence(IEnumerable<Encounter> encounters, Action beforeEncounter = null, Action afterEncounter = null, Action cleanup = null)
+    public class BossRushSequence(IEnumerable<EncounterDefinition> encounters, Action beforeEncounter = null, Action afterEncounter = null, Action cleanup = null)
     {
-        private List<Encounter> _encounters = new(encounters);
+        private List<EncounterDefinition> _encounters = new(encounters);
 
         public readonly Action BeforeEncounter = beforeEncounter;
         public readonly Action AfterEncounter = afterEncounter;
@@ -16,7 +17,7 @@ namespace PantheonOfPharloom
 
         private int _encounterIndex = -1;
 
-        public bool TryGetNext([MaybeNullWhen(false)] out Encounter next)
+        public bool TryGetNext([MaybeNullWhen(false)] out EncounterDefinition next)
         {
             _encounterIndex++;
             if (_encounterIndex == _encounters.Count)
@@ -28,7 +29,7 @@ namespace PantheonOfPharloom
             return true;
         }
 
-        public bool TryPeekNext([MaybeNullWhen(false)] out Encounter next)
+        public bool TryPeekNext([MaybeNullWhen(false)] out EncounterDefinition next)
         {
             if (_encounterIndex + 1 >= _encounters.Count)
             {
@@ -40,12 +41,12 @@ namespace PantheonOfPharloom
         }
 
         public bool IsFirstInSequence => _encounterIndex == 0;
-        public Encounter Previous()
+        public EncounterDefinition Previous()
         {
             return _encounters[_encounterIndex - 1];
         }
 
-        public Encounter Current()
+        public EncounterDefinition Current()
         {
             Debug.Assert(_encounterIndex >= 0);
             return _encounters[_encounterIndex];
