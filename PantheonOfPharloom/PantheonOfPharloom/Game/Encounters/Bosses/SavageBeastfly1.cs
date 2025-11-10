@@ -7,13 +7,15 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Hivesteel;
         protected override string[] BossPaths => ["Boss Control/Boss Scene/Bone Flyer Giant"];
-        public static EncounterDefinition EncounterInfo => new()
+        public static EncounterDefinition Definition = new()
         {
+            Name = "Savage Beastfly",
             Scene = "Ant_19",
             Marker = "left1",
-            CustomSpawnPoint = new Vector2(63f, 34.6f)
+            CustomSpawnPoint = new Vector2(63f, 34.6f),
+            ComponentType = typeof(SavageBeastfly1),
         };
 
-        protected override EncounterDefinition EncounterDefinition => EncounterInfo;
+        protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

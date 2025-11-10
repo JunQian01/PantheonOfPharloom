@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace PantheonOfPharloom.Game.Encounters.Bosses
+namespace PantheonOfPharloom.Game.Encounters.Benches
 {
     public class Bench : EncounterBase
     {

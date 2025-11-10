@@ -6,6 +6,7 @@ using GenericVariableExtension;
 using HutongGames.PlayMaker.Actions;
 using PantheonOfPharloom.Game;
 using PantheonOfPharloom.Game.Encounters;
+using PantheonOfPharloom.Game.Encounters.Benches;
 using PantheonOfPharloom.Game.Encounters.Bosses;
 using TMProOld;
 using UnityEngine;
@@ -75,6 +76,10 @@ namespace PantheonOfPharloom
                     MossMother2.Definition
                 ]
             },
+            new BossInfo {
+                JournalRecordName = "Skull King",
+                Encounters = [ SkullKing.Definition ]
+            },
             new BossInfo
             {
                 JournalRecordName = "Bone Beast",
@@ -84,6 +89,10 @@ namespace PantheonOfPharloom
             {
                 JournalRecordName = "Dock Guard Thrower",
                 Encounters = [ SignisAndGron.Definition ]
+            },
+            new BossInfo {
+                JournalRecordName = "Bone Flyer Giant",
+                Encounters = [ SavageBeastfly1.Definition, SavageBeastfly2.Definition ]
             },
             new BossInfo
             {
