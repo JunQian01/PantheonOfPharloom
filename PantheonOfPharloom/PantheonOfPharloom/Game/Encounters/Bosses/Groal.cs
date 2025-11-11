@@ -14,7 +14,16 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(55f, 12f),
             ComponentType = typeof(Groal)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
+
+        public override void OnPlayerEnter()
+        {
+            base.OnPlayerEnter();
+            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            {
+                BossUtil.SkipBossGauntlet(GameObject.Find("Battle Scene")?.gameObject?.GetComponent<BattleScene>());
+            }
+        }
     }
 }

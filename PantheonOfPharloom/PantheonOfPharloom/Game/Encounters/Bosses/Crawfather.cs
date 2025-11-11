@@ -15,7 +15,16 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.encounteredCrowCourt = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
+
+        public override void OnPlayerEnter()
+        {
+            base.OnPlayerEnter();
+            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            {
+                BossUtil.SkipBossGauntlet(GameObject.Find("Battle Scene")?.gameObject?.GetComponent<BattleScene>());
+            }
+        }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -84,6 +85,22 @@ namespace PantheonOfPharloom.Game
             }
 
             PopLogger.Log($"Patched transition hps for {boss}");
+        }
+
+        public static void SkipBossGauntlet(BattleScene battle_scene, bool do_end = false)
+        {
+            if (battle_scene is null) return;
+            battle_scene.waves = [battle_scene.waves.Last()];
+            IEnumerator WaitForChallenge()
+            {
+                yield return new WaitUntil(() => battle_scene.started);
+                if (do_end)
+                {
+                    battle_scene.BattleCompleted();
+                    battle_scene.DoEndBattle();
+                }
+            }
+            GameManager.instance.StartCoroutine(WaitForChallenge());
         }
     }
 }

@@ -14,7 +14,18 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(35f, 360f),
             ComponentType = typeof(Khann)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
+
+        protected override void TeleportPlayer()
+        {
+            if (!PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            {
+                base.TeleportPlayer();
+                return;
+            }
+
+            TeleportPlayerToBoss();
+        }
     }
 }

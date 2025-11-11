@@ -43,14 +43,8 @@ namespace PantheonOfPharloom.Game.Encounters
             }
         }
 
-        protected override void TeleportPlayer()
+        protected void TeleportPlayerToBoss()
         {
-            if (EncounterDefinition.CustomSpawnPoint.HasValue)
-            {
-                HeroUtil.TeleportPlayerToCustomSpawn(EncounterDefinition.CustomSpawnPoint.Value);
-                return;
-            }
-
             if (_bosses.Length > 0)
             {
                 var ground = HeroController.instance.FindGroundPoint(_bosses[0].transform.position, true);
@@ -60,6 +54,15 @@ namespace PantheonOfPharloom.Game.Encounters
             {
                 PopLogger.LogError("Could not find boss to teleport to, set custom spawn point");
             }
+        }
+        protected override void TeleportPlayer()
+        {
+            if (EncounterDefinition.CustomSpawnPoint.HasValue)
+            {
+                HeroUtil.TeleportPlayerToCustomSpawn(EncounterDefinition.CustomSpawnPoint.Value);
+                return;
+            }
+            TeleportPlayerToBoss();
         }
         // find teleport point using bosses
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()

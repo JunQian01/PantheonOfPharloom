@@ -1,3 +1,4 @@
+using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
 namespace PantheonOfPharloom.Game.Encounters.Bosses
@@ -13,7 +14,9 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             ComponentType = typeof(Unravelled),
             SetupBeforeEnter = () =>
             {
-                GameManager.instance.playerData.collectedWardBossKey = true;
+                PlayerData.instance.collectedWardBossKey = true;
+                PlayerData.instance.wardBossEncountered = true;
+                PlayerData.instance.visitedWard = true;
             }
         };
         
@@ -22,6 +25,19 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()
         {
             return gameObject.AddComponent<UnravelledDeadNotification>();
+        }
+
+        public override void OnPlayerEnter()
+        {
+            base.OnPlayerEnter();
+            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            {
+                var scene_control  = GameObject.Find("Boss Scene")?.LocateMyFSM("Control");
+                var setup_state = scene_control?.GetState("P2 Setup");
+                setup_state.GetAction<Wait>().time = 0f;
+                setup_state.GetAction<WaitBool>().time = 0f;
+                scene_control?.SetState("P2 Setup");
+            }
         }
     }
 }

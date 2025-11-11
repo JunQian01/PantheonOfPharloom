@@ -15,5 +15,15 @@ namespace PantheonOfPharloom
             }
             GameManager.instance.StartCoroutine(Wrapper());
         }
+
+        public static void WaitUntilAndExecute(Func<bool> predicate, Action action)
+        {
+            IEnumerator Wrapper()
+            {
+                yield return new WaitUntil(predicate);
+                action?.Invoke();
+            }
+            GameManager.instance.StartCoroutine(Wrapper());
+        }
     }
 }

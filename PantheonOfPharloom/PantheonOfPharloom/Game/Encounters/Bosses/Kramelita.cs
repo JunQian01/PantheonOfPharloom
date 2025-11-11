@@ -28,16 +28,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             base.OnPlayerEnter();
             if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
             {
-                var battle_scene = GameObject.Find("Boss Scene/Battle Scene")?.gameObject?.GetComponent<BattleScene>();
-
-                if (battle_scene is null) return;
-                IEnumerator WaitForChallenge()
-                {
-                    yield return new WaitUntil(() => battle_scene.started);
-                    battle_scene.BattleCompleted();
-                    battle_scene.DoEndBattle();
-                }
-                GameManager.instance.StartCoroutine(WaitForChallenge());
+                BossUtil.SkipBossGauntlet(GameObject.Find("Boss Scene/Battle Scene")?.gameObject?.GetComponent<BattleScene>(), true);
             }
         }
     }
