@@ -10,16 +10,11 @@ namespace PantheonOfPharloom
 
     public class Hooks
     {
-        public enum HookBehavior
-        {
-            DoubleDamage,
-            InfiniteDamage,
-            BoundNail,
-
-            PreventToolUse
-        }
-
-        private static readonly Dictionary<HookBehavior, ToggleableHook> _hooks = new Dictionary<HookBehavior, ToggleableHook>();
+        // Exposed hook properties. Call .Enable(), .Disable(), or check .IsEnabled
+        public static ToggleableHook DoubleDamage { get; private set; }
+        public static ToggleableHook InfiniteDamage { get; private set; }
+        public static ToggleableHook BoundNail { get; private set; }
+        public static ToggleableHook PreventToolUse { get; private set; }
 
         static Action<Action<PlayerData, int, bool, bool>, PlayerData, int, bool, bool> CreateDamageHook(int multiplier, bool absolute)
         {
@@ -61,49 +56,17 @@ namespace PantheonOfPharloom
         }
         public static void Initialize()
         {
-            _hooks[HookBehavior.DoubleDamage] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(2, false));
-            _hooks[HookBehavior.InfiniteDamage] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(56, true));
-            _hooks[HookBehavior.BoundNail] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(HealthManager), nameof(HealthManager.TakeDamage)), BindNailDamageHook);
-            _hooks[HookBehavior.PreventToolUse] = new ToggleableHook(AccessTools.DeclaredMethod(typeof(InventoryItemTool), nameof(InventoryItemTool.Submit)), InventoryToolSlotHook);
+            DoubleDamage = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(2, false));
+            InfiniteDamage = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(56, true));
+            BoundNail = new ToggleableHook(AccessTools.DeclaredMethod(typeof(HealthManager), nameof(HealthManager.TakeDamage)), BindNailDamageHook);
+            PreventToolUse = new ToggleableHook(AccessTools.DeclaredMethod(typeof(InventoryItemTool), nameof(InventoryItemTool.Submit)), InventoryToolSlotHook);
         }
-
-        public static void EnableDoubleDamage()
-        {
-            PopLogger.Log($"enabling double damage");
-            _hooks[HookBehavior.DoubleDamage].Enable();
-        }
-        public static void DisableDoubleDamage()
-        {
-            PopLogger.Log($"disabling double damage");
-            _hooks[HookBehavior.DoubleDamage].Disable();
-        }
-        public static void EnableInfiniteDamage()
-        {
-            _hooks[HookBehavior.InfiniteDamage].Enable();
-        }
-        public static void DisableInfiniteDamage()
-        {
-            _hooks[HookBehavior.InfiniteDamage].Disable();
-        }
-
-        public static void EnableBoundNail()
-        {
-            _hooks[HookBehavior.BoundNail].Enable();
-        }
-
-        public static void DisableBoundNail()
-        {
-            _hooks[HookBehavior.BoundNail].Disable();
-        }
-        public static void EnablePreventToolUse()
-        {
-            _hooks[HookBehavior.PreventToolUse].Enable();
-        }
-
-        public static void DisablePreventToolUse()
+        // Note: callers should now call e.g. Hooks.DoubleDamage.Enable()/Disable()
+        // If you need special disable logic for PreventToolUse, use the following helper.
+        public static void DisablePreventToolUseSafely()
         {
             if (Bindings.SkillBindings.Active || Bindings.ToolBindings.Active) return;
-            _hooks[HookBehavior.PreventToolUse].Disable();
+            PreventToolUse?.Disable();
         }
     }
 }

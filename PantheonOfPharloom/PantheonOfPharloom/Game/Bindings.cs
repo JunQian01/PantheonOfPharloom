@@ -148,13 +148,13 @@ namespace PantheonOfPharloom
 
         public void ApplyBindings()
         {
-            Hooks.EnableBoundNail();
+            Hooks.BoundNail.Enable();
             Active = true;
         }
 
         public void RestoreBindings()
         {
-            Hooks.DisableBoundNail();
+            Hooks.BoundNail.Disable();
             Active = false;
         }
     }
@@ -169,14 +169,14 @@ namespace PantheonOfPharloom
         {
             Active = true;
             _removedTools = CrestUtil.RemoveAllTools(x => x != ToolItemType.Skill);
-            Hooks.EnablePreventToolUse();
+            Hooks.PreventToolUse.Enable();
         }
 
         public void RestoreBindings()
         {
             Active = false;
             CrestUtil.RestoreAllTools(_removedTools, x => x != ToolItemType.Skill);
-            Hooks.DisablePreventToolUse();
+            Hooks.DisablePreventToolUseSafely();
         }
     }
 
@@ -192,14 +192,14 @@ namespace PantheonOfPharloom
         {
             Active = true;
             _removedTools = CrestUtil.RemoveAllTools(x => x == ToolItemType.Skill);
-            Hooks.EnablePreventToolUse();
+            Hooks.PreventToolUse.Enable();
         }
 
         public void RestoreBindings()
         {
             Active = false;
             CrestUtil.RestoreAllTools(_removedTools, x => x == ToolItemType.Skill);
-            Hooks.DisablePreventToolUse();
+            Hooks.DisablePreventToolUseSafely();
         }
     }
     public static class Bindings

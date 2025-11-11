@@ -260,10 +260,10 @@ namespace PantheonOfPharloom
                     BossRushController.SetupNewSequence([info.Encounters[encounter]], true);
                     break;
                 case ChallengeMode.DoubleDamage:
-                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: Hooks.EnableDoubleDamage, cleanup: Hooks.DisableDoubleDamage);
+                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: () => Hooks.DoubleDamage.Enable(), cleanup: () => Hooks.DoubleDamage.Disable());
                     break;
                 case ChallengeMode.Hitless:
-                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: Hooks.EnableInfiniteDamage, cleanup: Hooks.DisableInfiniteDamage);
+                    BossRushController.SetupNewSequence([info.Encounters[encounter]], true, beforeEncounter: () => Hooks.InfiniteDamage.Enable(), cleanup: () => Hooks.InfiniteDamage.Disable());
                     break;
             }
         }

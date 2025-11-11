@@ -36,6 +36,8 @@ namespace PantheonOfPharloom
             _enabled = false;
         }
 
+        public bool IsEnabled => _enabled;
+
         public void Dispose()
         {
             Disable();
