@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Garmond and Zaza",
@@ -20,7 +20,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 GameManager.instance.playerData.garmondInLibrary = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

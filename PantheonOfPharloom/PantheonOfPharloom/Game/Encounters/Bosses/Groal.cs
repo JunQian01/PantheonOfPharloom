@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class Groal : BossEncounter
     {
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Groal",

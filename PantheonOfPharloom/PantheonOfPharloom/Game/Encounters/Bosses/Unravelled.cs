@@ -19,7 +19,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.visitedWard = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()
@@ -32,7 +32,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             base.OnPlayerEnter();
             if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
             {
-                var scene_control  = GameObject.Find("Boss Scene")?.LocateMyFSM("Control");
+                var scene_control = GameObject.Find("Boss Scene")?.LocateMyFSM("Control");
                 var setup_state = scene_control?.GetState("P2 Setup");
                 setup_state.GetAction<Wait>().time = 0f;
                 setup_state.GetAction<WaitBool>().time = 0f;

@@ -361,14 +361,14 @@ namespace PantheonOfPharloom
             // patch timescale
             PatchBadStates();
             GameObject root_go = Instantiate(new GameObject("EncounterRoot"));
-            
+
             // Instantiate the component using ComponentType from Definition
             _currentEncounterComponent = (EncounterBase)root_go.AddComponent(CurrentEncounter.ComponentType);
-            
+
             _currentEncounterComponent.OnPlayerEnter();
             // Set up completion handling from the component
             var notification = _currentEncounterComponent.SetupCompletionNotification();
-            
+
             // Special handling for bench transitions
             if (notification is BenchTransitionNotification bench_notif)
             {
@@ -394,7 +394,7 @@ namespace PantheonOfPharloom
                 NextBoss();
             };
 
-            
+
             CoroutineUtil.WaitAndExecute(0.3f, () =>
             {
                 FadeSceneInHook.ForceCall();

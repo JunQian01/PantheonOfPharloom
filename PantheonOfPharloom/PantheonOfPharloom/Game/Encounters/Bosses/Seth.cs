@@ -12,7 +12,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(121f, 7f),
             ComponentType = typeof(Seth)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

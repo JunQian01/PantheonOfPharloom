@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class ChefLugoli : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Chef Lugoli",
@@ -13,7 +13,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             Marker = "left1",
             ComponentType = typeof(ChefLugoli)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

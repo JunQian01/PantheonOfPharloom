@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         protected override BossScaling BossScaling => BossScaling.Hivesteel;
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
         protected override string[] BossPaths => new[] { "Boss Scene/Dock Guard Slasher", "Boss Scene/Dock Guard Thrower" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Signis & Gron",
@@ -17,7 +17,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(40f, 8f),
             ComponentType = typeof(SignisAndGron)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

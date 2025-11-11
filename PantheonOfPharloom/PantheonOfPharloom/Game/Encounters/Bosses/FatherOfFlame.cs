@@ -13,7 +13,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(67f, 12f),
             ComponentType = typeof(FatherOfFlame)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()

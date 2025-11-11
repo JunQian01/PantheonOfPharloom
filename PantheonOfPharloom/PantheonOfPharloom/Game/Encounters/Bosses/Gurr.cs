@@ -15,7 +15,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.encounteredAntTrapper = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

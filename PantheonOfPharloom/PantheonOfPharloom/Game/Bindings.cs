@@ -141,9 +141,10 @@ namespace PantheonOfPharloom
         }
     }
 
-    public class NailBindings(float multiplier) : IBindings
+    public class NailBindings(float multiplier, float max_multiplier) : IBindings
     {
-        public float Multiplier => multiplier;
+        public const int MAX_NAIL_UPGRADE = 4;
+        public float Multiplier => PlayerData.instance.nailUpgrades == MAX_NAIL_UPGRADE ? max_multiplier : multiplier;
         public bool Active { get; private set; } = false;
 
         public void ApplyBindings()
@@ -206,20 +207,24 @@ namespace PantheonOfPharloom
     {
         public static HealthBindings HealthBindings = new(4);
         public static SilkBindings SilkBindings = new(9);
-        public static NailBindings NailBindings = new(0.6f);
+        public static NailBindings NailBindings = new(0.8f, 0.6f);
 
         public static SkillBindings SkillBindings = new();
 
         public static ToolBindings ToolBindings = new();
         public static Transform HudCanvas => GameCameras.instance.hudCamera.transform.Find("In-game/Anchor TL/Hud Canvas Offset/Hud Canvas");
 
-        static void Reset()
+        public static void Reset()
         {
             HealthBindings = new(4);
             SilkBindings = new(9);
-            NailBindings = new(0.6f);
+            NailBindings = new(0.8f, 0.6f);
             SkillBindings = new();
             ToolBindings = new();
+            Hooks.DoubleDamage?.Disable();
+            Hooks.InfiniteDamage?.Disable();
+            Hooks.BoundNail?.Disable();
+            Hooks.PreventToolUse?.Disable();
         }
     }
 }

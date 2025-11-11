@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class Pinstress : BossEncounter
     {
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Pinstress",
@@ -25,7 +25,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 CacheUtils.Restore();
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

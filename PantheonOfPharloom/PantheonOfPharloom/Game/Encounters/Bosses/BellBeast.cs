@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Sharpened;
         protected override string[] BossPaths => new[] { "Boss Scene/Bone Beast" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Bell Beast",
@@ -24,7 +24,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.defeatedBellBeast = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void ScaleHp()

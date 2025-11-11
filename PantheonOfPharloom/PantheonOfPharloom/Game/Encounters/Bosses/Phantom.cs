@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
         protected override string[] BossPaths => new[] { "Boss Scene/Phantom" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Phantom",
@@ -24,7 +24,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 GameManager.instance.StartCoroutine(RespawnHero());
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         private static IEnumerator RespawnHero()

@@ -25,13 +25,28 @@ namespace PantheonOfPharloom
             };
         }
 
-        static void BindNailDamageHook(Action<HealthManager, HitInstance> orig, HealthManager self, HitInstance hit)
+        // static void BindNailDamageHook(Action<HealthManager, HitInstance> orig, HealthManager self, HitInstance hit)
+        // {
+        //     PopLogger.Log($"Before Hit instance: {hit.AttackType}, {hit.DamageDealt}, {hit.Multiplier}, {hit.DamageScalingLevel}");
+        //     if (hit.AttackType == AttackTypes.Nail || hit.AttackType == AttackTypes.NailBeam || hit.AttackType == AttackTypes.Heavy)
+        //     {
+        //         hit.DamageDealt = Math.Min(hit.DamageDealt, Mathf.CeilToInt(hit.DamageDealt * Bindings.NailBindings.Multiplier));
+        //     }
+        //     PopLogger.Log($"After Hit instance: {hit.AttackType}, {hit.DamageDealt}, {hit.Multiplier}, {hit.DamageScalingLevel}");
+        //     orig(self, hit);
+        // }
+        static int BindNailDamageHook(PlayerData self)
         {
-            if (hit.AttackType == AttackTypes.Nail || hit.AttackType == AttackTypes.NailBeam || hit.AttackType == AttackTypes.Heavy)
+            var nailDamage = self.nailUpgrades switch
             {
-                hit.DamageDealt = Math.Min(hit.DamageDealt, Mathf.CeilToInt(PlayerData.instance.nailDamage * Bindings.NailBindings.Multiplier));
-            }
-            orig(self, hit);
+                0 => 5,
+                1 => 9,
+                2 => 13,
+                3 => 17,
+                _ => 21,
+            };
+
+            return Mathf.CeilToInt(nailDamage * Bindings.NailBindings.Multiplier);
         }
 
         static bool InventoryToolSlotHook(Func<InventoryItemTool, bool> orig, InventoryItemTool self)
@@ -58,7 +73,8 @@ namespace PantheonOfPharloom
         {
             DoubleDamage = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(2, false));
             InfiniteDamage = new ToggleableHook(AccessTools.DeclaredMethod(typeof(PlayerData), nameof(PlayerData.TakeHealth)), CreateDamageHook(56, true));
-            BoundNail = new ToggleableHook(AccessTools.DeclaredMethod(typeof(HealthManager), nameof(HealthManager.TakeDamage)), BindNailDamageHook);
+            // BoundNail = new ToggleableHook(AccessTools.DeclaredMethod(typeof(HealthManager), nameof(HealthManager.TakeDamage)), BindNailDamageHook);
+            BoundNail = new ToggleableHook(AccessTools.DeclaredPropertyGetter(typeof(PlayerData), nameof(PlayerData.nailDamage)), BindNailDamageHook);
             PreventToolUse = new ToggleableHook(AccessTools.DeclaredMethod(typeof(InventoryItemTool), nameof(InventoryItemTool.Submit)), InventoryToolSlotHook);
         }
         // Note: callers should now call e.g. Hooks.DoubleDamage.Enable()/Disable()
@@ -68,5 +84,6 @@ namespace PantheonOfPharloom
             if (Bindings.SkillBindings.Active || Bindings.ToolBindings.Active) return;
             PreventToolUse?.Disable();
         }
+
     }
 }

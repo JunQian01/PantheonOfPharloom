@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class FlowerLace : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Flower Lace",
@@ -17,7 +17,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.encounteredLaceTower = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

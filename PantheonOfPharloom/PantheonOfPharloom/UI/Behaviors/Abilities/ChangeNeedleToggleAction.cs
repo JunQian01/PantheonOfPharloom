@@ -52,22 +52,11 @@ namespace PantheonOfPharloom
             _boundOverlay.SetActive(!_boundOverlay.activeSelf);
         }
 
-        void InfiniteNailDamage()
-        {
-            static int OverrideNailDamange(PlayerData self)
-            {
-                return 99999;
-            }
-            new Hook(
-                AccessTools.DeclaredPropertyGetter(typeof(PlayerData), nameof(PlayerData.nailDamage)),
-                OverrideNailDamange
-            ).Apply();
-        }
 
         void Start()
         {
 #if DEBUG
-            InfiniteNailDamage();
+            // InfiniteNailDamage();
             PlayerData.instance.health = 999999;
             PlayerData.instance.maxHealth = 999999;
 #endif

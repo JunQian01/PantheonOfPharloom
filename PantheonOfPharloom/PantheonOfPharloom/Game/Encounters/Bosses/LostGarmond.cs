@@ -21,7 +21,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 CacheUtils.Restore();
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

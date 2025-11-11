@@ -11,7 +11,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             Marker = "left1",
             ComponentType = typeof(Palestag)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

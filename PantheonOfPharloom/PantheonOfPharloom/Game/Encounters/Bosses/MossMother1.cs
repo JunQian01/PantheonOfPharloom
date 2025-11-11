@@ -8,8 +8,8 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Old;
 
-        protected override string[] BossPaths => [ "Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother" ];
-        
+        protected override string[] BossPaths => ["Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother"];
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Moss Mother",
@@ -20,11 +20,12 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             {
                 PlayerData.instance.encounteredMossMother = false;
             },
-            TeardownAfterExit = () => {
+            TeardownAfterExit = () =>
+            {
                 PlayerData.instance.encounteredMossMother = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class Grandmother : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Grandmother",
@@ -21,7 +21,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PopLogger.Log("did grandmother changes");
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

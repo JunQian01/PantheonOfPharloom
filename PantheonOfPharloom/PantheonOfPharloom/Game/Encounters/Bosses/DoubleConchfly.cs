@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class DoubleConchfly : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Double Conchfly",
@@ -15,7 +15,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(60f, 15f),
             ComponentType = typeof(DoubleConchfly)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()

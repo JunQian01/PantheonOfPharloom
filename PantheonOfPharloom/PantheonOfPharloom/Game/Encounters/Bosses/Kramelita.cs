@@ -20,7 +20,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.defeatedAntQueen = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

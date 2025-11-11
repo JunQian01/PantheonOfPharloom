@@ -36,6 +36,10 @@ namespace PantheonOfPharloom
         public ConfigEntry<bool> SaveGame;
 
         public ConfigEntry<bool> IgnoreGauntlets;
+
+#if DEBUG
+        public ConfigEntry<bool> InfiniteNailDamage;
+#endif
         public bool CusorEnabled { get; set; } = false;
 
         public event Action GameLoaded;
@@ -50,6 +54,9 @@ namespace PantheonOfPharloom
         {
             SaveGame = Config.Bind("Settings", "Enable save game", false, "Enable saving game while mod is active");
             IgnoreGauntlets = Config.Bind("Settings", "Disable gauntlets", false, "Disable fight guantlets");
+#if DEBUG
+            InfiniteNailDamage = Config.Bind("Cheats", "Infinite nail damage", false, "Enable infinite nail damage");
+#endif
         }
         GameObject CreatePrefab(GameObject original)
         {
@@ -130,6 +137,7 @@ namespace PantheonOfPharloom
                     GameManager.instance.gameObject.AddComponent<BossRushController>();
                 }
                 BossRushController.Instance.Reset(false);
+                Bindings.Reset();
                 _initializingMenu = true;
                 StartCoroutine(InitializeMenu());
             };

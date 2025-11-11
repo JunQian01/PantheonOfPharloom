@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Shakra",
@@ -30,7 +30,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.QuestCompletionData.SetData("Shakra Final Quest", prev_completion);
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

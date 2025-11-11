@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class MossMother2 : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Sharpened;
-        
+
         // Static info for use in sequences without instantiation
         public static EncounterDefinition Definition => new()
         {
@@ -26,7 +26,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 }
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
         public override void ScaleHp()
         {

@@ -1,4 +1,4 @@
-namespace  PantheonOfPharloom.Game.Encounters
+namespace PantheonOfPharloom.Game.Encounters
 {
     public interface IEncounter
     {

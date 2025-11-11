@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class TormentedTrobbio : BossEncounter
     {
         protected override string[] BossPaths => new[] { "Grand Stage Scene/Boss Scene TormentedTrobbio/Tormented Trobbio" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Tormented Trobbio",
@@ -19,7 +19,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.encounteredTormentedTrobbio = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

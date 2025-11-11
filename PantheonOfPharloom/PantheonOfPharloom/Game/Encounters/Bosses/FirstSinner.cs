@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class FirstSinner : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "First Sinner",
@@ -15,7 +15,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             TransitionDelay = 0.0f,
             ComponentType = typeof(FirstSinner)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

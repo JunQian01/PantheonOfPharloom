@@ -12,7 +12,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             CustomSpawnPoint = new Vector2(20f, 34f),
             ComponentType = typeof(SingleConchfly)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()

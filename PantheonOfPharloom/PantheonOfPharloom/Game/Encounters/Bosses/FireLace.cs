@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Old;
         protected override string[] BossPaths => new[] { "Boss Scene/Lace Boss1" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Fire Lace",
@@ -26,7 +26,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.defeatedLace1 = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

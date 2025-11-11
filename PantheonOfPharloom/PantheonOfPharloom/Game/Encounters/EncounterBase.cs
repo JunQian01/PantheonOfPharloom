@@ -8,7 +8,7 @@ namespace PantheonOfPharloom.Game.Encounters
         protected abstract EncounterDefinition EncounterDefinition { get; }
         protected abstract IEncounterCompletedNotification CreateCompletetionNotifier();
         public event Action<EncounterBase> EncounterCompleted;
-        
+
         public IEncounterCompletedNotification SetupCompletionNotification()
         {
             var notifier = CreateCompletetionNotifier();
@@ -20,15 +20,15 @@ namespace PantheonOfPharloom.Game.Encounters
             notifier.OnEncounterCompleted += EncounterComplete;
             return notifier;
         }
-        
+
         public virtual void OnPlayerEnter()
         {
             TeleportPlayer();
         }
 
-        public virtual void OnPlayerExit() {}
+        public virtual void OnPlayerExit() { }
 
-        public virtual void SetupBeforeEnter() {}
+        public virtual void SetupBeforeEnter() { }
 
         public virtual void TeardownAferExit() { }
 

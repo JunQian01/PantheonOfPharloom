@@ -11,7 +11,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             Marker = "right1",
             ComponentType = typeof(Watcher)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

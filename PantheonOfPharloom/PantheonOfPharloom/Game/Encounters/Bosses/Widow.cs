@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Old;
         protected override string[] BossPaths => new[] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Widow",
@@ -33,7 +33,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 GameManager.instance.StartCoroutine(RespawnHero());
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         private static IEnumerator RespawnHero()

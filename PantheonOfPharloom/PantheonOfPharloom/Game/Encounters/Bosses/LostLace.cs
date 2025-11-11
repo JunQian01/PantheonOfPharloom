@@ -23,7 +23,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 });
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerExit()

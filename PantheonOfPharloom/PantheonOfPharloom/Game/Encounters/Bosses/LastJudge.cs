@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Shining;
         protected override string[] BossPaths => new[] { "Boss Scene/Last Judge" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Last Judge",
@@ -35,7 +35,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 }
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

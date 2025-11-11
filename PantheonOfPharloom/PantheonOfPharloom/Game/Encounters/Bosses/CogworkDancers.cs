@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class CogworkDancers : BossEncounter
     {
         protected override BossScaling BossScaling => BossScaling.Sharpened;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Cogwork Dancers",
@@ -14,7 +14,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             TransitionDelay = 0.0f,
             ComponentType = typeof(CogworkDancers)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

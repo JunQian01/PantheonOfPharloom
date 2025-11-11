@@ -7,7 +7,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         protected override BossScaling BossScaling => BossScaling.Shining;
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
         protected override string[] BossPaths => new[] { "Grand Stage Scene/Boss Scene Trobbio/Trobbio" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Trobbio",
@@ -19,7 +19,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.encounteredTrobbio = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

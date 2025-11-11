@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Sharpened;
         protected override string[] BossPaths => new[] { "Vampire Gnat Scene/Vampire Gnat" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Moorwing",
@@ -22,7 +22,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.defeatedVampireGnatBoss = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         public override void OnPlayerEnter()

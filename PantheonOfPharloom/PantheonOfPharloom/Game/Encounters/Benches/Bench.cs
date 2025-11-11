@@ -20,7 +20,7 @@ namespace PantheonOfPharloom.Game.Encounters.Benches
                 PlayerData.instance.BelltownFurnishingSpaAvailable = true;
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()

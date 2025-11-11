@@ -275,7 +275,7 @@ namespace PantheonOfPharloom
                 Encounters = [ Zango.Definition ]
             }
         };
-        
+
         // OLD BossInfos list - DEPRECATED - Use BossInfosV2 instead
         /*
         public static List<BossInfo> BossInfos = new()

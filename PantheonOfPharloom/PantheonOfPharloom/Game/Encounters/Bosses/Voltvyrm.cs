@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override BossScaling BossScaling => BossScaling.Hivesteel;
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Voltvyrm",
@@ -14,7 +14,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             Marker = "left1",
             ComponentType = typeof(Voltvyrm)
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }

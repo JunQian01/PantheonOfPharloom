@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     public class CloverDancer : BossEncounter
     {
         protected override string[] BossPaths => new[] { "Boss Scene/Dancer Control/Dancer A" };
-        
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Clover Dancer",
@@ -25,7 +25,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 }
             }
         };
-        
+
         protected override EncounterDefinition EncounterDefinition => Definition;
 
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()
