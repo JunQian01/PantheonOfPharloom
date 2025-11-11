@@ -111,7 +111,7 @@ namespace PantheonOfPharloom
                     if (toggleAction.CloseUI)
                     {
                         gameObject.transform.parent.gameObject.GetComponent<InventoryUIController>().DisableUI();
-                        GameManager.instance.inputHandler.inputActions.MenuSubmit.ClearInputState();
+                        GameManager.instance.inputHandler.inputActions.Jump.ClearInputState();
                     }
                     acceptInput = false;
                     GameManager.instance.StartCoroutine(UIUpdateWrapper(toggleAction.Toggle()));
