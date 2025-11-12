@@ -101,6 +101,7 @@ namespace PantheonOfPharloom
 
         public void RestoreBindings()
         {
+            if (!Active) return;
             Active = false;
             PlayerData.instance.maxHealth = _prevMaxHealth;
             PlayerData.instance.health = _prevMaxHealth;
@@ -135,16 +136,16 @@ namespace PantheonOfPharloom
 
         public void RestoreBindings()
         {
+            if (!Active) return;
             PlayerData.instance.silkMax = _prevSilk;
             Active = false;
             RestoreUI();
         }
     }
 
-    public class NailBindings(float multiplier, float max_multiplier) : IBindings
+    public class NailBindings() : IBindings
     {
-        public const int MAX_NAIL_UPGRADE = 4;
-        public float Multiplier => PlayerData.instance.nailUpgrades == MAX_NAIL_UPGRADE ? max_multiplier : multiplier;
+        public float Multiplier => BindingsConfig.GetNailBindingMultiplier(PlayerData.instance.nailUpgrades);
         public bool Active { get; private set; } = false;
 
         public void ApplyBindings()
@@ -155,6 +156,7 @@ namespace PantheonOfPharloom
 
         public void RestoreBindings()
         {
+            if (!Active) return;
             Hooks.BoundNail.Disable();
             Active = false;
         }
@@ -175,7 +177,7 @@ namespace PantheonOfPharloom
 
         public void RestoreBindings()
         {
-            Active = false;
+            if (!Active) return;
             CrestUtil.RestoreAllTools(_removedTools, x => x != ToolItemType.Skill);
             Hooks.DisablePreventToolUseSafely();
         }
@@ -198,6 +200,7 @@ namespace PantheonOfPharloom
 
         public void RestoreBindings()
         {
+            if (!Active) return;
             Active = false;
             CrestUtil.RestoreAllTools(_removedTools, x => x == ToolItemType.Skill);
             Hooks.DisablePreventToolUseSafely();
@@ -205,9 +208,9 @@ namespace PantheonOfPharloom
     }
     public static class Bindings
     {
-        public static HealthBindings HealthBindings = new(4);
-        public static SilkBindings SilkBindings = new(9);
-        public static NailBindings NailBindings = new(0.8f, 0.6f);
+        public static HealthBindings HealthBindings = new(BindingsConfig.BoundMaxHealth.Value);
+        public static SilkBindings SilkBindings = new(BindingsConfig.BoundMaxSilk.Value);
+        public static NailBindings NailBindings = new();
 
         public static SkillBindings SkillBindings = new();
 
@@ -216,11 +219,18 @@ namespace PantheonOfPharloom
 
         public static void Reset()
         {
-            HealthBindings = new(4);
-            SilkBindings = new(9);
-            NailBindings = new(0.8f, 0.6f);
+            HealthBindings.RestoreBindings();
+            SilkBindings.RestoreBindings();
+            NailBindings.RestoreBindings();
+            ToolBindings.RestoreBindings();
+            SkillBindings.RestoreBindings();
+
+            HealthBindings = new(BindingsConfig.BoundMaxHealth.Value);
+            SilkBindings = new(BindingsConfig.BoundMaxSilk.Value);
+            NailBindings = new();
             SkillBindings = new();
             ToolBindings = new();
+
             Hooks.DoubleDamage?.Disable();
             Hooks.InfiniteDamage?.Disable();
             Hooks.BoundNail?.Disable();

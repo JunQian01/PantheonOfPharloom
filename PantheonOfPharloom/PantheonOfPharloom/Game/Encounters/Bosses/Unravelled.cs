@@ -30,7 +30,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         public override void OnPlayerEnter()
         {
             base.OnPlayerEnter();
-            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            if (BossConfig.IgnoreGauntlets.Value)
             {
                 var scene_control = GameObject.Find("Boss Scene")?.LocateMyFSM("Control");
                 var setup_state = scene_control?.GetState("P2 Setup");

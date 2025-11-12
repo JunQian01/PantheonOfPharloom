@@ -405,7 +405,7 @@ namespace PantheonOfPharloom
                         BeforeEnter = () => { PlayerData.instance.defeatedAntQueen = false; },
                         AfterEnter = () =>
                         {
-                            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+                            if (BossConfig.IgnoreGauntlets.Value)
                             {
 
                                 var battle_scene = GameObject.Find("Boss Scene/Battle Scene")?.gameObject?.GetComponent<BattleScene>();

@@ -19,7 +19,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 
         protected override void TeleportPlayer()
         {
-            if (!PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            if (!BossConfig.IgnoreGauntlets.Value)
             {
                 base.TeleportPlayer();
                 return;

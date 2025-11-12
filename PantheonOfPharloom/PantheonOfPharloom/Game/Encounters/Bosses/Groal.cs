@@ -20,7 +20,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         public override void OnPlayerEnter()
         {
             base.OnPlayerEnter();
-            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            if (BossConfig.IgnoreGauntlets.Value)
             {
                 BossUtil.SkipBossGauntlet(GameObject.Find("Battle Scene")?.gameObject?.GetComponent<BattleScene>());
             }

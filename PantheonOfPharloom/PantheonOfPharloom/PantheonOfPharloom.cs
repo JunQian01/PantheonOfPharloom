@@ -33,9 +33,6 @@ namespace PantheonOfPharloom
     [BepInPlugin("momochi003.pop", "Pantheon of Pharloom", "1.3.2")]
     public sealed class PantheonOfPharloom : BaseUnityPlugin
     {
-        public ConfigEntry<bool> SaveGame;
-
-        public ConfigEntry<bool> IgnoreGauntlets;
 
 #if DEBUG
         public ConfigEntry<bool> InfiniteNailDamage;
@@ -52,11 +49,12 @@ namespace PantheonOfPharloom
 
         void BindConfigs()
         {
-            SaveGame = Config.Bind("Settings", "Enable save game", false, "Enable saving game while mod is active");
-            IgnoreGauntlets = Config.Bind("Settings", "Disable gauntlets", false, "Disable fight guantlets");
 #if DEBUG
             InfiniteNailDamage = Config.Bind("Cheats", "Infinite nail damage", false, "Enable infinite nail damage");
 #endif
+            ModConfig.Initialize(Config);
+            BossConfig.Initialize(Config);
+            BindingsConfig.Initialize(Config);
         }
         GameObject CreatePrefab(GameObject original)
         {
@@ -447,7 +445,7 @@ namespace PantheonOfPharloom
         {
             private static bool Prefix(int saveSlot, Action<bool> ogCallback, bool withAutoSave, AutoSaveName autoSaveName)
             {
-                if (Instance.SaveGame.Value)
+                if (ModConfig.SaveGame.Value)
                 {
                     return true;
                 }

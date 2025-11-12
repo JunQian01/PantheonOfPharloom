@@ -18,7 +18,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
         public override void OnPlayerEnter()
         {
             base.OnPlayerEnter();
-            if (PantheonOfPharloom.Instance.IgnoreGauntlets.Value)
+            if (BossConfig.IgnoreGauntlets.Value)
             {
                 BossUtil.SkipBossGauntlet(GameObject.Find("Broodmother Scene Control/Broodmother Scene/Battle Scene Broodmother")?.gameObject?.GetComponent<BattleScene>());
             }
