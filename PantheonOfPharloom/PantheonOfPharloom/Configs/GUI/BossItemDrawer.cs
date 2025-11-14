@@ -77,6 +77,7 @@ namespace PantheonOfPharloom
                 GUI.Label(scalingLabelRect, "Health Scaling");
 
                 Rect sliderRect = new Rect(scalingLabelRect.xMax + 5, contentY, contentWidth - 190, 20);
+                PopLogger.Log($"Drawing slider for {bossItem.Name} with current scaling {bossItem.Scaling}");
                 float newScaling = GUI.HorizontalSlider(sliderRect, bossItem.Scaling, _sliderConfig.MinValue, _sliderConfig.MaxValue);
                 // Initialize text field value if needed
                 if (!_textFieldValues.ContainsKey(index))

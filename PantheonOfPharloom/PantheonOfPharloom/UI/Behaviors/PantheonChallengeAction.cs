@@ -25,13 +25,13 @@ namespace PantheonOfPharloom
             switch (pantheonType)
             {
                 case PantheonType.Pharloom:
-                    BossRushController.SetupNewSequence(BossLists.PharloomEncounters(isVoid).ToList(), true);
+                    BossRushController.SetupNewSequence([.. BossConfig.P1Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
                     break;
                 case PantheonType.Citadel:
-                    BossRushController.SetupNewSequence(BossLists.CitadelEncounters(isVoid).ToList(), true);
+                    BossRushController.SetupNewSequence([.. BossConfig.P2Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
                     break;
                 case PantheonType.Abyss:
-                    BossRushController.SetupNewSequence(BossLists.AbyssEncounters(isVoid).ToList(), true);
+                    BossRushController.SetupNewSequence([.. BossConfig.P3Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
                     break;
                 case PantheonType.Silksong:
                     BossRushController.SetupNewSequence(BossLists.SilksongEncounters(isVoid).ToList(), true);

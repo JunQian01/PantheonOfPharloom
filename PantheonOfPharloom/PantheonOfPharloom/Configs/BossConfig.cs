@@ -32,9 +32,6 @@ namespace PantheonOfPharloom
     public static class BossConfig
     {
         private static readonly Dictionary<ConfigDefinition, VerticalReorderableList<EncounterItem>> _drawers = new();
-        private static readonly Dictionary<ConfigDefinition, BossItemDrawer> _bossDrawers = new();
-        private static readonly Dictionary<ConfigDefinition, EncounterItemDrawer> _encounterDrawers = new();
-        private static readonly Dictionary<ConfigDefinition, FilterableDropdown> _dropdowns = new();
         private static readonly ScalingSliderConfig _sliderConfig = new(0.1f, 5f, 0.5f);
 
         public static ConfigEntry<bool> IgnoreGauntlets;
@@ -70,7 +67,7 @@ namespace PantheonOfPharloom
 
         private static ConfigEntry<List<BossItem>> CreateBossInfoEntry(ConfigFile file, string section, string key, string description, int order, List<BossItem> defaultValue)
         {
-            return file.Bind(section, key, defaultValue,
+            return file.Bind(section, key, defaultValue.Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling }).ToList(),
                 new ConfigDescription(description, null, new ConfigurationManagerAttributes
                 {
                     CustomDrawer = (entry) =>
@@ -88,8 +85,7 @@ namespace PantheonOfPharloom
                             };
 
                             // Create and cache the drawer instance for boss items with scaling
-                            var drawer = new BossItemDrawer(list, _sliderConfig);
-                            _bossDrawers[entry.Definition] = drawer;
+                            var drawer = new BossItemDrawer(list, new ScalingSliderConfig(0.1f, 5f));
 
                             list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
                             
@@ -98,9 +94,14 @@ namespace PantheonOfPharloom
                             {
                                 if (GUILayout.Button("Reset to Defaults", GUILayout.Height(30f)))
                                 {
+                                    // TODO: fix this properly
                                     list.Items.Clear();
                                     list.Items.AddRange(defaultValue.Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling }));
-                                    entry.BoxedValue = list.Items;
+                                    if (_drawers.Remove(entry.Definition))
+                                    {
+                                        entry.BoxedValue = defaultValue.Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling }).ToList();
+                                        PopLogger.Log("Reset BossInfos to default values");
+                                    }
                                 }
                                 if (GUILayout.Button("Save", GUILayout.Height(30f)))
                                 {
@@ -123,7 +124,7 @@ namespace PantheonOfPharloom
 
         private static ConfigEntry<List<EncounterItem>> CreateEncounterListEntry(ConfigFile file, string section, string key, string description, int order, List<EncounterItem> defaultValue)
         {
-            return file.Bind(section, key, defaultValue,
+            return file.Bind(section, key, defaultValue.Select(e => new EncounterItem { Name = e.Name }).ToList(),
                 new ConfigDescription(description, null, new ConfigurationManagerAttributes
                 {
                     CustomDrawer = (entry) =>
@@ -140,7 +141,6 @@ namespace PantheonOfPharloom
 
                             // Create simple drawer for encounter items (no scaling)
                             var drawer = new EncounterItemDrawer(list);
-                            _encounterDrawers[entry.Definition] = drawer;
 
                             list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
 
@@ -149,7 +149,6 @@ namespace PantheonOfPharloom
                             {
                                 list.Items.Add(new EncounterItem { Name = selectedName });
                             });
-                            _dropdowns[entry.Definition] = dropdown;
 
                             // Set custom add button drawer
                             list.DrawAddButton = () => dropdown.Draw();
@@ -224,21 +223,21 @@ namespace PantheonOfPharloom
                 file,
                 "Boss Order",
                 "Pantheon of the Judge",
-                "test",
+                "",
                 2,
                 defaultP1Encounters);
             P2Bosses = CreateEncounterListEntry(
                 file,
                 "Boss Order",
                 "Pantheon of the Sinner",
-                "test",
+                "",
                 1,
                 defaultP2Encounters);
             P3Bosses = CreateEncounterListEntry(
                 file,
                 "Boss Order",
                 "Pantheon of the Void",
-                "void",
+                "",
                 0,
                 defaultP3Encounters);
         }
