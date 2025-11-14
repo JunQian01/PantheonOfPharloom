@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class SecondSentinel : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Shining;
+
 
         public static EncounterDefinition Definition => new()
         {

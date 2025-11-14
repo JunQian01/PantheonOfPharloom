@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class Phantom : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Shining;
+
         protected override string[] BossPaths => new[] { "Boss Scene/Phantom" };
 
         public static EncounterDefinition Definition => new()

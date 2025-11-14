@@ -6,7 +6,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class MossMother1 : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Old;
+
 
         protected override string[] BossPaths => ["Black Thread States/Normal World/Battle Scene/Wave 1/Mossbone Mother"];
 

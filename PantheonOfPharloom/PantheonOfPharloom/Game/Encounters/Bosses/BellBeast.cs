@@ -4,7 +4,6 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class BellBeast : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Sharpened;
         protected override string[] BossPaths => new[] { "Boss Scene/Bone Beast" };
 
         public static EncounterDefinition Definition => new()

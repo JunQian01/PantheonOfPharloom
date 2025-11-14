@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class FireLace : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Old;
+
         protected override string[] BossPaths => new[] { "Boss Scene/Lace Boss1" };
 
         public static EncounterDefinition Definition => new()

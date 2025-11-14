@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class LastJudge : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Shining;
+
         protected override string[] BossPaths => new[] { "Boss Scene/Last Judge" };
 
         public static EncounterDefinition Definition => new()

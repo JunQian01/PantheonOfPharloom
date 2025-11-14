@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class SignisAndGron : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Hivesteel;
+
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
         protected override string[] BossPaths => new[] { "Boss Scene/Dock Guard Slasher", "Boss Scene/Dock Guard Thrower" };
 

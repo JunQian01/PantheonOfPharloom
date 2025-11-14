@@ -42,20 +42,22 @@ namespace PantheonOfPharloom.Game
             };
         }
 
-        static float GetMultiplier(BossScaling type)
+        public static float GetMultiplier(BossScaling type)
         {
+            if (type == BossScaling.None)
+                return 1f;
             var ratio = GetNailDamage(BossScaling.Palesteel) / GetNailDamage(type);
             return Mathf.Max(1f, ratio);
         }
-        public static void ScaleBossHP(HealthManager hm, BossScaling type)
+        public static void ScaleBossHP(HealthManager hm, float mul)
         {
-            hm.hp = Mathf.CeilToInt(GetMultiplier(type) * hm.hp);
+            hm.hp = Mathf.CeilToInt(mul * hm.hp);
             hm.initHp = hm.hp;
             hm.AddHP(hm.hp, hm.hp);
             PopLogger.Log($"Scaled health for {hm.gameObject} to {hm.hp}");
         }
 
-        public static void ScaleTransitionHP(string boss_path, string fsm_name, BossScaling type, params string[] variables)
+        public static void ScaleTransitionHP(string boss_path, string fsm_name, float mul, params string[] variables)
         {
             var boss = GameObject.Find(boss_path) ?? GameObjectUtil.FindGameObjectFromScene(boss_path);
             if (boss is null)
@@ -80,7 +82,7 @@ namespace PantheonOfPharloom.Game
                     PopLogger.Log($"Could not find fsm int: {var_name}");
                     continue;
                 }
-                fsm_int.Value = Mathf.CeilToInt(fsm_int.Value * GetMultiplier(type));
+                fsm_int.Value = Mathf.CeilToInt(fsm_int.Value * mul);
                 PopLogger.Log($"Setting {var_name} to {fsm_int.Value}");
             }
 

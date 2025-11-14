@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class Moorwing : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Sharpened;
+
         protected override string[] BossPaths => new[] { "Vampire Gnat Scene/Vampire Gnat" };
 
         public static EncounterDefinition Definition => new()

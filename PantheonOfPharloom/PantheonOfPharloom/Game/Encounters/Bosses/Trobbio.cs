@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class Trobbio : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Shining;
+
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
         protected override string[] BossPaths => new[] { "Grand Stage Scene/Boss Scene Trobbio/Trobbio" };
 

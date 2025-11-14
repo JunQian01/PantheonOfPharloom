@@ -17,9 +17,9 @@ namespace PantheonOfPharloom.Game.Encounters
         protected virtual string[] BossPaths => [];
         protected virtual BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.DeathEvent;
 
-        protected virtual BossScaling BossScaling => BossScaling.None;
-
         private HealthManager[] _bosses;
+
+        protected float BossScaling => BossConfig.GetScalingData(EncounterDefinition.Name);
         public override void OnPlayerEnter()
         {
             _bosses = [.. BossUtil.FindBossesFromPaths(BossPaths)];
@@ -88,7 +88,6 @@ namespace PantheonOfPharloom.Game.Encounters
 
         public virtual void ScaleHp()
         {
-            if (BossScaling == BossScaling.None) return;
             foreach (var boss in _bosses)
             {
                 BossUtil.ScaleBossHP(boss, BossScaling);

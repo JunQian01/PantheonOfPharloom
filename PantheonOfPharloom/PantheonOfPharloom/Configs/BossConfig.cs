@@ -3,95 +3,198 @@ using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
 using HutongGames.PlayMaker.Actions;
+using PantheonOfPharloom.Game;
 using UnityEngine;
 
 namespace PantheonOfPharloom
 {
-    class BossItem
+    /// <summary>
+    /// Base class for encounter entries (serialization-friendly)
+    /// </summary>
+    public class EncounterItem
     {
         public string Name;
-        public bool Expanded = false;
-
-        public float Scaling = 0.5f;
-        public float ScalingMin = 0.1f;
-        public float ScalingMax = 5f;
 
         public override string ToString()
         {
             return Name;
         }
     }
+
+    /// <summary>
+    /// Represents a boss entry with health scaling value
+    /// </summary>
+    public class BossItem : EncounterItem
+    {
+        public float Scaling = 0.5f;
+    }
+
     public static class BossConfig
     {
+        private static readonly Dictionary<ConfigDefinition, VerticalReorderableList<EncounterItem>> _drawers = new();
+        private static readonly Dictionary<ConfigDefinition, BossItemDrawer> _bossDrawers = new();
+        private static readonly Dictionary<ConfigDefinition, EncounterItemDrawer> _encounterDrawers = new();
+        private static readonly Dictionary<ConfigDefinition, FilterableDropdown> _dropdowns = new();
+        private static readonly ScalingSliderConfig _sliderConfig = new(0.1f, 5f, 0.5f);
+
         public static ConfigEntry<bool> IgnoreGauntlets;
-        private static VerticalReorderableList<BossItem> _list;
-        public static void Initialize(ConfigFile file)
+        public static ConfigEntry<List<BossItem>> BossInfos;
+        public static ConfigEntry<List<EncounterItem>> P1Bosses;
+
+        static IEnumerable<EncounterItem> CreateDefaultConfigFromEncounters(IEnumerable<EncounterDefinition> bosses)
         {
-            IgnoreGauntlets = file.Bind("Settings", "Disable gauntlets", false, "Disable fight guantlets");
-
-            _list = new VerticalReorderableList<BossItem>(
-                items:
-                [
-                    new BossItem { Name = "Moss Mother" },
-                    new BossItem { Name = "Savage Beastfly" },
-                    new BossItem { Name = "Lost Lace" },
-                    new BossItem { Name = "GMS" }
-                ],
-                createItem: () => new BossItem { Name = "NewBoss" }
-            )
+            foreach (var encounter in bosses)
             {
-                drawElement = (i, rect, item) =>
+                // this is ok for now
+                if (encounter.Name == "Bench")
                 {
-                    float baseHeight = 30f;
-                    float expandedHeight = item.Expanded ? 30f : 0f;
-                    _list.itemHeights[i] = baseHeight + expandedHeight;
-
-                    // Use rect of full height
-                    rect.height = _list.itemHeights[i];
-
-                    // Draw background box covering full height
-                    GUI.Box(rect, GUIContent.none);
-
-                    // Foldout button
-                    Rect foldRect = new Rect(rect.x + 5, rect.y + 5, 20, 20);
-                    if (GUI.Button(foldRect, item.Expanded ? "▼" : "▶"))
-                        item.Expanded = !item.Expanded;
-
-                    // Label
-                    Rect labelRect = new Rect(foldRect.xMax + 5, rect.y + 5, 100, 20);
-                    GUI.Label(labelRect, item.Name);
-
-                    // Expanded content inside the box
-                    if (item.Expanded)
+                    yield return new EncounterItem
                     {
-                        float contentY = rect.y + 30;
-                        float leftMargin = rect.x + 30;
-                        float contentWidth = rect.width - 40;
-
-                        // Scaling label
-                        Rect scalingLabelRect = new Rect(leftMargin, contentY, 100, 20);
-                        GUI.Label(scalingLabelRect, "Health Scaling");
-
-                        // Slider
-                        Rect sliderRect = new Rect(scalingLabelRect.xMax + 5, contentY, contentWidth - 160, 20);
-                        item.Scaling = GUI.HorizontalSlider(sliderRect, item.Scaling, item.ScalingMin, item.ScalingMax);
-
-                        // Value box
-                        Rect valueRect = new Rect(sliderRect.xMax + 5, contentY, 50, 20);
-                        GUI.Box(valueRect, (item.Scaling * 100).ToString("F2"));
-                    }
-
-                    return item;
+                        Name = encounter.Name
+                    };
                 }
-            };
-            var custom_boss_list = file.Bind("Boss List", "Bosses", "Boss1,Boss2,Boss3,Boss4",
-                new ConfigDescription("List of bosses", null, new ConfigurationManagerAttributes { CustomDrawer = BossListDrawer, Order = -999, HideSettingName = true })
+                else
+                {
+                    yield return new BossItem
+                    {
+                        Name = encounter.Name,
+                        Scaling = BossUtil.GetMultiplier(BossScalingData.GetScaling(encounter.Name))
+                    };
+                };
+            }
+        }
+
+        private static ConfigEntry<List<BossItem>> CreateBossInfoEntry(ConfigFile file, string section, string key, string description, int order, List<BossItem> defaultValue)
+        {
+            return file.Bind(section, key, defaultValue,
+                new ConfigDescription(description, null, new ConfigurationManagerAttributes
+                {
+                    CustomDrawer = (entry) =>
+                    {
+                        if (!_drawers.TryGetValue(entry.Definition, out var list))
+                        {
+                            var bossList = entry.BoxedValue as List<BossItem>;
+                            // Cast to List<EncounterItem> for the reorderable list
+                            var encounterList = bossList.Cast<EncounterItem>().ToList();
+                            list = new VerticalReorderableList<EncounterItem>(encounterList, () => new BossItem { Name = "New Boss" })
+                            {
+                                AllowReordering = false,
+                                ShowAddButton = false,
+                                ShowRemoveButtons = false
+                            };
+
+                            // Create and cache the drawer instance for boss items with scaling
+                            var drawer = new BossItemDrawer(list, _sliderConfig);
+                            _bossDrawers[entry.Definition] = drawer;
+
+                            list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
+                            _drawers[entry.Definition] = list;
+                        }
+
+                        list.Draw();
+                        entry.BoxedValue = list.Items.Cast<BossItem>().ToList();
+
+                    },
+                    Order = order,
+                    HideSettingName = true
+                })
             );
         }
 
-        static void BossListDrawer(ConfigEntryBase entry)
+        private static ConfigEntry<List<EncounterItem>> CreateEncounterListEntry(ConfigFile file, string section, string key, string description, int order, List<EncounterItem> defaultValue)
         {
-            _list.Draw();
+            return file.Bind(section, key, defaultValue,
+                new ConfigDescription(description, null, new ConfigurationManagerAttributes
+                {
+                    CustomDrawer = (entry) =>
+                    {
+                        if (!_drawers.TryGetValue(entry.Definition, out var list))
+                        {
+                            var encounterList = entry.BoxedValue as List<EncounterItem>;
+                            list = new VerticalReorderableList<EncounterItem>(encounterList, () => new EncounterItem { Name = "New Encounter" })
+                            {
+                                AllowReordering = true,
+                                ShowAddButton = true,
+                                ShowRemoveButtons = true,
+                            };
+
+                            // Create simple drawer for encounter items (no scaling)
+                            var drawer = new EncounterItemDrawer(list);
+                            _encounterDrawers[entry.Definition] = drawer;
+
+                            list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
+
+                            // Create filterable dropdown with all bosses from BossLists
+                            var dropdown = new FilterableDropdown(BossLists.AllBossNames.ToList(), (selectedName) =>
+                            {
+                                list.Items.Add(new EncounterItem { Name = selectedName });
+                            });
+                            _dropdowns[entry.Definition] = dropdown;
+
+                            // Set custom add button drawer
+                            list.DrawAddButton = () => dropdown.Draw();
+
+                            _drawers[entry.Definition] = list;
+                        }
+
+                        list.Draw();
+                        entry.BoxedValue = list.Items;
+
+                    },
+                    Order = order,
+                    HideSettingName = true
+                })
+            );
         }
+        // should only be called ONCE during mod initialization
+        public static void Initialize(ConfigFile file)
+        {
+            TomlTypeConverter.AddConverter(typeof(List<EncounterItem>), BossItemListConverter.Create());
+            TomlTypeConverter.AddConverter(typeof(List<BossItem>), BossItemListConverter.Create());
+
+            IgnoreGauntlets = file.Bind("Settings", "Disable gauntlets", false, "Disable fight guantlets");
+
+            // BossInfos: All bosses with scaling configuration (non-reorderable, no add/remove)
+            var allBossItems = BossLists.AllBossNames
+                .Where(name => name != "Bench") // Exclude benches from scaling config
+                .Select(name => new BossItem
+                {
+                    Name = name,
+                    Scaling = BossUtil.GetMultiplier(BossScalingData.GetScaling(name))
+                })
+                .ToList();
+
+            BossInfos = CreateBossInfoEntry(
+                file,
+                "Boss Scaling",
+                "Boss Health Scaling",
+                "Configure health scaling for each boss",
+                -1000,
+                allBossItems);
+
+            // P1Bosses: Orderable list of encounters (just names, no scaling)
+            var defaultP1Encounters = BossLists.PharloomEncounters()
+                .Select(e => new EncounterItem { Name = e.Name })
+                .ToList();
+
+            P1Bosses = CreateEncounterListEntry(
+                file,
+                "Bosses",
+                "Phase 1 Bosses",
+                "Ordered list of Phase 1 encounters",
+                -999,
+                defaultP1Encounters);
+        }
+
+        public static float GetScalingData(string bossName)
+        {
+            // var bossItem = P1Bosses.Value.OfType<BossItem>().FirstOrDefault(b => b.Name == bossName);
+            // if (bossItem != null)
+            // {
+            //     return bossItem.Scaling;
+            // }
+            return 1f; // Default scaling if not found
+        }
+
     }
 }

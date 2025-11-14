@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class SisterSplinter : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Sharpened;
+
         protected override string[] BossPaths => new[] { "Boss Scene Parent/Boss Scene/Splinter Queen" };
 
         public static EncounterDefinition Definition => new()

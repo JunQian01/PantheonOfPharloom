@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class Widow : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Old;
+
         protected override string[] BossPaths => new[] { "Black Thread States Thread Only Variant/Normal World/Boss Scene/Spinner Boss" };
 
         public static EncounterDefinition Definition => new()

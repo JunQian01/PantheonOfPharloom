@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class GarmondAndZaza : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Shining;
+
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
 
         public static EncounterDefinition Definition => new()

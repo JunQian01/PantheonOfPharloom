@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class Voltvyrm : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Hivesteel;
+
         protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
 
         public static EncounterDefinition Definition => new()

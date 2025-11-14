@@ -72,23 +72,26 @@ namespace PantheonOfPharloom
         "Lost Lace"
     };
 
-        private static string[] PharloomBosses;
-        private static string[] CitadelBosses;
-        private static string[] AbyssBosses;
-        private static string[] SilksongBosses;
+        private static readonly string[] PharloomBosses = _defaultPharloomBosses;
+        private static readonly string[] CitadelBosses = _defaultCitadelBosses;
+        private static readonly string[] AbyssBosses = _defaultAbyssBosses;
+        private static readonly string[] SilksongBosses;
+
+        /// <summary>
+        /// All unique boss names across all encounters, sorted alphabetically
+        /// </summary>
+        public static readonly string[] AllBossNames;
+
+        static BossLists()
+        {
+            SilksongBosses = [.. PharloomBosses, "Bench", .. CitadelBosses, "Bench", .. AbyssBosses];
+
+            // Create list of all unique boss names
+            AllBossNames = SilksongBosses.Distinct().OrderBy(name => name).ToArray();
+        }
 
         public static void Initialize()
         {
-            PharloomBosses = LoadBossList("act1.txt", _defaultPharloomBosses);
-            CitadelBosses = LoadBossList("act2.txt", _defaultCitadelBosses);
-            AbyssBosses = LoadBossList("act3.txt", _defaultAbyssBosses);
-
-            SilksongBosses = PharloomBosses
-                .Concat(new[] { "Bench" })
-                .Concat(CitadelBosses)
-                .Concat(new[] { "Bench" })
-                .Concat(AbyssBosses)
-                .ToArray();
         }
 
         static EncounterDefinition GetEncounterByName(string name, bool is_void)
@@ -123,9 +126,9 @@ namespace PantheonOfPharloom
             }
         }
 
-        public static EncounterDefinition[] PharloomEncounters(bool is_void) => PharloomBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static EncounterDefinition[] CitadelEncounters(bool is_void) => CitadelBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static EncounterDefinition[] AbyssEncounters(bool is_void) => AbyssBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
-        public static EncounterDefinition[] SilksongEncounters(bool is_void) => SilksongBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] PharloomEncounters(bool is_void = false) => PharloomBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] CitadelEncounters(bool is_void = false) => CitadelBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] AbyssEncounters(bool is_void = false) => AbyssBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] SilksongEncounters(bool is_void = false) => SilksongBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
     }
 }

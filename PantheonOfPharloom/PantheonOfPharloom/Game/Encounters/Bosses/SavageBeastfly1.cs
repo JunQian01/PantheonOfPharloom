@@ -5,7 +5,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class SavageBeastfly1 : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Hivesteel;
+
         protected override string[] BossPaths => ["Boss Control/Boss Scene/Bone Flyer Giant"];
         public static EncounterDefinition Definition = new()
         {

@@ -4,7 +4,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
 {
     public class CogworkDancers : BossEncounter
     {
-        protected override BossScaling BossScaling => BossScaling.Sharpened;
+
 
         public static EncounterDefinition Definition => new()
         {
