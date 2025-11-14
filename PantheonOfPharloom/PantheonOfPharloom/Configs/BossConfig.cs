@@ -34,6 +34,8 @@ namespace PantheonOfPharloom
         private static readonly Dictionary<ConfigDefinition, VerticalReorderableList<EncounterItem>> _drawers = new();
         private static readonly ScalingSliderConfig _sliderConfig = new(0.1f, 5f, 0.5f);
 
+        public static Dictionary<string, BossItem> BossItemCache = new();
+
         public static ConfigEntry<bool> IgnoreGauntlets;
         public static ConfigEntry<List<BossItem>> BossInfos;
         public static ConfigEntry<List<EncounterItem>> P1Bosses;
@@ -75,6 +77,12 @@ namespace PantheonOfPharloom
                         if (!_drawers.TryGetValue(entry.Definition, out var list))
                         {
                             var bossList = entry.BoxedValue as List<BossItem>;
+
+                            // Cache BossItems for quick lookup
+                            foreach (var boss in bossList)
+                            {
+                                BossItemCache[boss.Name] = boss;
+                            }
                             // Cast to List<EncounterItem> for the reorderable list
                             var encounterList = bossList.Cast<EncounterItem>().ToList();
                             list = new VerticalReorderableList<EncounterItem>(encounterList, () => new BossItem { Name = "New Boss" })
@@ -88,7 +96,7 @@ namespace PantheonOfPharloom
                             var drawer = new BossItemDrawer(list, new ScalingSliderConfig(0.1f, 5f));
 
                             list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
-                            
+
                             // Add reset button in footer
                             list.DrawFooter = () =>
                             {
@@ -108,7 +116,7 @@ namespace PantheonOfPharloom
                                     (entry as ConfigEntry<List<BossItem>>).Value = entry.BoxedValue as List<BossItem>;
                                 }
                             };
-                            
+
                             _drawers[entry.Definition] = list;
                         }
 
@@ -244,12 +252,7 @@ namespace PantheonOfPharloom
 
         public static float GetScalingData(string bossName)
         {
-            // var bossItem = P1Bosses.Value.OfType<BossItem>().FirstOrDefault(b => b.Name == bossName);
-            // if (bossItem != null)
-            // {
-            //     return bossItem.Scaling;
-            // }
-            return 1f; // Default scaling if not found
+            return BossItemCache.TryGetValue(bossName, out var bossItem) ? bossItem.Scaling : 1f;
         }
 
     }
