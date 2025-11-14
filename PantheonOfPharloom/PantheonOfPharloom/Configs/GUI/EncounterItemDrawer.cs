@@ -18,11 +18,11 @@ namespace PantheonOfPharloom
         {
             if (item == null) return item;
 
-            _list.SetItemHeight(index, 30f);
+            _list.SetItemHeight(index, 25f);
 
             GUI.Box(rect, GUIContent.none);
 
-            Rect labelRect = new Rect(rect.x + 10, rect.y + 7, rect.width - 20, 20);
+            Rect labelRect = new Rect(rect.x + 10, rect.y + 5, rect.width - 20, 20);
             GUI.Label(labelRect, item.Name);
 
             return item;

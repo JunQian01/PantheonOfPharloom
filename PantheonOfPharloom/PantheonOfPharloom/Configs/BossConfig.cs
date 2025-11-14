@@ -41,6 +41,10 @@ namespace PantheonOfPharloom
         public static ConfigEntry<List<BossItem>> BossInfos;
         public static ConfigEntry<List<EncounterItem>> P1Bosses;
 
+        public static ConfigEntry<List<EncounterItem>> P2Bosses;
+
+        public static ConfigEntry<List<EncounterItem>> P3Bosses;
+
         static IEnumerable<EncounterItem> CreateDefaultConfigFromEncounters(IEnumerable<EncounterDefinition> bosses)
         {
             foreach (var encounter in bosses)
@@ -88,6 +92,22 @@ namespace PantheonOfPharloom
                             _bossDrawers[entry.Definition] = drawer;
 
                             list.DrawElement = (index, rect, item) => drawer.DrawElement(index, rect, item);
+                            
+                            // Add reset button in footer
+                            list.DrawFooter = () =>
+                            {
+                                if (GUILayout.Button("Reset to Defaults", GUILayout.Height(30f)))
+                                {
+                                    list.Items.Clear();
+                                    list.Items.AddRange(defaultValue.Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling }));
+                                    entry.BoxedValue = list.Items;
+                                }
+                                if (GUILayout.Button("Save", GUILayout.Height(30f)))
+                                {
+                                    (entry as ConfigEntry<List<BossItem>>).Value = entry.BoxedValue as List<BossItem>;
+                                }
+                            };
+                            
                             _drawers[entry.Definition] = list;
                         }
 
@@ -134,15 +154,30 @@ namespace PantheonOfPharloom
                             // Set custom add button drawer
                             list.DrawAddButton = () => dropdown.Draw();
 
+                            // Add reset button in footer
+                            list.DrawFooter = () =>
+                            {
+                                if (GUILayout.Button("Reset to Defaults", GUILayout.Height(30f)))
+                                {
+                                    list.Items.Clear();
+                                    list.Items.AddRange(defaultValue.Select(e => new EncounterItem { Name = e.Name }));
+                                    entry.BoxedValue = list.Items;
+                                }
+                                if (GUILayout.Button("Save", GUILayout.Height(30f)))
+                                {
+                                    (entry as ConfigEntry<List<EncounterItem>>).Value = entry.BoxedValue as List<EncounterItem>;
+                                }
+                            };
+
                             _drawers[entry.Definition] = list;
                         }
 
                         list.Draw();
                         entry.BoxedValue = list.Items;
-
                     },
                     Order = order,
-                    HideSettingName = true
+                    HideSettingName = false,
+                    HideDefaultButton = true
                 })
             );
         }
@@ -177,13 +212,35 @@ namespace PantheonOfPharloom
                 .Select(e => new EncounterItem { Name = e.Name })
                 .ToList();
 
+            var defaultP2Encounters = BossLists.CitadelEncounters()
+                .Select(e => new EncounterItem { Name = e.Name })
+                .ToList();
+
+            var defaultP3Encounters = BossLists.AbyssEncounters()
+                .Select(e => new EncounterItem { Name = e.Name })
+                .ToList();
+
             P1Bosses = CreateEncounterListEntry(
                 file,
-                "Bosses",
-                "Phase 1 Bosses",
-                "Ordered list of Phase 1 encounters",
-                -999,
+                "Boss Order",
+                "Pantheon of the Judge",
+                "test",
+                2,
                 defaultP1Encounters);
+            P2Bosses = CreateEncounterListEntry(
+                file,
+                "Boss Order",
+                "Pantheon of the Sinner",
+                "test",
+                1,
+                defaultP2Encounters);
+            P3Bosses = CreateEncounterListEntry(
+                file,
+                "Boss Order",
+                "Pantheon of the Void",
+                "void",
+                0,
+                defaultP3Encounters);
         }
 
         public static float GetScalingData(string bossName)

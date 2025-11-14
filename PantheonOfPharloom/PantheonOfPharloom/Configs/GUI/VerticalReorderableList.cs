@@ -44,6 +44,11 @@ public class VerticalReorderableList<T>
     public Action DrawAddButton { get; set; }
 
     /// <summary>
+    /// Custom draw callback for footer content (drawn after add button)
+    /// </summary>
+    public Action DrawFooter { get; set; }
+
+    /// <summary>
     /// Whether items can be reordered via drag and drop
     /// </summary>
     public bool AllowReordering { get; set; } = true;
@@ -115,12 +120,6 @@ public class VerticalReorderableList<T>
         float scrollHeight = MaxHeight > 0 && totalHeight > MaxHeight ? MaxHeight : totalHeight;
 
         _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, GUILayout.Height(scrollHeight));
-
-        // Store scroll view rect for later use
-        if (e.type == EventType.Repaint)
-        {
-            _scrollViewRect = GUILayoutUtility.GetLastRect();
-        }
 
         for (int visualIndex = 0; visualIndex < Items.Count; visualIndex++)
         {
@@ -227,13 +226,16 @@ public class VerticalReorderableList<T>
             }
         }
 
+        // Draw custom footer if provided
+        if (DrawFooter != null)
+        {
+            DrawFooter();
+        }
+
         GUILayout.EndVertical();
 
-        // Auto-scroll when dragging (handled outside scroll view)
-        if (_dragIndex.HasValue && Event.current.type == EventType.MouseDrag)
-        {
-            HandleAutoScroll(Event.current.mousePosition);
-        }
+        // Don't handle auto-scroll for now to avoid rect issues
+        // Auto-scroll functionality disabled due to coordinate space complexity
     }
 
     private int[] GetVisualOrder()
@@ -329,7 +331,7 @@ public class VerticalReorderableList<T>
     {
         if (_scrollViewRect.height <= 0) return;
 
-        const float edgeThreshold = 50f; // Distance from edge to trigger auto-scroll
+        const float edgeThreshold = 5f; // Distance from edge to trigger auto-scroll
         float scrollTop = _scrollViewRect.yMin;
         float scrollBottom = _scrollViewRect.yMax;
 

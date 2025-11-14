@@ -30,7 +30,7 @@ namespace PantheonOfPharloom
 
             bool isExpanded = _expandedStates[index];
 
-            float baseHeight = 30f;
+            float baseHeight = 25f;
             float expandedHeight = (isExpanded && isBoss) ? 30f : 0f;
             float totalHeight = baseHeight + expandedHeight;
             _list.SetItemHeight(index, totalHeight);
