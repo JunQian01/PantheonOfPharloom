@@ -22,7 +22,13 @@ namespace PantheonOfPharloom
             return (orig, self, amount, blue, mask) =>
             {
                 PopLogger.Log($"calling orig with damage: {multiplier * amount}");
-                orig(self, multiplier * amount, blue, !absolute && mask);
+                if (absolute)
+                {
+                    var data = Gameplay.FracturedMaskTool.SavedData;
+                    data.AmountLeft = 0;
+                    Gameplay.FracturedMaskTool.SavedData = data;
+                }
+                orig(self, multiplier * amount, blue, absolute || mask);
             };
         }
 
