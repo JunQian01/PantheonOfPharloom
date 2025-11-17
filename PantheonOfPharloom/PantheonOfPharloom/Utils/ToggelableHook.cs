@@ -4,6 +4,39 @@ using MonoMod.RuntimeDetour;
 
 namespace PantheonOfPharloom
 {
+    public class ToggleableHookGroup : IDisposable
+    {
+        private readonly ToggleableHook[] _hooks;
+
+        public ToggleableHookGroup(params ToggleableHook[] hooks)
+        {
+            _hooks = hooks ?? throw new ArgumentNullException(nameof(hooks));
+        }
+
+        public void Enable()
+        {
+            foreach (var hook in _hooks)
+            {
+                hook.Enable();
+            }
+        }
+
+        public void Disable()
+        {
+            foreach (var hook in _hooks)
+            {
+                hook.Disable();
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var hook in _hooks)
+            {
+                hook.Dispose();
+            }
+        }
+    }
     public class ToggleableHook : IDisposable
     {
         private Hook _hook;

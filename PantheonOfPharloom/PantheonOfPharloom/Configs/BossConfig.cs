@@ -216,6 +216,11 @@ namespace PantheonOfPharloom
                 -1000,
                 allBossItems);
 
+            foreach (var boss_info in BossInfos.Value)
+            {
+                BossItemCache[boss_info.Name] = boss_info;
+            }
+
             // P1Bosses: Orderable list of encounters (just names, no scaling)
             var defaultP1Encounters = BossLists.PharloomEncounters()
                 .Select(e => new EncounterItem { Name = e.Name })

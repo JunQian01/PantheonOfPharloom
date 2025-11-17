@@ -14,14 +14,22 @@ namespace PantheonOfPharloom
         void RestoreBindings();
     }
 
-    public class HealthBindings(int boundMax) : IBindings
+    public class HealthBindings() : IBindings
     {
+        public static int BoundMax => BindingsConfig.BoundMaxHealth.Value;
+
+        public static int BoundHealAmount => BindingsConfig.BoundHealAmount.Value;
         public bool Active { get; private set; } = false;
         private List<GameObject> _overlays = [];
 
         private List<GameObject> _modifiedHealthDisplays = [];
         private int _prevMaxHealth;
 
+        private int _prevHealAmount;
+
+        private int _prev_set_normal_value;
+        private int _prev_multi_bind_first_value;
+        private int _prev_multi_bind_second_value;
         public void ApplyUI()
         {
             _overlays.Clear();
@@ -36,7 +44,7 @@ namespace PantheonOfPharloom
                 var healthNumber = fsm.FsmVariables.GetFsmInt("Health Number")?.Value;
                 if (healthNumber.HasValue)
                 {
-                    if (healthNumber.Value > boundMax && healthNumber.Value <= 10 && healthNumber.Value <= _prevMaxHealth)
+                    if (healthNumber.Value > BoundMax && healthNumber.Value <= 10 && healthNumber.Value <= _prevMaxHealth)
                     {
                         fsm.enabled = false;
                         var go = fsm.gameObject;
@@ -93,9 +101,29 @@ namespace PantheonOfPharloom
         {
             Active = true;
             _prevMaxHealth = PlayerData.instance.maxHealth;
-            PlayerData.instance.maxHealth = boundMax;
-            PlayerData.instance.maxHealthBase = boundMax;
-            PlayerData.instance.health = Mathf.Min(boundMax, PlayerData.instance.health);
+            PlayerData.instance.maxHealth = BoundMax;
+            PlayerData.instance.maxHealthBase = BoundMax;
+            PlayerData.instance.health = Mathf.Min(BoundMax, PlayerData.instance.health);
+
+            var bind_fsm = HeroController.instance.gameObject.LocateMyFSM("Bind");
+            if (bind_fsm is not null)
+            {
+                var heal_amount = bind_fsm.FsmVariables.GetFsmInt("Heal Amount");
+                _prevHealAmount = heal_amount.Value;
+                heal_amount.Value = BoundHealAmount;
+
+                bind_fsm.GetState("Set Normal").GetAction<SetIntValue>().intValue = BoundHealAmount;
+
+                int half = (BoundHealAmount + 1) / 2;
+
+                _prev_set_normal_value = bind_fsm.GetState("Set Normal").GetAction<SetIntValue>(0).intValue.Value;
+                _prev_multi_bind_first_value = bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(0).intValue.Value;
+                _prev_multi_bind_second_value = bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(1).intValue.Value;
+
+                bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(0).intValue.Value = half;
+                bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(1).intValue.Value = BoundHealAmount + 1 - half;
+                PopLogger.Log($"Set bind heal amount to {BoundHealAmount} and multi bind to {half} and {BoundHealAmount + 1 - half}");
+            }
             ApplyUI();
         }
 
@@ -106,12 +134,23 @@ namespace PantheonOfPharloom
             PlayerData.instance.maxHealth = _prevMaxHealth;
             PlayerData.instance.health = _prevMaxHealth;
             PlayerData.instance.maxHealthBase = _prevMaxHealth;
+
+            var bind_fsm = HeroController.instance.gameObject.LocateMyFSM("Bind");
+            if (bind_fsm is not null)
+            {
+                bind_fsm.FsmVariables.GetFsmInt("Heal Amount").Value = _prevHealAmount;
+
+                bind_fsm.GetState("Set Normal").GetAction<SetIntValue>().intValue = _prev_set_normal_value;
+                bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(0).intValue.Value = _prev_multi_bind_first_value;
+                bind_fsm.GetState("Multi Bind").GetAction<SetIntValue>(1).intValue.Value = _prev_multi_bind_second_value;
+            }
             RestoreUI();
         }
     }
 
-    public class SilkBindings(int maxSilk) : IBindings
+    public class SilkBindings() : IBindings
     {
+        public static int BoundMaxSilk => BindingsConfig.BoundMaxSilk.Value;
         public bool Active { get; private set; } = false;
         private int _prevSilk;
 
@@ -128,8 +167,8 @@ namespace PantheonOfPharloom
         public void ApplyBindings()
         {
             _prevSilk = PlayerData.instance.silkMax;
-            PlayerData.instance.silkMax = maxSilk;
-            PlayerData.instance.silk = Mathf.Min(maxSilk, PlayerData.instance.silk);
+            PlayerData.instance.silkMax = BoundMaxSilk;
+            PlayerData.instance.silk = Mathf.Min(BoundMaxSilk, PlayerData.instance.silk);
             ApplyUI();
             Active = true;
         }
@@ -208,8 +247,8 @@ namespace PantheonOfPharloom
     }
     public static class Bindings
     {
-        public static HealthBindings HealthBindings = new(BindingsConfig.BoundMaxHealth.Value);
-        public static SilkBindings SilkBindings = new(BindingsConfig.BoundMaxSilk.Value);
+        public static HealthBindings HealthBindings = new();
+        public static SilkBindings SilkBindings = new();
         public static NailBindings NailBindings = new();
 
         public static SkillBindings SkillBindings = new();
@@ -225,8 +264,8 @@ namespace PantheonOfPharloom
             ToolBindings.RestoreBindings();
             SkillBindings.RestoreBindings();
 
-            HealthBindings = new(BindingsConfig.BoundMaxHealth.Value);
-            SilkBindings = new(BindingsConfig.BoundMaxSilk.Value);
+            HealthBindings = new();
+            SilkBindings = new();
             NailBindings = new();
             SkillBindings = new();
             ToolBindings = new();
