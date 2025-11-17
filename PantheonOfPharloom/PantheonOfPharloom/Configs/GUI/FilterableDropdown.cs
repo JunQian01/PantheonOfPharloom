@@ -22,7 +22,7 @@ namespace PantheonOfPharloom
         public FilterableDropdown(List<string> items, Action<string> onItemSelected)
         {
             _allItems = items ?? new List<string>();
-            _filteredItems = new List<string>(_allItems);
+            _filteredItems = [.. _allItems];
             _onItemSelected = onItemSelected;
         }
 
@@ -46,8 +46,8 @@ namespace PantheonOfPharloom
 
             // Button to toggle dropdown
             GUILayoutOption[] options = buttonWidth > 0
-                ? new[] { GUILayout.Height(26f), GUILayout.Width(buttonWidth) }
-                : new[] { GUILayout.Height(26f) };
+                ? [GUILayout.Height(26f), GUILayout.Width(buttonWidth)]
+                : [GUILayout.Height(26f)];
 
             if (GUILayout.Button(buttonText, options))
             {

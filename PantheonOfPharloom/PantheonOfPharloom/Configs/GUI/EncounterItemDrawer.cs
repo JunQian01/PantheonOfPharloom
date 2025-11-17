@@ -2,9 +2,6 @@ using UnityEngine;
 
 namespace PantheonOfPharloom
 {
-    /// <summary>
-    /// Simple drawer for EncounterItem that just displays the name
-    /// </summary>
     public class EncounterItemDrawer
     {
         private VerticalReorderableList<EncounterItem> _list;

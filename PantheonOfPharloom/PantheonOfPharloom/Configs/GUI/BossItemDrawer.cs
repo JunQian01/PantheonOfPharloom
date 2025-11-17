@@ -3,21 +3,15 @@ using UnityEngine;
 
 namespace PantheonOfPharloom
 {
-    public class BossItemDrawer
+    public class BossItemDrawer(VerticalReorderableList<EncounterItem> list, ScalingSliderConfig sliderConfig)
     {
         private Dictionary<int, bool> _expandedStates = new Dictionary<int, bool>();
         private Dictionary<int, string> _textFieldValues = new Dictionary<int, string>();
-        private VerticalReorderableList<EncounterItem> _list;
-        private ScalingSliderConfig _sliderConfig;
+        private VerticalReorderableList<EncounterItem> _list = list;
+        private ScalingSliderConfig _sliderConfig = sliderConfig;
 
         private static readonly Color HeaderColor = new Color(0.3f, 0.3f, 0.3f, 1f);
         private static readonly Color BodyColor = new Color(0.25f, 0.25f, 0.25f, 1f);
-
-        public BossItemDrawer(VerticalReorderableList<EncounterItem> list, ScalingSliderConfig sliderConfig)
-        {
-            _list = list;
-            _sliderConfig = sliderConfig;
-        }
 
         public EncounterItem DrawElement(int index, Rect rect, EncounterItem item)
         {
