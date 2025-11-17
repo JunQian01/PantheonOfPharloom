@@ -34,7 +34,7 @@ namespace PantheonOfPharloom
                     BossRushController.SetupNewSequence([.. BossConfig.P3Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
                     break;
                 case PantheonType.Silksong:
-                    BossRushController.SetupNewSequence(BossLists.SilksongEncounters(isVoid).ToList(), true);
+                    BossRushController.SetupNewSequence([.. BossConfig.AllEncounterNames.Select(x => BossRegistry.GetEncounterByName(x))], true);
                     break;
                 default:
                     break;

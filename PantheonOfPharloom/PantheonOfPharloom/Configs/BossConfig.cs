@@ -44,6 +44,8 @@ namespace PantheonOfPharloom
 
         public static ConfigEntry<List<EncounterItem>> P3Bosses;
 
+        public static List<string> AllEncounterNames => [.. P1Bosses.Value.Select(x => x.Name), "Bench", .. P2Bosses.Value.Select(x => x.Name), "Bench", .. P3Bosses.Value.Select(x => x.Name)];
+
         static IEnumerable<EncounterItem> CreateDefaultConfigFromEncounters(IEnumerable<EncounterDefinition> bosses)
         {
             foreach (var encounter in bosses)
