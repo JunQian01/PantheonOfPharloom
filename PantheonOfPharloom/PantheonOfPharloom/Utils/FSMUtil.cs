@@ -8,6 +8,7 @@ using JetBrains.Annotations;
 
 namespace PantheonOfPharloom
 {
+    // https://github.com/fifty-six/HollowKnight.Vasi/blob/master/Vasi/FsmUtil.cs
     [PublicAPI]
     public static class FsmUtil
     {

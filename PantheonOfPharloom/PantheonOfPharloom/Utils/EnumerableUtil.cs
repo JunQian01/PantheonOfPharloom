@@ -6,6 +6,7 @@ using System.Text;
 
 namespace PantheonOfPharloom
 {
+    // https://github.com/fifty-six/HollowKnight.Vasi/blob/master/Vasi/EnumerableUtil.cs
     [PublicAPI]
     public static class EnumerableUtil
     {
