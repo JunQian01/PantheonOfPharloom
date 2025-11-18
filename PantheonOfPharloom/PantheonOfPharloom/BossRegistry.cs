@@ -34,204 +34,206 @@ namespace PantheonOfPharloom
                     MossMother2.Definition
                 ]
             },
-            new BossInfo {
+            new BossInfo
+            {
                 JournalRecordName = "Skull King",
-                Encounters = [ SkullKing.Definition ]
+                Encounters = [SkullKing.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Bone Beast",
-                Encounters = [ BellBeast.Definition ]
+                Encounters = [BellBeast.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Dock Guard Thrower",
-                Encounters = [ SignisAndGron.Definition ]
+                Encounters = [SignisAndGron.Definition]
             },
-            new BossInfo {
+            new BossInfo
+            {
                 JournalRecordName = "Bone Flyer Giant",
-                Encounters = [ SavageBeastfly1.Definition, SavageBeastfly2.Definition ]
+                Encounters = [SavageBeastfly1.Definition, SavageBeastfly2.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Song Golem",
-                Encounters = [ FourthChorus.Definition ]
+                Encounters = [FourthChorus.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Bone Hunter Trapper",
-                Encounters = [ Gurr.Definition ]
+                Encounters = [Gurr.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Hunter Queen",
-                Encounters = [ Kramelita.Definition ]
+                Encounters = [Kramelita.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Vampire Gnat",
-                Encounters = [ Moorwing.Definition ]
+                Encounters = [Moorwing.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Wisp Pyre Effigy",
-                Encounters = [ FatherOfFlame.Definition ]
+                Encounters = [FatherOfFlame.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Crawfather",
-                Encounters = [ Crawfather.Definition ]
+                Encounters = [Crawfather.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Roachkeeper Chef",
-                Encounters = [ ChefLugoli.Definition ]
+                Encounters = [ChefLugoli.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Swamp Shaman",
-                Encounters = [ Groal.Definition ]
+                Encounters = [Groal.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Splinter Queen",
-                Encounters = [ SisterSplinter.Definition ]
+                Encounters = [SisterSplinter.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Seth",
-                Encounters = [ Seth.Definition ]
+                Encounters = [Seth.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Flower Queen",
-                Encounters = [ Nyleth.Definition ]
+                Encounters = [Nyleth.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Last Judge",
-                Encounters = [ LastJudge.Definition ]
+                Encounters = [LastJudge.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Coral Conch Driller Giant",
-                Encounters = [ DoubleConchfly.Definition, SingleConchfly.Definition ]
+                Encounters = [DoubleConchfly.Definition, SingleConchfly.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Coral Warrior Grey",
-                Encounters = [ Watcher.Definition ]
+                Encounters = [Watcher.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Coral King",
-                Encounters = [ Khann.Definition ]
+                Encounters = [Khann.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Song Knight",
-                Encounters = [ SecondSentinel.Definition ]
+                Encounters = [SecondSentinel.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Conductor Boss",
-                Encounters = [ Unravelled.Definition ]
+                Encounters = [Unravelled.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Clockwork Dancer",
-                Encounters = [ CogworkDancers.Definition ]
+                Encounters = [CogworkDancers.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Trobbio",
-                Encounters = [ Trobbio.Definition ]
+                Encounters = [Trobbio.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Tormented Trobbio",
-                Encounters = [ TormentedTrobbio.Definition ]
+                Encounters = [TormentedTrobbio.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Slab Fly Broodmother",
-                Encounters = [ Broodmother.Definition ]
+                Encounters = [Broodmother.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Cloverstag White",
-                Encounters = [ Palestag.Definition ]
+                Encounters = [Palestag.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Clover Dancer",
-                Encounters = [ CloverDancer.Definition ]
+                Encounters = [CloverDancer.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Giant Centipede",
-                Encounters = [ BellEater.Definition ]
+                Encounters = [BellEater.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Pinstress Boss",
-                Encounters = [ Pinstress.Definition ]
+                Encounters = [Pinstress.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Spinner Boss",
-                Encounters = [ Widow.Definition ]
+                Encounters = [Widow.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "First Weaver",
-                Encounters = [ FirstSinner.Definition ]
+                Encounters = [FirstSinner.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Phantom",
-                Encounters = [ Phantom.Definition ]
+                Encounters = [Phantom.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Lace",
-                Encounters = [ FireLace.Definition, FlowerLace.Definition ]
+                Encounters = [FireLace.Definition, FlowerLace.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Silk Boss",
-                Encounters = [ Grandmother.Definition ]
+                Encounters = [Grandmother.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Lost Lace",
-                Encounters = [ LostLace.Definition ]
+                Encounters = [LostLace.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Shakra",
-                Encounters = [ Shakra.Definition ]
+                Encounters = [Shakra.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Zap Core Enemy",
-                Encounters = [ Voltvyrm.Definition ]
+                Encounters = [Voltvyrm.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Garmond",
-                Encounters = [ GarmondAndZaza.Definition, LostGarmond.Definition ]
+                Encounters = [GarmondAndZaza.Definition, LostGarmond.Definition]
             },
             // TODO: this should be not be here
             new BossInfo
             {
                 JournalRecordName = "Bench",
-                Encounters = [ Bench.Definition ]
+                Encounters = [Bench.Definition]
             },
             new BossInfo
             {
                 JournalRecordName = "Blue Assistant",
-                Encounters = [ Zango.Definition ]
+                Encounters = [Zango.Definition]
             }
         ];
 
@@ -280,6 +282,19 @@ namespace PantheonOfPharloom
                 "Coral Conch Driller Giant" => true,
                 "Garmond" => true,
                 "Bone Flyer Giant" => true,
+                _ => false
+            };
+        }
+
+        public static bool HasVoidVersion(string name)
+        {
+            return name switch
+            {
+                "Mossbone Mother" => true,
+                "Bone Flyer Giant" => true,
+                "Skull King" => true,
+                "Chef Lugoli" => true,
+                "Vampire Gnat" => true,
                 _ => false
             };
         }

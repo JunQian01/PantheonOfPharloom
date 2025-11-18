@@ -357,6 +357,7 @@ namespace PantheonOfPharloom
             {
                 if (__instance.gameObject.name == "Bosses")
                 {
+                    PopLogger.Log("Patching boss journal records...");
                     List<EnemyJournalRecord> list = [];
                     foreach (var record in EnemyJournalManager.GetAllEnemies().Where(x => BossRegistry.ValidRecords.Contains(x.name)))
                     {
@@ -368,6 +369,15 @@ namespace PantheonOfPharloom
                                 record.isAlwaysUnlocked = true;
                             }
                         }
+                        // if (BossRegistry.HasVoidVersion(record.name))
+                        // {
+                        //     var copy = Instantiate(record);
+                        //     copy.displayName = new LocalisedString($"Lost {record.DisplayName}", "Hacky");
+                        //     copy.name = $"Lost {record.name}";
+                        //     _cachedRecords[copy.name] = copy;
+                        //     copy.isAlwaysUnlocked = record.IsVisible || record.IsAlwaysUnlocked;
+                        //     list.Add(copy);
+                        // }
                         list.Add(record);
                     }
                     __result = list;
