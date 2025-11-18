@@ -68,7 +68,7 @@ namespace PantheonOfPharloom
                 float contentWidth = rect.width - 40;
 
                 Rect scalingLabelRect = new Rect(leftMargin, contentY, 100, 20);
-                GUI.Label(scalingLabelRect, "Health Scaling");
+                GUI.Label(scalingLabelRect, "Health Scaling %");
 
                 Rect sliderRect = new Rect(scalingLabelRect.xMax + 5, contentY, contentWidth - 190, 20);
                 PopLogger.Log($"Drawing slider for {bossItem.Name} with current scaling {bossItem.Scaling}");
