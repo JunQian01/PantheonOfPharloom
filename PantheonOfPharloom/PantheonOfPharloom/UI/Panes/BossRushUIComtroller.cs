@@ -254,6 +254,7 @@ namespace PantheonOfPharloom
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle", replace: true);
             AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
             Needle.SetActive(true);
+            Needle.transform.Find("New Item Orb")?.gameObject?.SetActive(false);
             CreateBoundOverlay(Needle.transform, 7.5f, 15f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
 
             PopLogger.Log($"Patched needle {Needle}");
@@ -355,6 +356,8 @@ namespace PantheonOfPharloom
                     {
                         Destroy(spool_item);
                     }
+
+                    spool_item.transform.Find("New Item Orb")?.gameObject?.SetActive(false);
                     spool_item.SetActive(true);
                     PopLogger.Log($"Found {spool_item}");
                     var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
