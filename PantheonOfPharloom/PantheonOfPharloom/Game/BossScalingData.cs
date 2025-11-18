@@ -10,33 +10,35 @@ namespace PantheonOfPharloom.Game
             { "Moss Mother", BossScaling.Old },
             { "Fire Lace", BossScaling.Old },
             { "Widow", BossScaling.Old },
+            { "Bell Beast", BossScaling.Old },
 
             // Sharpened scaling
-            { "Bell Beast", BossScaling.Sharpened },
             { "Cogwork Dancers", BossScaling.Sharpened },
             { "Moss Mother 2", BossScaling.Sharpened },
-            { "Sister Splinter", BossScaling.Sharpened },
-            { "Moorwing", BossScaling.Sharpened },
 
-            // Hivesteel scaling
-            { "Savage Beastfly", BossScaling.Hivesteel },
-            { "Savage Beastfly 2", BossScaling.Hivesteel },
-            { "Voltvyrm", BossScaling.Hivesteel },
-            { "Signis & Gron", BossScaling.Hivesteel },
 
             // Shining scaling
             { "Skull Tyrant", BossScaling.Shining },
+            { "Sister Splinter", BossScaling.Shining },
+            { "Moorwing", BossScaling.Shining },
             { "Double Conchfly", BossScaling.Shining },
-            { "Phantom", BossScaling.Shining },
             { "Last Judge", BossScaling.Shining },
             { "Garmond and Zaza", BossScaling.Shining },
             { "Trobbio", BossScaling.Shining },
             { "Chef Lugoli", BossScaling.Shining },
             { "Grandmother", BossScaling.Shining },
-            { "First Sinner", BossScaling.Shining },
-            { "Second Sentinel", BossScaling.Shining },
-            { "Shakra", BossScaling.Shining },
             { "Flower Lace", BossScaling.Shining },
+
+            // Hivesteel scaling
+            { "Savage Beastfly", BossScaling.Hivesteel },
+            { "Fourth Chorus", BossScaling.Hivesteel }, // fourth chorus has insane damage debuff with palesteel needle for some reason
+            { "Phantom", BossScaling.Hivesteel },
+            { "Savage Beastfly 2", BossScaling.Hivesteel },
+            { "Voltvyrm", BossScaling.Hivesteel },
+            { "Signis & Gron", BossScaling.Hivesteel },
+            { "Second Sentinel", BossScaling.Hivesteel },
+            { "Shakra", BossScaling.Hivesteel },
+            { "First Sinner", BossScaling.Hivesteel },
 
             // Bosses with None scaling (default) - all others not listed above
         };

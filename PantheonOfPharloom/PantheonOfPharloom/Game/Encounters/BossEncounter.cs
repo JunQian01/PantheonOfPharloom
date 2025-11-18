@@ -19,6 +19,8 @@ namespace PantheonOfPharloom.Game.Encounters
 
         private HealthManager[] _bosses;
 
+        public HealthManager[] Bosses => _bosses;
+
         protected float BossScaling => BossConfig.GetScalingData(EncounterDefinition.Name);
         public override void OnPlayerEnter()
         {

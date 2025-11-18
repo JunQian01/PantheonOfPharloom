@@ -1,3 +1,4 @@
+using HutongGames.PlayMaker.Actions;
 using UnityEngine;
 
 namespace PantheonOfPharloom.Game.Encounters.Bosses
@@ -15,6 +16,18 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             ComponentType = typeof(FourthChorus)
         };
 
+        public override void ScaleHp()
+        {
+            base.ScaleHp();
+
+            var phase_control = Bosses[0].gameObject.LocateMyFSM("Phase Control");
+
+            foreach (var state in new[] { "HP Check 1", "HP Check 2", "HP Check 3" })
+            {
+                var hpCheck = phase_control.GetState(state).GetAction<CompareHP>();
+                hpCheck.integer2 = Mathf.CeilToInt(hpCheck.integer2.Value * BossScaling);
+            }
+        }
         protected override EncounterDefinition EncounterDefinition => Definition;
     }
 }
