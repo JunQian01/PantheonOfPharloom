@@ -30,7 +30,7 @@ namespace System.Runtime.CompilerServices
 
 namespace PantheonOfPharloom
 {
-    [BepInPlugin("momochi003.pop", "Pantheon of Pharloom", "1.3.2")]
+    [BepInPlugin("momochi003.pop", "Pantheon of Pharloom", "1.4.0")]
     public sealed class PantheonOfPharloom : BaseUnityPlugin
     {
 

@@ -1,7 +1,7 @@
 {
     "name": "Pantheon_Of_Pharloom",
     "description": "A mod that lets you re-fight bosses and take on boss rush challenges similar to Godhome.",
-    "version_number": "1.3.2",
+    "version_number": "1.4.0",
     "dependencies": [
         "BepInEx-BepInExPack_Silksong-5.4.2304"
     ],
