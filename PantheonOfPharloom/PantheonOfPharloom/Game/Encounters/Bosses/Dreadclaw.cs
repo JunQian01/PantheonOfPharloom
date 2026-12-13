@@ -11,6 +11,10 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override string[] BossPaths => ["Battle Scene/Wave Final/Bay Pirate Hulk Kelp Variant"];
 
+        // Restored through its own handle: the controller sets up the next encounter before it
+        // tears down the previous one, which would otherwise pop the wrong snapshot.
+        private static CacheUtils.BoolCache _flag_cache;
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Dreadclaw",
@@ -19,14 +23,18 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             ComponentType = typeof(Dreadclaw),
             SetupBeforeEnter = () =>
             {
-                CacheUtils.CachePlayerDataBools(
+                _flag_cache = CacheUtils.CacheOwnedPlayerDataBools(
                     "defeatedKelpPirateCrew",
                     "encounteredKelpPirateCrew"
                 );
                 PlayerData.instance.SetBool("defeatedKelpPirateCrew", false);
                 PlayerData.instance.SetBool("encounteredKelpPirateCrew", true);
             },
-            TeardownAfterExit = () => CacheUtils.Restore()
+            TeardownAfterExit = () =>
+            {
+                _flag_cache?.Restore();
+                _flag_cache = null;
+            }
         };
 
         protected override EncounterDefinition EncounterDefinition => Definition;

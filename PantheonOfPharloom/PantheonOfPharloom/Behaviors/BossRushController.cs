@@ -149,6 +149,9 @@ namespace PantheonOfPharloom
             _playerDataBools = new Dictionary<string, bool>();
             var bool_names = typeof(PlayerData).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Select(x => x.Name).Where(x => !_excludeList.Contains(x)).ToArray();
 
+            // A rush that was abandoned (e.g. quit to the menu mid-fight) can leave snapshots behind.
+            // Undo them first so the snapshot below records the player's real values.
+            CacheUtils.RestoreAll();
             CacheUtils.CachePlayerDataBools(bool_names);
             foreach (var name in bool_names)
             {
@@ -161,7 +164,10 @@ namespace PantheonOfPharloom
         static void RestorePlayerData()
         {
             if (PlayerData.instance is null) return;
-            CacheUtils.Restore();
+            // Not just one snapshot: when the hero dies inside an encounter that cached its own
+            // flags, that encounter's snapshot sits on top of the global one and no teardown runs
+            // for it, so undoing a single entry would leave the global patch applied.
+            CacheUtils.RestoreAll();
             PopLogger.Log("Restored player data");
         }
         void RestoreSpawnScene()

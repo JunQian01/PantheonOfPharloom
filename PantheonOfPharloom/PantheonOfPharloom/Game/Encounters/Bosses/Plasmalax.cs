@@ -7,13 +7,22 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     /// Journal record: "Blueblood Whale".
     /// Only the head has a HealthManager: "Boss Scene/Blue Whale Boss/Sorting Group/Head" (950 HP).
     ///
-    /// "Bay_Island_Basement_boss" is an additive overlay scene (only 2 roots, no
-    /// _SceneManager). The real room is "Bay_Island_Basement", whose "Boss Scene Loader"
-    /// attaches the overlay when BaySubmersibleDidFirstTravel is false.
+    /// "Bay_Island_Basement_boss" is an additive overlay scene, not a room. The room is
+    /// "Bay_Island_Basement"; its "Boss Scene Loader" (SceneAdditiveLoadConditional) adds the
+    /// overlay when BaySubmersibleDidFirstTravel is false. The overlay's "Boss Scene" control FSM
+    /// waits in "Idle" for the hero to enter its "Start Range" trigger (x 272-354), then sends
+    /// "BOSS START" to the whale - the spawn point below lies inside that range, so the fight
+    /// starts on its own once the hero is placed there.
+    ///
+    /// HealthManager.hasSpecialDeath is true (ZERO HP leads to Death Hit / Death Steam /
+    /// Death Explode / Dead and never raises OnDeath), so the kill is detected from HP.
     /// </summary>
     public class Plasmalax : BossEncounter
     {
         protected override string[] BossPaths => ["Boss Scene/Blue Whale Boss/Sorting Group/Head"];
+
+        protected override BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.ZeroHp;
+        protected override float ZeroHpHoldSeconds => 2.0f;
 
         public static EncounterDefinition Definition => new()
         {

@@ -10,6 +10,10 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
     {
         protected override string[] BossPaths => ["Boss Scene/Bay Gull Huge"];
 
+        // Restored through its own handle: the controller sets up the next encounter before it
+        // tears down the previous one, which would otherwise pop the wrong snapshot.
+        private static CacheUtils.BoolCache _flag_cache;
+
         public static EncounterDefinition Definition => new()
         {
             Name = "Abersham",
@@ -18,7 +22,7 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
             ComponentType = typeof(Abersham),
             SetupBeforeEnter = () =>
             {
-                CacheUtils.CachePlayerDataBools(
+                _flag_cache = CacheUtils.CacheOwnedPlayerDataBools(
                     "defeatedBayGull",
                     "bayHugeGullAttackingTavern",
                     "bayHugeGullChasedFromTavern"
@@ -27,7 +31,11 @@ namespace PantheonOfPharloom.Game.Encounters.Bosses
                 PlayerData.instance.SetBool("bayHugeGullAttackingTavern", false);
                 PlayerData.instance.SetBool("bayHugeGullChasedFromTavern", true);
             },
-            TeardownAfterExit = () => CacheUtils.Restore()
+            TeardownAfterExit = () =>
+            {
+                _flag_cache?.Restore();
+                _flag_cache = null;
+            }
         };
 
         protected override EncounterDefinition EncounterDefinition => Definition;

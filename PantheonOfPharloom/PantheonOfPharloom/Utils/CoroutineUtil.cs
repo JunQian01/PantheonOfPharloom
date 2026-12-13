@@ -29,18 +29,50 @@ namespace PantheonOfPharloom
         /// <summary>
         /// Like WaitUntilAndExecute but gives up after <paramref name="timeout"/> seconds,
         /// so a bad predicate can never leave a permanent per-frame coroutine behind.
+        /// The action only runs when the predicate actually becomes true - on timeout nothing
+        /// is executed, so a caller can safely assume its preconditions held.
         /// </summary>
-        public static void WaitUntilOrTimeout(Func<bool> predicate, float timeout, Action action)
+        /// <param name="predicate">Checked immediately, then every <paramref name="pollInterval"/> seconds.</param>
+        /// <param name="timeout">Unscaled seconds to keep waiting before giving up.</param>
+        /// <param name="action">Runs at most once, only on success.</param>
+        /// <param name="pollInterval">
+        /// Seconds between checks. Pass 0 to check every frame (needed when the caller must
+        /// react in the very frame the condition becomes true, e.g. before physics runs).
+        /// </param>
+        public static void WaitUntilOrTimeout(Func<bool> predicate, float timeout, Action action, float pollInterval = 0.1f)
         {
             IEnumerator Wrapper()
             {
                 float elapsed = 0f;
-                while (elapsed < timeout && !predicate())
+                float since_poll = float.PositiveInfinity; // force an immediate first check
+                while (elapsed < timeout)
                 {
-                    elapsed += Time.deltaTime;
+                    if (since_poll >= pollInterval)
+                    {
+                        bool met;
+                        try
+                        {
+                            met = predicate();
+                        }
+                        catch (Exception e)
+                        {
+                            // A destroyed object mid-wait is just "not ready yet"; keep polling.
+                            PopLogger.Log($"[CoroutineUtil] predicate threw ({e.GetType().Name}), keep waiting");
+                            met = false;
+                        }
+                        if (met)
+                        {
+                            action?.Invoke();
+                            yield break;
+                        }
+                        since_poll = 0f;
+                    }
+                    float delta = Time.unscaledDeltaTime;
+                    since_poll += delta;
+                    elapsed += delta;
                     yield return null;
                 }
-                action?.Invoke();
+                PopLogger.Log($"[CoroutineUtil] condition not met within {timeout:0.#}s, skipping follow-up action");
             }
             GameManager.instance.StartCoroutine(Wrapper());
         }

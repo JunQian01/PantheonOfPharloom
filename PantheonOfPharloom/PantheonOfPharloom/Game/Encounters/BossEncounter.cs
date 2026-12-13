@@ -17,6 +17,14 @@ namespace PantheonOfPharloom.Game.Encounters
         protected virtual string[] BossPaths => [];
         protected virtual BossDeathDetectionType BossDeathDetectionType => BossDeathDetectionType.DeathEvent;
 
+        /// <summary>
+        /// Only used with <see cref="BossDeathDetectionType.ZeroHp"/>: how long every boss has to stay
+        /// at 0 HP before the kill counts. Bosses whose HealthManager has hasSpecialDeath never raise
+        /// OnDeath, and some of them refill their HP right after hitting zero (revive / heal bubble),
+        /// so they need a short hold to avoid counting a non-final 0 HP as a kill. 0 = fire instantly.
+        /// </summary>
+        protected virtual float ZeroHpHoldSeconds => 0f;
+
         private HealthManager[] _bosses;
 
         public HealthManager[] Bosses => _bosses;
@@ -77,6 +85,7 @@ namespace PantheonOfPharloom.Game.Encounters
                     break;
                 case BossDeathDetectionType.ZeroHp:
                     notifier = gameObject.AddComponent<BossZeroHPNotification>();
+                    ((BossZeroHPNotification)notifier).HoldSeconds = ZeroHpHoldSeconds;
                     break;
                 default:
                     throw new ArgumentException($"Bad boss dection type {BossDeathDetectionType}");
@@ -88,6 +97,7 @@ namespace PantheonOfPharloom.Game.Encounters
             // gets a real boss list instead of an empty one, which would never complete.
             if (_bosses.Length == 0 && BossPaths.Length > 0)
             {
+                PopLogger.Log($"Boss not present yet in {EncounterDefinition.Scene}, waiting for it to load...");
                 CoroutineUtil.WaitUntilOrTimeout(
                     () => BossUtil.FindBossesFromPaths(BossPaths).Any(),
                     5f,
@@ -97,7 +107,8 @@ namespace PantheonOfPharloom.Game.Encounters
                         if (_bosses.Length == 0) return;
                         ScaleHp();
                         notifier.Bosses = _bosses;
-                    });
+                    },
+                    pollInterval: 0.25f);
             }
             return notifier;
         }
