@@ -369,6 +369,12 @@ namespace PantheonOfPharloom
                                 record.isAlwaysUnlocked = true;
                             }
                         }
+                        // DLC records need kills logged in PlayerData; unlock them so the
+                        // bosses are selectable even on saves made before the DLC.
+                        if (BossRegistry.SeaOfSorrowRecords.Contains(record.name))
+                        {
+                            record.isAlwaysUnlocked = true;
+                        }
                         // if (BossRegistry.HasVoidVersion(record.name))
                         // {
                         //     var copy = Instantiate(record);

@@ -226,6 +226,19 @@ namespace PantheonOfPharloom
                     .ToList();
             }
 
+            // An existing cfg written before a game update (e.g. the Sea of Sorrow DLC) has
+            // no entries for the newly added bosses. Backfill them so their HP is configurable
+            // instead of silently falling back to 1f.
+            var missingBossItems = allBossItems
+                .Where(e => !BossInfos.Value.Any(x => x.Name == e.Name))
+                .Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling })
+                .ToList();
+            if (missingBossItems.Count > 0)
+            {
+                PopLogger.LogWarning($"Boss Health Scaling was missing {missingBossItems.Count} entries, adding defaults");
+                BossInfos.Value = [.. BossInfos.Value, .. missingBossItems];
+            }
+
             foreach (var boss_info in BossInfos.Value)
             {
                 BossItemCache[boss_info.Name] = boss_info;

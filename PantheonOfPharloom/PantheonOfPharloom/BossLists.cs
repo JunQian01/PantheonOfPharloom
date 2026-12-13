@@ -72,9 +72,21 @@ namespace PantheonOfPharloom
         "Lost Lace"
     };
 
+        private static readonly string[] _defaultSeaOfSorrowBosses =
+        {
+        "Captain Blueblood",
+        "Abersham",
+        "Plasmalax",
+        "Dreadclaw",
+        "Plasmidia"
+    };
+
         private static readonly string[] PharloomBosses = _defaultPharloomBosses;
         private static readonly string[] CitadelBosses = _defaultCitadelBosses;
         private static readonly string[] AbyssBosses = _defaultAbyssBosses;
+        // DLC bosses are part of the full roster (selectable in the Bosses menu, available in
+        // the [Boss Order] dropdown and [Boss Scaling] config) but not in the three default pantheons.
+        private static readonly string[] SeaOfSorrowBosses = _defaultSeaOfSorrowBosses;
         private static readonly string[] SilksongBosses;
 
         /// <summary>
@@ -84,7 +96,7 @@ namespace PantheonOfPharloom
 
         static BossLists()
         {
-            SilksongBosses = [.. PharloomBosses, "Bench", .. CitadelBosses, "Bench", .. AbyssBosses];
+            SilksongBosses = [.. PharloomBosses, "Bench", .. CitadelBosses, "Bench", .. AbyssBosses, .. SeaOfSorrowBosses];
 
             // Create list of all unique boss names
             AllBossNames = SilksongBosses.Distinct().OrderBy(name => name).ToArray();
@@ -129,6 +141,7 @@ namespace PantheonOfPharloom
         public static EncounterDefinition[] PharloomEncounters(bool is_void = false) => PharloomBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
         public static EncounterDefinition[] CitadelEncounters(bool is_void = false) => CitadelBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
         public static EncounterDefinition[] AbyssEncounters(bool is_void = false) => AbyssBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
+        public static EncounterDefinition[] SeaOfSorrowEncounters(bool is_void = false) => SeaOfSorrowBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
         public static EncounterDefinition[] SilksongEncounters(bool is_void = false) => SilksongBosses.Select(x => GetEncounterByName(x, is_void)).ToArray();
     }
 }

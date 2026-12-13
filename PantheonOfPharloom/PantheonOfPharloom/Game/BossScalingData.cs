@@ -41,6 +41,13 @@ namespace PantheonOfPharloom.Game
             { "First Sinner", BossScaling.Hivesteel },
 
             // Bosses with None scaling (default) - all others not listed above
+            // Sea of Sorrow DLC bosses are already tuned for an endgame needle, so they get
+            // no HP compensation (multiplier 1f), same as BossScaling.None.
+            { "Captain Blueblood", BossScaling.None },
+            { "Abersham", BossScaling.None },
+            { "Dreadclaw", BossScaling.None },
+            { "Plasmalax", BossScaling.None },
+            { "Plasmidia", BossScaling.None }
         };
 
         public static BossScaling GetScaling(string encounterName)

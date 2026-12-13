@@ -234,11 +234,48 @@ namespace PantheonOfPharloom
             {
                 JournalRecordName = "Blue Assistant",
                 Encounters = [Zango.Definition]
+            },
+            // Sea of Sorrow DLC bosses (game build 2026-12-11)
+            new BossInfo
+            {
+                JournalRecordName = "Gull Boss",
+                Encounters = [Abersham.Definition]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Pirate Boss",
+                Encounters = [CaptainBlueblood.Definition]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Pirate Boss Kelp",
+                Encounters = [Dreadclaw.Definition]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Blueblood Whale",
+                Encounters = [Plasmalax.Definition]
+            },
+            new BossInfo
+            {
+                JournalRecordName = "Blueblood Angel",
+                Encounters = [Plasmidia.Definition]
             }
         ];
 
         public static Dictionary<string, BossInfo> BossInfoByName = BossInfos.ToDictionary(x => x.JournalRecordName, x => x);
         public static HashSet<string> ValidRecords = [.. BossInfos.Select(x => x.JournalRecordName)];
+
+        // Sea of Sorrow DLC journal records. Pre-DLC saves (including the bundled 100% save)
+        // have no kill counts for these, so they would never show up in the Bosses menu.
+        public static HashSet<string> SeaOfSorrowRecords =
+        [
+            "Gull Boss",
+            "Pirate Boss",
+            "Pirate Boss Kelp",
+            "Blueblood Whale",
+            "Blueblood Angel"
+        ];
 
         // Note: AllEncounter and EncounterByName are deprecated with the new V2 system
         // Use BossInfosV2 directly to get Type information for encounters
