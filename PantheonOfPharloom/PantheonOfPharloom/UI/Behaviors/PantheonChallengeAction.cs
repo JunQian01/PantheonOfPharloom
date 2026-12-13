@@ -9,6 +9,7 @@ namespace PantheonOfPharloom
         Pharloom,
         Citadel,
         Abyss,
+        Sorrow,
         Silksong
     };
     class PantheonChallengeAction : ToggleAction
@@ -32,6 +33,9 @@ namespace PantheonOfPharloom
                     break;
                 case PantheonType.Abyss:
                     BossRushController.SetupNewSequence([.. BossConfig.P3Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
+                    break;
+                case PantheonType.Sorrow:
+                    BossRushController.SetupNewSequence([.. BossConfig.P4Bosses.Value.Select(x => BossRegistry.GetEncounterByName(x.Name))], true);
                     break;
                 case PantheonType.Silksong:
                     BossRushController.SetupNewSequence([.. BossConfig.AllEncounterNames.Select(x => BossRegistry.GetEncounterByName(x))], true);

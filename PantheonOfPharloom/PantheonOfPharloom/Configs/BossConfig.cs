@@ -44,7 +44,9 @@ namespace PantheonOfPharloom
 
         public static ConfigEntry<List<EncounterItem>> P3Bosses;
 
-        public static List<string> AllEncounterNames => [.. P1Bosses.Value.Select(x => x.Name), "Bench", .. P2Bosses.Value.Select(x => x.Name), "Bench", .. P3Bosses.Value.Select(x => x.Name)];
+        public static ConfigEntry<List<EncounterItem>> P4Bosses;
+
+        public static List<string> AllEncounterNames => [.. P1Bosses.Value.Select(x => x.Name), "Bench", .. P2Bosses.Value.Select(x => x.Name), "Bench", .. P3Bosses.Value.Select(x => x.Name), "Bench", .. P4Bosses.Value.Select(x => x.Name)];
 
         static IEnumerable<EncounterItem> CreateDefaultConfigFromEncounters(IEnumerable<EncounterDefinition> bosses)
         {
@@ -257,6 +259,10 @@ namespace PantheonOfPharloom
                 .Select(e => new EncounterItem { Name = e.Name })
                 .ToList();
 
+            var defaultP4Encounters = BossLists.SeaOfSorrowEncounters()
+                .Select(e => new EncounterItem { Name = e.Name })
+                .ToList();
+
             P1Bosses = CreateEncounterListEntry(
                 file,
                 "Boss Order",
@@ -278,6 +284,13 @@ namespace PantheonOfPharloom
                 "",
                 0,
                 defaultP3Encounters);
+            P4Bosses = CreateEncounterListEntry(
+                file,
+                "Boss Order",
+                "Pantheon of Sorrow",
+                "",
+                -1,
+                defaultP4Encounters);
         }
 
         public static float GetScalingData(string bossName)

@@ -186,8 +186,16 @@ namespace PantheonOfPharloom
             }
             if (overrideQuestName != null)
             {
-                var quest_icon = QuestManager.GetQuest(overrideQuestName).QuestType.Icon;
-                button1.transform.Find("Main Quest/Group/Icon").GetComponent<SpriteRenderer>().sprite = quest_icon;
+                // A missing quest (e.g. a DLC quest on an older build) must not break the whole menu.
+                var quest = QuestManager.GetQuest(overrideQuestName);
+                if (quest?.QuestType?.Icon != null)
+                {
+                    button1.transform.Find("Main Quest/Group/Icon").GetComponent<SpriteRenderer>().sprite = quest.QuestType.Icon;
+                }
+                else
+                {
+                    PopLogger.LogWarning($"Quest icon not found for {overrideQuestName}");
+                }
             }
             button1.transform.Find("Main Quest/Group/Text Name").gameObject.GetComponent<TMProOld.TextMeshPro>().text = bottomText;
             return button1;
@@ -242,10 +250,13 @@ namespace PantheonOfPharloom
 
 
             var act_buttons = Instantiate(CreateVerticalButtonGroup("Act Buttons"), item_clone.transform.position + new Vector3(4f, -2.5f, 0f), Quaternion.identity, item_clone.transform);
+            // Five buttons now share roughly the vertical space that four used to take.
+            act_buttons.GetComponent<ChildArranger>().spacing = 2.0f;
 
-            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", Loc.T("SYMPHONY NO.I", "第一交响曲"), Loc.T("Judge", "审判者"), act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
-            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", Loc.T("SYMPHONY NO.II", "第二交响曲"), Loc.T("Sinner", "罪人"), act_buttons.transform, Colors.Citadel, "Citadel Investigate");
-            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", Loc.T("SYMPHONY NO.III", "第三交响曲"), Loc.T("Void", "虚空"), act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
+            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", Loc.T("ACT I", "第一幕"), Loc.T("Judge", "审判者"), act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
+            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", Loc.T("ACT II", "第二幕"), Loc.T("Sinner", "罪人"), act_buttons.transform, Colors.Citadel, "Citadel Investigate");
+            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", Loc.T("ACT III", "第三幕"), Loc.T("Void", "虚空"), act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
+            var sorrow_button = CreateButtonFromQuest(quest_item_template, "Sea of Sorrow", Loc.T("SEA OF SORROW", "悲恸之海"), Loc.T("Sorrow", "悲恸"), act_buttons.transform, Colors.Sea, "Bay Crest");
             var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", Loc.T("FINAL SYMPHONY", "终章交响曲"), Loc.T("Silk & Song", "丝与歌"), act_buttons.transform, Colors.Final, "Save the Fleas");
 
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
@@ -270,6 +281,11 @@ namespace PantheonOfPharloom
             comp3.description = Loc.T("Face what the Void has claimed", "直面虚空所吞噬之物");
             comp3.cursorGlow = Colors.Abyss;
 
+            var comp_sorrow = sorrow_button.AddComponent<PantheonSelectable>();
+            comp_sorrow.displayName = Loc.T("Symphony of Sorrow", "悲恸之海交响曲");
+            comp_sorrow.description = Loc.T("Face the terrors that drift in the Sea of Sorrow", "直面漂流于悲恸之海的可怖之物");
+            comp_sorrow.cursorGlow = Colors.Sea;
+
             var comp4 = act4_button.AddComponent<PantheonSelectable>();
             comp4.displayName = Loc.T("Symphony of Silk & Song", "丝与歌交响曲");
             comp4.description = Loc.T("The final trial. Sounds of every battle wovenn into one", "最终试炼。将所有战斗之声编织为一");
@@ -282,8 +298,9 @@ namespace PantheonOfPharloom
             // up, down, left, right
             comp1.Selectables = new InventoryItemSelectable[4] { null, comp2, spool_pieces, null };
             comp2.Selectables = new InventoryItemSelectable[4] { comp1, comp3, spool_pieces, null };
-            comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp4, spool_group, null };
-            comp4.Selectables = new InventoryItemSelectable[4] { comp3, null, spool_group, null };
+            comp3.Selectables = new InventoryItemSelectable[4] { comp2, comp_sorrow, spool_group, null };
+            comp_sorrow.Selectables = new InventoryItemSelectable[4] { comp3, comp4, spool_group, null };
+            comp4.Selectables = new InventoryItemSelectable[4] { comp_sorrow, null, spool_group, null };
 
             var empty_list = new InventoryItemSelectableDirectional.SelectableList()
             {
@@ -292,6 +309,7 @@ namespace PantheonOfPharloom
             comp1.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
             comp2.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
             comp3.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
+            comp_sorrow.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
             comp4.FallbackSelectables = new InventoryItemSelectableDirectional.SelectableList[4] { empty_list, empty_list, empty_list, empty_list };
 
             spool_group.Selectables[(int)InventoryItemManager.SelectionDirection.Right] = comp1;

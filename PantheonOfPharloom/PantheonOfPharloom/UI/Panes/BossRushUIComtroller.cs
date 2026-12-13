@@ -416,7 +416,14 @@ namespace PantheonOfPharloom
             {
                 var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
                 child_go.SetActive(false);
-                child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
+                child_go.AddComponent<PantheonChallengeAction>().pantheonType = child_go.name switch
+                {
+                    "Act 1" => PantheonType.Pharloom,
+                    "Act 2" => PantheonType.Citadel,
+                    "Act 3" => PantheonType.Abyss,
+                    "Sea of Sorrow" => PantheonType.Sorrow,
+                    _ => PantheonType.Silksong
+                };
                 AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Begin", "开始"));
                 PopLogger.Log($"Added component to {child_go}");
                 child_go.SetActive(true);

@@ -84,8 +84,7 @@ namespace PantheonOfPharloom
         private static readonly string[] PharloomBosses = _defaultPharloomBosses;
         private static readonly string[] CitadelBosses = _defaultCitadelBosses;
         private static readonly string[] AbyssBosses = _defaultAbyssBosses;
-        // DLC bosses are part of the full roster (selectable in the Bosses menu, available in
-        // the [Boss Order] dropdown and [Boss Scaling] config) but not in the three default pantheons.
+        // Sea of Sorrow is the fourth default pantheon, placed after the three acts.
         private static readonly string[] SeaOfSorrowBosses = _defaultSeaOfSorrowBosses;
         private static readonly string[] SilksongBosses;
 
@@ -96,7 +95,7 @@ namespace PantheonOfPharloom
 
         static BossLists()
         {
-            SilksongBosses = [.. PharloomBosses, "Bench", .. CitadelBosses, "Bench", .. AbyssBosses, .. SeaOfSorrowBosses];
+            SilksongBosses = [.. PharloomBosses, "Bench", .. CitadelBosses, "Bench", .. AbyssBosses, "Bench", .. SeaOfSorrowBosses];
 
             // Create list of all unique boss names
             AllBossNames = SilksongBosses.Distinct().OrderBy(name => name).ToArray();
