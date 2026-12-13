@@ -44,21 +44,21 @@ namespace PantheonOfPharloom
                 case ChallengeMode.Normal:
                     // _icon.material.color = Colors.Bronze;
                     _type.color = Colors.Bronze;
-                    _type.text = "ATTUNED";
+                    _type.text = Loc.T("ATTUNED", "调谐");
                     _counter.SetCurrent(1);
                     _counter.SetColor(Colors.Bronze);
                     break;
                 case ChallengeMode.DoubleDamage:
                     // _icon.material.color = Colors.Silver;
                     _type.color = Colors.Silver;
-                    _type.text = "ASCENDED";
+                    _type.text = Loc.T("ASCENDED", "晋升");
                     _counter.SetCurrent(2);
                     _counter.SetColor(Colors.Silver);
                     break;
                 case ChallengeMode.Hitless:
                     // _icon.material.color = Colors.Gold;
                     _type.color = Colors.Gold;
-                    _type.text = "RADIANT";
+                    _type.text = Loc.T("RADIANT", "无上");
                     _counter.SetCurrent(3);
                     _counter.SetColor(Colors.Gold);
                     break;

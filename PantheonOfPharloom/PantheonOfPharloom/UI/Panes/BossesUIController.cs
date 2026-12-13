@@ -369,8 +369,8 @@ namespace PantheonOfPharloom
             button_template.SetActive(false);
 
             var horizontal_group = GameObject.Instantiate(CreateHorizontalButtonGroup("Help Buttons"), button_template.transform.position, Quaternion.identity, transform);
-            _fightButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.Submit, "Fight");
-            _cancelButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.None, "Back");
+            _fightButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.Submit, Loc.T("Fight", "战斗"));
+            _cancelButton = CreateUiButton(button_template, horizontal_group, Platform.MenuActions.None, Loc.T("Back", "返回"));
 
             var combo_template = Resources.FindObjectsOfTypeAll<InventoryItemButtonPromptDisplayList>().FirstOrDefault();
             if (combo_template is not null)
@@ -379,9 +379,9 @@ namespace PantheonOfPharloom
                 _difficultyButton = GameObject.Instantiate(combo_template.promptTemplateCombo.gameObject, horizontal_group.transform.parent);
                 _difficultyButton.transform.position = horizontal_group.transform.position + new Vector3(6f, -9.8f);
                 var combo_prompt = _difficultyButton.GetComponent<InventoryItemComboButtonPromptDisplay>();
-                CustomShow(combo_prompt, HeroActionButton.LEFT, HeroActionButton.RIGHT, new LocalisedString("Difficulty", "Hacky"));
+                CustomShow(combo_prompt, HeroActionButton.LEFT, HeroActionButton.RIGHT, new LocalisedString(Loc.T("Difficulty", "难度"), "Hacky"));
             }
-            _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Submit, "Select", button_template.transform.position);
+            _selectButton = CreateUiButton(button_template, gameObject, Platform.MenuActions.Submit, Loc.T("Select", "选择"), button_template.transform.position);
             horizontal_group.GetComponent<ChildArranger>().ArrangeChildrenHorizontal();
 
             _selectButton.SetActive(true);

@@ -133,9 +133,9 @@ namespace PantheonOfPharloom
             return
                 newType switch
                 {
-                    InventoryType.Bosses => "Bosses",
-                    InventoryType.BossRush => "Boss Rush",
-                    _ => "Unknown"
+                    InventoryType.Bosses => Loc.T("Bosses", "BOSS"),
+                    InventoryType.BossRush => Loc.T("Boss Rush", "BOSS 连战"),
+                    _ => Loc.T("Unknown", "未知")
                 };
         }
 

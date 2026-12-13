@@ -216,6 +216,16 @@ namespace PantheonOfPharloom
                 -1000,
                 allBossItems);
 
+            // Older builds could only serialize this list as an empty string, so a config written
+            // by them loads back empty. Restore the defaults instead of silently running at 1x HP.
+            if (BossInfos.Value is null || BossInfos.Value.Count == 0)
+            {
+                PopLogger.LogWarning("Boss Health Scaling was empty, restoring default values");
+                BossInfos.Value = allBossItems
+                    .Select(e => new BossItem { Name = e.Name, Scaling = e.Scaling })
+                    .ToList();
+            }
+
             foreach (var boss_info in BossInfos.Value)
             {
                 BossItemCache[boss_info.Name] = boss_info;

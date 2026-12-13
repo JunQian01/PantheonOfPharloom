@@ -225,8 +225,8 @@ namespace PantheonOfPharloom
             var selectable = go.GetComponent<InventorySeletableWithName>();
             selectable.cursorGlow = Color.white;
             selectable.name = "Skill";
-            selectable.displayName = "Skill";
-            selectable.description = "Bind skills.";
+            selectable.displayName = Loc.T("Skill", "技能");
+            selectable.description = Loc.T("Bind skills.", "束缚技能。");
             var renderer = go.AddComponent<SpriteRenderer>();
             SetLayerRecursively(go, LayerMask.NameToLayer("UI"));
             renderer.sortingLayerName = "Inventory";
@@ -251,8 +251,8 @@ namespace PantheonOfPharloom
             Needle = transform.Find("Inv_Items/Needle").gameObject;
             Needle.SetActive(false);
             Needle.AddComponent<ChangeNeedleToggleAction>();
-            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle", replace: true);
-            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.DASH, Loc.T("Toggle", "切换"), replace: true);
+            AddPromptButtons(Needle, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Bind", "束缚"), replace: false);
             Needle.SetActive(true);
             Needle.transform.Find("New Item Orb")?.gameObject?.SetActive(false);
             CreateBoundOverlay(Needle.transform, 7.5f, 15f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
@@ -268,12 +268,12 @@ namespace PantheonOfPharloom
             Destroy(NeedleShift.transform.Find("Geo").gameObject);
 
             var health = NeedleShift.transform.Find("Heart Pieces").gameObject;
-            AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
+            AddPromptButtons(health, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Bind", "束缚"), replace: false);
             CreateBoundOverlay(health.transform, 30f, 5.7f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             health.AddComponent<HealthToggleAction>();
 
             var spool = NeedleShift.transform.Find("Spool Pieces").gameObject;
-            AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: false);
+            AddPromptButtons(spool, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Bind", "束缚"), replace: false);
             CreateBoundOverlay(spool.transform, 30f, 4.5f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             spool.AddComponent<SilkToggleAction>();
 
@@ -281,12 +281,12 @@ namespace PantheonOfPharloom
 
 
 
-            var tools_and_skills = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Bind Tools and Skills", spool.transform.parent, "Tools and Skills", "Bind tools and skills", false);
+            var tools_and_skills = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Bind Tools and Skills", spool.transform.parent, Loc.T("Tools and Skills", "工具与技能"), Loc.T("Bind tools and skills", "束缚工具与技能"), false);
             (tools_and_skills.Item as CollectableItemStates).states[1].Test.TestGroups = [];
             tools_and_skills.transform.position = spool.transform.position - new Vector3(0f, 3.0f, 0f);
             tools_and_skills.buttonPromptDisplay = null;
             tools_and_skills.gameObject.SetActive(true);
-            AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: true);
+            AddPromptButtons(tools_and_skills.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Bind", "束缚"), replace: true);
             CreateBoundOverlay(tools_and_skills.transform, 30f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             tools_and_skills.gameObject.AddComponent<ToolsToggleAction>();
 
@@ -303,7 +303,7 @@ namespace PantheonOfPharloom
             var health_selectable = health.GetComponent<InventoryItemSelectableDirectional>();
 
             var skill_selectable = CreateSkillSelectable(health.transform.parent);
-            AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Bind", replace: true);
+            AddPromptButtons(skill_selectable, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Bind", "束缚"), replace: true);
             CreateBoundOverlay(skill_selectable.transform, 45f, 3.6f).transform.SetScale2D(new Vector2(0.5f, 0.5f));
             skill_selectable.AddComponent<SkillToggleAction>();
 
@@ -363,7 +363,7 @@ namespace PantheonOfPharloom
                     var ability_toggle_comp = spool_item.AddComponent<AbilityToggleAction>();
                     ability_toggle_comp.sprite = spool_item.GetComponent<SpriteRenderer>();
                     ability_toggle_comp.abilityBoolName = player_data_bool;
-                    AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                    AddPromptButtons(spool_item, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Toggle", "切换"));
                 }
                 // Create faydownbloack and special curse
                 //var collectable = GameObject.Instantiate(, spool_group.transform.position + new Vector3(0, 5f, 0), Quaternion.identity, spool_group.transform.parent);
@@ -375,7 +375,7 @@ namespace PantheonOfPharloom
                 cloak.gameObject.SetActive(true);
 
                 cloak.gameObject.AddComponent<ChangeCloakToggleAction>();
-                AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                AddPromptButtons(cloak.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Toggle", "切换"));
 
 
                 var tools = CreateCollectableItemStatesClone("Tool Pouch&Kit Inv", "Toggle Tools", spool_group.transform);
@@ -384,13 +384,13 @@ namespace PantheonOfPharloom
                 tools.gameObject.SetActive(true);
 
                 tools.gameObject.AddComponent<ChangeToolsAction>();
-                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, "Toggle Capacity");
-                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle Damage", replace: false);
+                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.DASH, Loc.T("Toggle Capacity", "切换容量"));
+                AddPromptButtons(tools.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Toggle Damage", "切换伤害"), replace: false);
 
-                var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", "Toggle Curse", "Set cursed mode.", spool_group.transform.parent);
+                var curse = CreateCursedInventoryItem("Wood Witch Item", "Toggle Curse", Loc.T("Toggle Curse", "切换诅咒"), Loc.T("Set cursed mode.", "设置诅咒模式。"), spool_group.transform.parent);
                 curse.buttonPromptDisplay = null;
                 curse.gameObject.AddComponent<SetCursedAction>();
-                AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Toggle");
+                AddPromptButtons(curse.gameObject, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Toggle", "切换"));
 
                 curse.buttonPromptDisplay = null;
                 curse.transform.position = big_spool.position;
@@ -417,7 +417,7 @@ namespace PantheonOfPharloom
                 var child_go = _actButtonsParent.transform.GetChild(i).gameObject;
                 child_go.SetActive(false);
                 child_go.AddComponent<PantheonChallengeAction>().pantheonType = (PantheonType)i;
-                AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, "Begin");
+                AddPromptButtons(child_go, button_prompts, GlobalEnums.HeroActionButton.JUMP, Loc.T("Begin", "开始"));
                 PopLogger.Log($"Added component to {child_go}");
                 child_go.SetActive(true);
             }

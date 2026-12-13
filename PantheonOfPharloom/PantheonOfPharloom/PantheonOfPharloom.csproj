@@ -11,8 +11,8 @@
     <IsWindows Condition="$([MSBuild]::IsOSPlatform('Windows'))">true</IsWindows>
     <IsUnix Condition="!$([MSBuild]::IsOSPlatform('Windows'))">true</IsUnix>
 
-    <!-- Base paths -->
-    <WindowsGameDir>C:\Program Files (x86)\Steam\steamapps\common\Hollow Knight Silksong</WindowsGameDir>
+    <!-- Base paths (override via -p:WindowsGameDir="...") -->
+    <WindowsGameDir Condition="'$(WindowsGameDir)' == ''">E:\software\steam\steamapps\common\Hollow Knight Silksong</WindowsGameDir>
     <LinuxGameDir>$(MSBuildProjectDirectory)/References</LinuxGameDir>
 
     <!-- Managed / BepInEx paths -->
@@ -32,9 +32,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- Publicizes game assemblies at build time so private/protected members are accessible -->
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.1" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Game DLLs -->
-    <Reference Include="Assembly-CSharp-publicized">
-      <HintPath>$(GameData)/Assembly-CSharp-publicized.dll</HintPath>
+    <Reference Include="Assembly-CSharp" Publicize="true">
+      <HintPath>$(GameData)/Assembly-CSharp.dll</HintPath>
     </Reference>
     <Reference Include="Assembly-CSharp-firstpass">
       <HintPath>$(GameData)/Assembly-CSharp-firstpass.dll</HintPath>

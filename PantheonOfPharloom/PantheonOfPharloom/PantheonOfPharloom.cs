@@ -199,7 +199,7 @@ namespace PantheonOfPharloom
             var text_go = new_msg.transform.Find("Text");
             new_msg.name = "Disabled Overlay";
             Destroy(text_go.GetComponent<SetTextMeshProGameText>());
-            text_go.GetComponent<TextMeshPro>().text = "Cannot use this menu when boss rush is active.";
+            text_go.GetComponent<TextMeshPro>().text = Loc.T("Cannot use this menu when boss rush is active.", "BOSS 连战进行中，无法使用此菜单。");
         }
 
         IEnumerator InitializeMenu()
@@ -222,8 +222,8 @@ namespace PantheonOfPharloom
 
             var challege_buttons = GameObject.Instantiate(CreateVerticalButtonGroup("Challenge Buttons"), notes_desc.transform.position, Quaternion.identity, journal_clone.transform);
 
-            var button1 = CreateButtonFromQuest(quest_item_template, "Challenge Button 1", "CHALLENGE", "", challege_buttons.transform);
-            var button2 = CreateButtonFromQuest(quest_item_template, "Challenge Button 2", "CHALLENGE", "", challege_buttons.transform);
+            var button1 = CreateButtonFromQuest(quest_item_template, "Challenge Button 1", Loc.T("CHALLENGE", "挑战"), "", challege_buttons.transform);
+            var button2 = CreateButtonFromQuest(quest_item_template, "Challenge Button 2", Loc.T("CHALLENGE", "挑战"), "", challege_buttons.transform);
             //button2.transform.Find("Main Quest/Group/Text Type").gameObject.GetComponent<TextMeshPro>().SetText("CHALLENGE");
             var selectable_list = challege_buttons.AddComponent<SelectableButtonList>();
             selectable_list.Buttons = new List<GameObject> { button1, button2 };
@@ -243,10 +243,10 @@ namespace PantheonOfPharloom
 
             var act_buttons = Instantiate(CreateVerticalButtonGroup("Act Buttons"), item_clone.transform.position + new Vector3(4f, -2.5f, 0f), Quaternion.identity, item_clone.transform);
 
-            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", "SYMPHONY NO.I", "Judge", act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
-            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", "SYMPHONY NO.II", "Sinner", act_buttons.transform, Colors.Citadel, "Citadel Investigate");
-            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", "SYMPHONY NO.III", "Void", act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
-            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", "FINAL SYMPHONY", "Silk & Song", act_buttons.transform, Colors.Final, "Save the Fleas");
+            var act1_button = CreateButtonFromQuest(quest_item_template, "Act 1", Loc.T("SYMPHONY NO.I", "第一交响曲"), Loc.T("Judge", "审判者"), act_buttons.transform, Colors.Pharloom, "Grand Gate Bellshrines");
+            var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", Loc.T("SYMPHONY NO.II", "第二交响曲"), Loc.T("Sinner", "罪人"), act_buttons.transform, Colors.Citadel, "Citadel Investigate");
+            var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", Loc.T("SYMPHONY NO.III", "第三交响曲"), Loc.T("Void", "虚空"), act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
+            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", Loc.T("FINAL SYMPHONY", "终章交响曲"), Loc.T("Silk & Song", "丝与歌"), act_buttons.transform, Colors.Final, "Save the Fleas");
 
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
             var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
@@ -256,23 +256,23 @@ namespace PantheonOfPharloom
 
             // up, down, left, right
             var comp1 = act1_button.AddComponent<PantheonSelectable>();
-            comp1.displayName = "Symphony of the Judge";
-            comp1.description = "Face the Judge's harsh trial";
+            comp1.displayName = Loc.T("Symphony of the Judge", "审判者交响曲");
+            comp1.description = Loc.T("Face the Judge's harsh trial", "直面审判者的严酷试炼");
             comp1.cursorGlow = Colors.Pharloom;
 
             var comp2 = act2_button.AddComponent<PantheonSelectable>();
-            comp2.displayName = "Symphony of the Sinner";
-            comp2.description = "Walk the path of a Sinner";
+            comp2.displayName = Loc.T("Symphony of the Sinner", "罪人交响曲");
+            comp2.description = Loc.T("Walk the path of a Sinner", "踏上罪人之路");
             comp2.cursorGlow = Colors.Citadel;
 
             var comp3 = act3_button.AddComponent<PantheonSelectable>();
-            comp3.displayName = "Symphony of the Void";
-            comp3.description = "Face what the Void has claimed";
+            comp3.displayName = Loc.T("Symphony of the Void", "虚空交响曲");
+            comp3.description = Loc.T("Face what the Void has claimed", "直面虚空所吞噬之物");
             comp3.cursorGlow = Colors.Abyss;
 
             var comp4 = act4_button.AddComponent<PantheonSelectable>();
-            comp4.displayName = "Symphony of Silk & Song";
-            comp4.description = "The final trial. Sounds of every battle wovenn into one";
+            comp4.displayName = Loc.T("Symphony of Silk & Song", "丝与歌交响曲");
+            comp4.description = Loc.T("The final trial. Sounds of every battle wovenn into one", "最终试炼。将所有战斗之声编织为一");
             comp4.cursorGlow = Colors.Final;
 
             // var rel_pos = act_buttons.AddComponent<PositionRelativeTo>();
