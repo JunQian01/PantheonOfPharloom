@@ -69,23 +69,37 @@ namespace PantheonOfPharloom.Game.Encounters
         // find teleport point using bosses
         protected override IEncounterCompletedNotification CreateCompletetionNotifier()
         {
+            BossEncounterCompleteNotification notifier;
             switch (BossDeathDetectionType)
             {
                 case BossDeathDetectionType.DeathEvent:
-                    {
-                        var death_event = gameObject.AddComponent<BossDeathNotification>();
-                        death_event.Bosses = _bosses;
-                        return death_event;
-                    }
+                    notifier = gameObject.AddComponent<BossDeathNotification>();
+                    break;
                 case BossDeathDetectionType.ZeroHp:
-                    {
-                        var zero_hp = gameObject.AddComponent<BossZeroHPNotification>();
-                        zero_hp.Bosses = _bosses;
-                        return zero_hp;
-                    }
+                    notifier = gameObject.AddComponent<BossZeroHPNotification>();
+                    break;
+                default:
+                    throw new ArgumentException($"Bad boss dection type {BossDeathDetectionType}");
             }
+            notifier.Bosses = _bosses;
 
-            throw new ArgumentException($"Bad boss dection type {BossDeathDetectionType}");
+            // Some rooms (e.g. the Sea of Sorrow DLC boss overlays) finish loading a few
+            // frames after OnFinishedEnteringScene. Retry the lookup so the death notifier
+            // gets a real boss list instead of an empty one, which would never complete.
+            if (_bosses.Length == 0 && BossPaths.Length > 0)
+            {
+                CoroutineUtil.WaitUntilOrTimeout(
+                    () => BossUtil.FindBossesFromPaths(BossPaths).Any(),
+                    5f,
+                    () =>
+                    {
+                        _bosses = [.. BossUtil.FindBossesFromPaths(BossPaths)];
+                        if (_bosses.Length == 0) return;
+                        ScaleHp();
+                        notifier.Bosses = _bosses;
+                    });
+            }
+            return notifier;
         }
 
         public virtual void ScaleHp()

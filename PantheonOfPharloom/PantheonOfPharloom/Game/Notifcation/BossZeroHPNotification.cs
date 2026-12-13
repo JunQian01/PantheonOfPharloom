@@ -13,6 +13,7 @@ namespace PantheonOfPharloom
         void Update()
         {
             if (_triggerd) return;
+            if (Bosses is null || Bosses.Length == 0) return;
 
             bool allDead = true;
             foreach (var boss in Bosses)

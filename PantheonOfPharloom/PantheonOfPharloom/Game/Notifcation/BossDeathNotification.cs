@@ -1,6 +1,4 @@
-using System;
-using System.Linq;
-using HutongGames.PlayMaker;
+using System.Collections;
 using UnityEngine;
 
 
@@ -10,8 +8,10 @@ namespace PantheonOfPharloom
     {
         private int _bossesLeft;
 
-        void Start()
+        IEnumerator Start()
         {
+            // Additive boss scenes can appear a few frames late; don't latch onto an empty list.
+            yield return new WaitUntil(() => Bosses is not null && Bosses.Length > 0);
             _bossesLeft = Bosses.Length;
             foreach (var hm in Bosses)
             {

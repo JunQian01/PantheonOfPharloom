@@ -257,7 +257,7 @@ namespace PantheonOfPharloom
             var act2_button = CreateButtonFromQuest(quest_item_template, "Act 2", Loc.T("ACT II", "第二幕"), Loc.T("Sinner", "罪人"), act_buttons.transform, Colors.Citadel, "Citadel Investigate");
             var act3_button = CreateButtonFromQuest(quest_item_template, "Act 3", Loc.T("ACT III", "第三幕"), Loc.T("Void", "虚空"), act_buttons.transform, Colors.Abyss, "Black Thread Pt6 Flower");
             var sorrow_button = CreateButtonFromQuest(quest_item_template, "Sea of Sorrow", Loc.T("SEA OF SORROW", "悲恸之海"), Loc.T("Sorrow", "悲恸"), act_buttons.transform, Colors.Sea, "Bay Crest");
-            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", Loc.T("FINAL SYMPHONY", "终章交响曲"), Loc.T("Silk & Song", "丝与歌"), act_buttons.transform, Colors.Final, "Save the Fleas");
+            var act4_button = CreateButtonFromQuest(quest_item_template, "Pharloom", Loc.T("FINALE", "终章"), Loc.T("Silk & Song", "丝与歌"), act_buttons.transform, Colors.Final, "Save the Fleas");
 
             var spool_group_go = item_clone.transform.Find("Inv_Items/Needle Shift/Spool Group").gameObject;
             var spool_group = spool_group_go.GetComponent<InventoryItemParent>();
@@ -287,7 +287,7 @@ namespace PantheonOfPharloom
             comp_sorrow.cursorGlow = Colors.Sea;
 
             var comp4 = act4_button.AddComponent<PantheonSelectable>();
-            comp4.displayName = Loc.T("Symphony of Silk & Song", "丝与歌交响曲");
+            comp4.displayName = Loc.T("Silk & Song Finale", "终章");
             comp4.description = Loc.T("The final trial. Sounds of every battle wovenn into one", "最终试炼。将所有战斗之声编织为一");
             comp4.cursorGlow = Colors.Final;
 
